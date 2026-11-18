@@ -17,3 +17,8 @@ data/
 
 # Env files
 .env
+
+# Runtime artefacts
+logs/
+Testing/eval/eval_results.csv
+.pytest_cache/
