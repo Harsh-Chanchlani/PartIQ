@@ -4,6 +4,7 @@ Lazily-built shared components (models are loaded once, on first use).
 Tests and scripts can swap any of them with `override(...)`, e.g. a fake LLM.
 """
 
+import atexit
 from functools import lru_cache
 
 from Backend.config import settings
@@ -29,7 +30,11 @@ def get_reranker():
 def get_store():
     from Backend.retrieval.vector_store import VectorStore
 
-    return VectorStore(settings.collection, url=settings.qdrant_url, path=settings.qdrant_path)
+    store = VectorStore(settings.collection, url=settings.qdrant_url, path=settings.qdrant_path)
+    # Close the Qdrant connection cleanly when the process exits, before Python's
+    # GC tears down the import system — prevents the "sys.meta_path is None" error.
+    atexit.register(store.close)
+    return store
 
 
 @lru_cache

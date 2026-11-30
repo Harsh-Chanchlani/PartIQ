@@ -39,7 +39,7 @@ def embed_text(chunk: dict, doc_meta: dict) -> str:
     return f"{context}\n{chunk['text']}" if context else chunk["text"]
 
 
-def ingest_pdf(pdf_path: str | Path, original_filename: str | None = None, overrides: dict | None = None) -> dict:
+def ingest_pdf(pdf_path: str | Path, original_filename: str | None = None, overrides: dict | None = None, force: bool = False) -> dict:
     pdf_path = Path(pdf_path)
     filename = original_filename or pdf_path.name
     overrides = {k: v for k, v in (overrides or {}).items() if v}
@@ -49,6 +49,16 @@ def ingest_pdf(pdf_path: str | Path, original_filename: str | None = None, overr
     registry = services.get("registry")
 
     document_id = file_document_id(pdf_path)
+
+    # ── Early exit: skip re-embedding if already ingested ────────────────────
+    # The document_id is a SHA-256 hash of the file bytes, so the same file
+    # always produces the same id. If it's already in the registry AND Qdrant
+    # has its chunks, there is nothing to do — return the cached record.
+    if not force:
+        existing = registry.get(document_id)
+        if existing and store.count(document_id) > 0:
+            log.info("Already ingested %s (%s) — skipping. Use force=True to re-ingest.", filename, document_id)
+            return existing
 
     # keep a copy of the original so the UI can open the cited page
     settings.uploads_dir.mkdir(parents=True, exist_ok=True)

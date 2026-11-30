@@ -22,8 +22,18 @@ class VectorStore:
             self.client = client
         elif url:
             self.client = QdrantClient(url=url, timeout=30)
+            # Verify the server is actually reachable before any work starts.
+            # get_collections() is a cheap, side-effect-free call.
+            try:
+                self.client.get_collections()
+            except Exception as exc:
+                raise RuntimeError(
+                    f"\n\nCannot reach Qdrant at {url}.\n"
+                    "Start it with: docker run -p 6333:6333 qdrant/qdrant\n"
+                    f"Original error: {exc}"
+                ) from exc
         else:
-            self.client = QdrantClient(path=path)  # embedded, persisted to disk
+            self.client = QdrantClient(path=path)  # embedded, always available
         self.collection = collection
 
     # ── setup ────────────────────────────────────────────────────────────────
@@ -84,6 +94,18 @@ class VectorStore:
             return 0
         flt = _document_filter([document_id]) if document_id else None
         return self.client.count(self.collection, count_filter=flt, exact=True).count
+
+    # ── lifecycle ─────────────────────────────────────────────────────────────
+    def close(self) -> None:
+        """Explicitly close the Qdrant connection. Call this before process exit
+        to avoid the 'sys.meta_path is None' ImportError during GC cleanup."""
+        self.client.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
 
 
 def _document_filter(document_ids: list[str]) -> models.Filter:
