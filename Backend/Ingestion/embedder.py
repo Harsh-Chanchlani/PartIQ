@@ -37,7 +37,7 @@ class Embedder:
         # Chunks are ~1500 chars (≈400–500 tokens); capping the length keeps
         # memory use low on CPU / MPS without truncating real chunks.
         self.model.max_seq_length = max_seq_length
-        self.dimension = self.model.get_sentence_embedding_dimension()
+        self.dimension = self.model.get_embedding_dimension()
 
     def embed(self, texts: list[str]) -> np.ndarray:
         return self.model.encode(

@@ -47,7 +47,7 @@ def build_context(passages: list[dict]) -> str:
 
 
 def answer_messages(question: str, passages: list[dict]) -> list[dict]:
-    user = f"SOURCES:\n\n{build_context(passages)}\n\nQUESTION: {question}"
+    user = f"SOURCES:\n\n{build_context(passages)}\n\nQUESTION: {question} /no_think"
     return [{"role": "system", "content": ANSWER_SYSTEM}, {"role": "user", "content": user}]
 
 
