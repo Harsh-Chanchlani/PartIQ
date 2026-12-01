@@ -1,0 +1,24 @@
+[
+  {
+    "question": "What is the supply voltage range (min, typ, max) of the LSM6DS3?",
+    "expected_file": "LSM6DS3_Datasheet.pdf",
+    "expected_pages": [23],
+    "answerable": true,
+    "_note": "EXAMPLE — replace these with 25–40 questions over YOUR PDFs. Open each PDF, pick a fact, note its page."
+  },
+  {
+    "question": "What is the operating temperature range of the LSM6DS3?",
+    "expected_file": "LSM6DS3_Datasheet.pdf",
+    "expected_pages": [23],
+    "answerable": true
+  },
+  {
+    "question": "What is the unit price of the LSM6DS3 in quantities of 1000?",
+    "answerable": false,
+    "_note": "Unanswerable from datasheets — the model must say 'insufficient', not guess."
+  },
+  {
+    "question": "What is the Cpk value reported for the ESP32 manufacturing process?",
+    "answerable": false
+  }
+]

@@ -1,21 +1,29 @@
-
-fastapi
+# API
+fastapi>=0.110
 uvicorn[standard]
 python-multipart
 
-pymupdf
-qdrant-client
+# PDF extraction (tables → Markdown)
+pymupdf4llm>=2.1
 
-sentence-transformers
-transformers
+# Vector DB (query_points API; `search` was removed in newer releases)
+qdrant-client>=1.12
+
+# Embeddings + reranker
+sentence-transformers>=4.0
 torch
 
-openai
-httpx
-pydantic
-python-dotenv
+# LLM client (works with Ollama, vLLM, LM Studio …)
+openai>=1.40
 
-streamlit
+pydantic>=2
+python-dotenv
 requests
 
+# UI
+streamlit>=1.35
+
+# Tests
 pytest
+httpx
+reportlab
