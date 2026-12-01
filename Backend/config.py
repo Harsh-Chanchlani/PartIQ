@@ -20,6 +20,60 @@ def _bool(name: str, default: bool) -> bool:
     return os.getenv(name, str(default)).strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _resolve_llm_provider() -> str:
+    return os.getenv("LLM_PROVIDER", "vllm").strip().lower() or "vllm"
+
+
+def _resolve_llm_base_url() -> str:
+    if _resolve_llm_provider() == "vllm":
+        return os.getenv("VLLM_BASE_URL") or os.getenv("LLM_BASE_URL") or "http://127.0.0.1:8000/v1"
+    return os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
+
+
+def _resolve_llm_model() -> str:
+    if _resolve_llm_provider() == "vllm":
+        return os.getenv("VLLM_MODEL") or os.getenv("LLM_MODEL") or "Qwen3-32B"
+    return os.getenv("LLM_MODEL", "qwen3:8b")
+
+
+def _resolve_llm_api_key() -> str:
+    if _resolve_llm_provider() == "vllm":
+        return os.getenv("VLLM_API_KEY") or os.getenv("LLM_API_KEY") or ""
+    return os.getenv("LLM_API_KEY", "not-needed")
+
+
+def _resolve_llm_temperature() -> float:
+    if _resolve_llm_provider() == "vllm":
+        return float(os.getenv("VLLM_TEMPERATURE") or os.getenv("LLM_TEMPERATURE") or "0.2")
+    return float(os.getenv("LLM_TEMPERATURE", "0.0"))
+
+
+def _resolve_llm_max_tokens() -> int:
+    if _resolve_llm_provider() == "vllm":
+        return int(os.getenv("VLLM_MAX_TOKENS") or os.getenv("LLM_MAX_TOKENS") or "512")
+    return int(os.getenv("LLM_MAX_TOKENS", "1200"))
+
+
+def _resolve_llm_timeout() -> float:
+    if _resolve_llm_provider() == "vllm":
+        if os.getenv("VLLM_TIMEOUT_MS"):
+            return float(os.getenv("VLLM_TIMEOUT_MS")) / 1000.0
+        return float(os.getenv("LLM_TIMEOUT", "300"))
+    return float(os.getenv("LLM_TIMEOUT", "180"))
+
+
+def _resolve_llm_max_context_tokens() -> int:
+    if _resolve_llm_provider() == "vllm":
+        return int(os.getenv("VLLM_MAX_CONTEXT_TOKENS") or os.getenv("LLM_MAX_CONTEXT_TOKENS") or "4096")
+    return int(os.getenv("LLM_MAX_CONTEXT_TOKENS", "8192"))
+
+
+def _resolve_llm_disable_thinking() -> bool:
+    if _resolve_llm_provider() == "vllm":
+        return _bool("VLLM_DISABLE_THINKING", True)
+    return _bool("LLM_DISABLE_THINKING", False)
+
+
 @dataclass(frozen=True)
 class Settings:
     # ── Storage ──────────────────────────────────────────────────────────────
@@ -50,13 +104,16 @@ class Settings:
     chunk_overlap_chars: int = int(os.getenv("CHUNK_OVERLAP_CHARS", "200"))
     use_ocr: bool = _bool("PDF_USE_OCR", False)
 
-    # ── LLM (any OpenAI-compatible server: Ollama, vLLM, LM Studio…) ─────────
-    llm_base_url: str = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
-    llm_model: str = os.getenv("LLM_MODEL", "qwen3:8b")
-    llm_api_key: str = os.getenv("LLM_API_KEY", "not-needed")
-    llm_temperature: float = float(os.getenv("LLM_TEMPERATURE", "0.0"))
-    llm_max_tokens: int = int(os.getenv("LLM_MAX_TOKENS", "1200"))
-    llm_timeout: float = float(os.getenv("LLM_TIMEOUT", "180"))
+    # ── LLM (centralized provider: vllm on HPC via SSH tunnel, or ollama) ───
+    llm_provider: str = field(default_factory=_resolve_llm_provider)
+    llm_base_url: str = field(default_factory=_resolve_llm_base_url)
+    llm_model: str = field(default_factory=_resolve_llm_model)
+    llm_api_key: str = field(default_factory=_resolve_llm_api_key)
+    llm_temperature: float = field(default_factory=_resolve_llm_temperature)
+    llm_max_tokens: int = field(default_factory=_resolve_llm_max_tokens)
+    llm_timeout: float = field(default_factory=_resolve_llm_timeout)
+    llm_max_context_tokens: int = field(default_factory=_resolve_llm_max_context_tokens)
+    llm_disable_thinking: bool = field(default_factory=_resolve_llm_disable_thinking)
 
     # Let the LLM read the first pages of each upload and fill in component,
     # manufacturer, part numbers, document type and revision automatically.

@@ -7,7 +7,13 @@ import re
 
 from Backend import services
 from Backend.config import settings
-from Backend.generation.prompts import answer_messages, condense_messages
+from Backend.generation.llm_provider import (
+    LLMAuthError,
+    LLMConnectionError,
+    LLMModelNotFoundError,
+    LLMTimeoutError,
+)
+from Backend.generation.prompts import answer_messages, condense_messages, fit_passages_to_budget
 
 log = logging.getLogger(__name__)
 
@@ -31,6 +37,8 @@ def answer(question: str, document_ids: list[str] | None = None, history: list[d
     if history:
         try:
             search_query = llm.chat(condense_messages(history, question), max_tokens=120) or question
+        except (LLMConnectionError, LLMAuthError, LLMTimeoutError, LLMModelNotFoundError):
+            raise
         except Exception as exc:
             log.warning("Query rewrite failed, using raw question: %s", exc)
 
@@ -43,7 +51,20 @@ def answer(question: str, document_ids: list[str] | None = None, history: list[d
             "search_query": search_query,
             "sources": [],
             "cited": [],
+            "llm": {
+                "provider": getattr(llm, "provider_name", settings.llm_provider),
+                "model": getattr(llm, "model", settings.llm_model),
+                "latency_ms": getattr(llm, "last_latency_ms", None),
+                "usage": getattr(llm, "last_usage", None),
+            },
         }
+
+    passages = fit_passages_to_budget(
+        question,
+        passages,
+        max_context_tokens=settings.llm_max_context_tokens,
+        max_output_tokens=settings.llm_max_tokens,
+    )
 
     raw = llm.chat_json(answer_messages(question, passages))
     if raw is None:  # model ignored JSON mode → retry once as plain text
@@ -76,4 +97,10 @@ def answer(question: str, document_ids: list[str] | None = None, history: list[d
         "search_query": search_query,
         "sources": sources,
         "cited": [f"S{i}" for i in cited],
+        "llm": {
+            "provider": getattr(llm, "provider_name", settings.llm_provider),
+            "model": getattr(llm, "model", settings.llm_model),
+            "latency_ms": getattr(llm, "last_latency_ms", None),
+            "usage": getattr(llm, "last_usage", None),
+        },
     }
