@@ -9,9 +9,18 @@ import os
 import requests
 import streamlit as st
 
-API = os.getenv("PARTIQ_API_URL", "http://localhost:8000").rstrip("/")
+API = os.getenv("PARTIQ_API_URL", "http://localhost:8001").rstrip("/")
 # Base URL the *browser* uses to open cited PDFs (differs from API when proxied)
 PUBLIC_API = os.getenv("PARTIQ_PUBLIC_API_URL", API).rstrip("/")
+
+LLM_STATUS_BADGE = {
+    "connected": ("🟢", "Connected"),
+    "disconnected": ("🔴", "Disconnected"),
+    "connecting": ("🟡", "Connecting"),
+    "model_unavailable": ("🟠", "Model unavailable"),
+    "auth_error": ("🔴", "Authentication error"),
+    "error": ("🔴", "Error"),
+}
 
 STATUS_BADGE = {
     "answered": ("✅", "Answered from the documents"),
@@ -26,7 +35,7 @@ def api(method: str, path: str, **kwargs):
     try:
         response = requests.request(method, f"{API}{path}", timeout=kwargs.pop("timeout", 600), **kwargs)
     except requests.ConnectionError:
-        st.error(f"Cannot reach the PartIQ API at {API}. Start it with `uvicorn Backend.api.main:app --port 8000`.")
+        st.error(f"Cannot reach the PartIQ API at {API}. Start it with `uvicorn Backend.api.main:app --port 8001`.")
         st.stop()
     if not response.ok:
         detail = response.json().get("detail") if response.headers.get("content-type", "").startswith("application/json") else response.text
@@ -39,9 +48,41 @@ with st.sidebar:
     st.title("🔌 PartIQ")
     st.caption("Datasheet intelligence — MVP")
 
+    status_placeholder = st.empty()
+    status_placeholder.caption("🟡 Connecting to LLM health endpoint…")
     health = api("GET", "/health", timeout=15)
-    llm_icon = "🟢" if health["llm_reachable"] else "🔴"
-    st.caption(f"{llm_icon} LLM `{health['llm_model']}` · {health['documents']} docs · {health['chunks_indexed']} chunks")
+    llm_health = api("GET", "/api/llm/health", timeout=15)
+    llm_status = llm_health.get("status", "disconnected")
+    llm_icon, llm_label = LLM_STATUS_BADGE.get(llm_status, ("🔴", llm_status))
+    status_placeholder.caption(
+        f"{llm_icon} {llm_label} · `{llm_health.get('configured_model', health['llm_model'])}` · "
+        f"{health['documents']} docs · {health['chunks_indexed']} chunks"
+    )
+    if llm_status != "connected" and llm_health.get("error"):
+        st.warning(llm_health["error"])
+
+    with st.expander("LLM Configuration & Status", expanded=(llm_status != "connected")):
+        provider_label = "vLLM / HPC" if llm_health.get("provider") == "vllm" else str(llm_health.get("provider", "unknown"))
+        st.markdown(f"- **Provider:** `{provider_label}`")
+        st.markdown(f"- **Model:** `{llm_health.get('configured_model', health['llm_model'])}`")
+        st.markdown(f"- **Connection status:** {llm_icon} {llm_label}")
+        st.markdown(f"- **Endpoint:** `{llm_health.get('endpoint', 'N/A')}`")
+        avail = llm_health.get("available_models") or []
+        st.markdown(f"- **Loaded models:** {', '.join(f'`{m}`' for m in avail) if avail else '_none_'}")
+        if llm_health.get("latency_ms") is not None:
+            st.markdown(f"- **Health latency:** `{llm_health['latency_ms']} ms`")
+        last_llm = st.session_state.get("last_llm_metrics")
+        if last_llm:
+            if last_llm.get("latency_ms") is not None:
+                st.markdown(f"- **Last inference latency:** `{last_llm['latency_ms']} ms`")
+            usage = last_llm.get("usage")
+            if usage:
+                st.markdown(
+                    f"- **Last token usage:** `{usage.get('prompt_tokens', 0)}` prompt + "
+                    f"`{usage.get('completion_tokens', 0)}` completion = `{usage.get('total_tokens', 0)}` total"
+                )
+        if st.button("🔄 Refresh LLM Status", use_container_width=True):
+            st.rerun()
 
     st.subheader("Upload")
     with st.form("upload", clear_on_submit=True):
@@ -132,6 +173,8 @@ if question := st.chat_input("e.g. What is the recommended supply voltage range 
             except RuntimeError as exc:
                 st.error(str(exc))
                 st.stop()
+        if result.get("llm"):
+            st.session_state.last_llm_metrics = result["llm"]
         st.markdown(result["answer"])
         icon, text = STATUS_BADGE.get(result["status"], ("", ""))
         st.caption(f"{icon} {text}")

@@ -39,16 +39,9 @@ def get_store():
 
 @lru_cache
 def get_llm():
-    from Backend.generation.llm_client import LLMClient
+    from Backend.generation.llm_provider import create_llm_provider
 
-    return LLMClient(
-        settings.llm_base_url,
-        settings.llm_model,
-        settings.llm_api_key,
-        settings.llm_temperature,
-        settings.llm_max_tokens,
-        settings.llm_timeout,
-    )
+    return create_llm_provider(settings)
 
 
 @lru_cache

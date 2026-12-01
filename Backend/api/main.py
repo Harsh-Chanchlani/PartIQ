@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from Backend import services
 from Backend.config import settings
+from Backend.generation.llm_provider import LLMError
 from Backend.generation.rag import answer
 from Backend.Ingestion.pipeline import delete_document, ingest_pdf
 
@@ -38,14 +39,43 @@ class AskRequest(BaseModel):
 @app.get("/health")
 def health():
     store = services.get("store")
+    llm = services.get("llm")
+    llm_info = llm.health_check() if hasattr(llm, "health_check") else {
+        "status": "connected" if llm.ping() else "disconnected",
+        "provider": settings.llm_provider,
+        "configured_model": settings.llm_model,
+        "latency_ms": None,
+    }
     return {
         "status": "ok",
         "chunks_indexed": store.count(),
         "documents": len(services.get("registry").all()),
-        "llm_model": settings.llm_model,
-        "llm_reachable": services.get("llm").ping(),
+        "llm_provider": llm_info.get("provider", settings.llm_provider),
+        "llm_model": llm_info.get("configured_model", settings.llm_model),
+        "llm_reachable": llm_info.get("status") == "connected",
+        "llm_status": llm_info.get("status"),
+        "llm_latency_ms": llm_info.get("latency_ms"),
         "embed_model": settings.embed_model,
         "reranker": settings.rerank_model if settings.use_reranker else None,
+    }
+
+
+@app.get("/api/llm/health")
+def llm_health():
+    llm = services.get("llm")
+    if hasattr(llm, "health_check"):
+        return llm.health_check()
+    reachable = llm.ping()
+    return {
+        "status": "connected" if reachable else "disconnected",
+        "provider": settings.llm_provider,
+        "configured_model": settings.llm_model,
+        "available_models": [settings.llm_model] if reachable else [],
+        "model_loaded": reachable,
+        "latency_ms": None,
+        "endpoint": settings.llm_base_url,
+        "max_context_tokens": settings.llm_max_context_tokens,
+        "error": None if reachable else "LLM server is unreachable.",
     }
 
 
@@ -95,6 +125,9 @@ async def ask(request: AskRequest):
     history = [t.model_dump() for t in request.history] if request.history else None
     try:
         return await run_in_threadpool(answer, request.question, request.document_ids, history)
-    except Exception as exc:  # most often: LLM server not running
+    except LLMError as exc:
+        logging.warning("ask failed (%s): %s", type(exc).__name__, exc)
+        raise HTTPException(exc.status_code, str(exc)) from exc
+    except Exception as exc:
         logging.exception("ask failed")
-        raise HTTPException(503, f"Answer generation failed: {exc}. Is the LLM server at {settings.llm_base_url} running?") from exc
+        raise HTTPException(503, f"Answer generation failed: {exc}") from exc

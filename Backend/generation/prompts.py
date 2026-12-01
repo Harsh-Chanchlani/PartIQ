@@ -47,8 +47,42 @@ def build_context(passages: list[dict]) -> str:
 
 
 def answer_messages(question: str, passages: list[dict]) -> list[dict]:
-    user = f"SOURCES:\n\n{build_context(passages)}\n\nQUESTION: {question} /no_think"
+    user = f"SOURCES:\n\n{build_context(passages)}\n\nQUESTION: {question}"
     return [{"role": "system", "content": ANSWER_SYSTEM}, {"role": "user", "content": user}]
+
+
+def fit_passages_to_budget(
+    question: str,
+    passages: list[dict],
+    max_context_tokens: int,
+    max_output_tokens: int,
+    safety_margin: int = 180,
+) -> list[dict]:
+    """Keep the highest-ranked passages that fit within the model's context budget."""
+    from Backend.generation.llm_provider import estimate_messages_tokens, estimate_tokens
+
+    if not passages:
+        return []
+
+    budget = max(512, max_context_tokens - max_output_tokens - safety_margin)
+    kept: list[dict] = []
+    for passage in passages:
+        candidate = [*kept, passage]
+        if estimate_messages_tokens(answer_messages(question, candidate)) <= budget:
+            kept.append(passage)
+        else:
+            break
+
+    if not kept:
+        # Ensure at least the top passage is included by trimming its text to fit.
+        first = dict(passages[0])
+        overhead = estimate_messages_tokens(answer_messages(question, [{**first, "text": ""}]))
+        avail_tokens = max(100, budget - overhead)
+        max_chars = avail_tokens * 3
+        if estimate_tokens(first["text"]) > avail_tokens:
+            first["text"] = first["text"][:max_chars].rstrip() + "…"
+        kept.append(first)
+    return kept
 
 
 CONDENSE_SYSTEM = """Rewrite the user's latest message as a standalone search query for a
