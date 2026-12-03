@@ -1,0 +1,37 @@
+# Automatic irrigation: capacitive soil sensor → controller → IRLZ44N low-side switch → pump.
+# Endpoints are role.PIN (Pin.name in components.json) or controller tokens:
+#   @ADC/@DIN/@DOUT = signal pin chosen by pins.py, @VLOGIC/@5V/@GND = controller rails.
+name: Automatic irrigation
+roles:
+  controller:      {category: microcontroller, ref: U1}
+  moisture_sensor: {category: soil_sensor, ref: S1, signal: analog}
+  pump:            {category: pump, ref: M1}
+  driver:          {category: mosfet, ref: Q1, drives: pump}
+  gate_resistor:   {category: resistor, component: res_220, ref: R1}
+  gate_pulldown:   {category: resistor, component: res_10k, ref: R2}
+  flyback:         {category: diode, ref: D1, optional_if: driver_has_flyback}
+  power:           {category: power_supply, ref: PS1}
+connections:
+  # sensor
+  - [moisture_sensor.VCC, controller.@VLOGIC, VCC_LOGIC]
+  - [moisture_sensor.GND, controller.@GND, GND]
+  - [moisture_sensor.AOUT, controller.@ADC, MOISTURE]
+  # gate drive: GPIO → 220 Ω → G, 10 kΩ G → GND keeps the pump off while the MCU boots
+  - [gate_resistor.1, controller.@DOUT, PUMP_CTRL]
+  - [gate_resistor.2, driver.G, GATE]
+  - [gate_pulldown.1, driver.G, GATE]
+  - [gate_pulldown.2, controller.@GND, GND]
+  # low-side switch: pump + to supply, pump − to drain, source to ground
+  - [driver.S, controller.@GND, GND]
+  - [driver.D, pump.-, PUMP_NEG]
+  - [pump.+, power.V+, PUMP_POS]
+  # flyback diode across the pump, cathode (band) to pump +. Role D1 has optional_if:
+  # driver_has_flyback, so these two wires (and D1) are dropped only when the chosen
+  # driver's catalogue entry says has_flyback = yes. Unknown → the diode stays.
+  - [flyback.Cathode, pump.+, PUMP_POS]
+  - [flyback.Anode, pump.-, PUMP_NEG]
+  # common ground between pump supply and controller
+  - [power.GND, controller.@GND, GND]
+firmware_template: irrigation.ino.j2
+# Raw ADC counts for a 12-bit ADC (ESP32: 0–4095); scale ×1023/4095 for a 10-bit Uno.
+firmware_params: {DRY_THRESHOLD: 2500, WET_THRESHOLD: 1800, PUMP_MAX_ON_MS: 10000}

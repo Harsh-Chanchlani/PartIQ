@@ -1,0 +1,9 @@
+{
+  "project_type": "water_level_alarm",
+  "controller": "arduino_uno",
+  "wifi": false,
+  "power": "adapter",
+  "budget_inr": 800,
+  "notes": ["Overhead tank", "Buzzer when the tank is full"],
+  "missing_questions": []
+}

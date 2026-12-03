@@ -1,0 +1,19 @@
+# Motion light: HC-SR501 PIR output → controller → LED (single LED + 220 Ω).
+# The LED-strip-via-MOSFET variant needs an LED strip in the catalogue (see Docs/CATALOGUE_TODO.md).
+name: Motion-activated light
+roles:
+  controller:    {category: microcontroller, ref: U1}
+  motion_sensor: {category: motion_sensor, ref: PIR1, signal: digital}
+  led:           {category: led, ref: LED1}
+  led_resistor:  {category: resistor, component: res_220, ref: R1}
+connections:
+  # HC-SR501 needs ≥5 V supply; its OUT is 3.3 V, safe for both controllers
+  - [motion_sensor.VCC, controller.@5V, VCC_5V]
+  - [motion_sensor.GND, controller.@GND, GND]
+  - [motion_sensor.OUT, controller.@DIN, MOTION]
+  - [led_resistor.1, controller.@DOUT, LIGHT]
+  - [led_resistor.2, led.A, LED_ANODE]
+  - [led.C, controller.@GND, GND]
+firmware_template: motion_light.ino.j2
+# Light stays on this long after the last motion.
+firmware_params: {HOLD_SECONDS: 30}

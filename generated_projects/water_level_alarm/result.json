@@ -1,0 +1,429 @@
+{
+  "project_type": "water_level_alarm",
+  "parts": [
+    {
+      "role": "controller",
+      "component_id": "arduino_uno_r3",
+      "ref": "U1",
+      "quantity": 1,
+      "reason": "Chosen because it matches your controller choice, uses 5 V logic.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "level_sensor",
+      "component_id": "hc_sr04",
+      "ref": "US1",
+      "quantity": 1,
+      "reason": "Chosen because it provides the digital signal this project reads.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "supply range not in catalogue: cannot confirm HC-SR04 ultrasonic sensor works at 5 V",
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "buzzer",
+      "component_id": "buzzer_active_5v",
+      "ref": "BZ1",
+      "quantity": 1,
+      "reason": "Only catalogue part in this category.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "led",
+      "component_id": "led_5mm_red",
+      "ref": "LED1",
+      "quantity": 1,
+      "reason": "Only catalogue part in this category.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "led_resistor",
+      "component_id": "res_220",
+      "ref": "R1",
+      "quantity": 1,
+      "reason": "Chosen because it is the value this circuit needs.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    }
+  ],
+  "bom": [
+    {
+      "component_id": "arduino_uno_r3",
+      "name": "Arduino Uno R3",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "hc_sr04",
+      "name": "HC-SR04 ultrasonic sensor",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "buzzer_active_5v",
+      "name": "Active buzzer 5 V",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "led_5mm_red",
+      "name": "5 mm red LED",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "res_220",
+      "name": "220 Ω resistor",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "breadboard_830",
+      "name": "830-point breadboard",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "jumper_set",
+      "name": "Jumper wire set",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    }
+  ],
+  "bom_total_inr": null,
+  "bom_partial": true,
+  "pin_map": {
+    "ECHO": "D2",
+    "TRIG": "D3",
+    "BUZZER": "D4",
+    "LED": "D5"
+  },
+  "wiring": [
+    {
+      "from_ref": "US1",
+      "from_pin": "VCC",
+      "to_ref": "U1",
+      "to_pin": "+5V",
+      "net": "VCC_5V"
+    },
+    {
+      "from_ref": "US1",
+      "from_pin": "GND",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND"
+    },
+    {
+      "from_ref": "US1",
+      "from_pin": "TRIG",
+      "to_ref": "U1",
+      "to_pin": "D3",
+      "net": "TRIG"
+    },
+    {
+      "from_ref": "US1",
+      "from_pin": "ECHO",
+      "to_ref": "U1",
+      "to_pin": "D2",
+      "net": "ECHO"
+    },
+    {
+      "from_ref": "BZ1",
+      "from_pin": "+",
+      "to_ref": "U1",
+      "to_pin": "D4",
+      "net": "BUZZER"
+    },
+    {
+      "from_ref": "BZ1",
+      "from_pin": "-",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND"
+    },
+    {
+      "from_ref": "R1",
+      "from_pin": "1",
+      "to_ref": "U1",
+      "to_pin": "D5",
+      "net": "LED"
+    },
+    {
+      "from_ref": "R1",
+      "from_pin": "2",
+      "to_ref": "LED1",
+      "to_pin": "A",
+      "net": "LED_ANODE"
+    },
+    {
+      "from_ref": "LED1",
+      "from_pin": "C",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND"
+    }
+  ],
+  "checks": [
+    {
+      "rule_id": "R01_supply_voltage",
+      "status": "UNKNOWN",
+      "components": [
+        "BZ1"
+      ],
+      "message": "missing spec: supply_min on BZ1 (buzzer_active_5v)",
+      "fix": null
+    },
+    {
+      "rule_id": "R01_supply_voltage",
+      "status": "UNKNOWN",
+      "components": [
+        "US1"
+      ],
+      "message": "missing spec: supply_min on US1 (hc_sr04)",
+      "fix": null
+    },
+    {
+      "rule_id": "R02_logic_level",
+      "status": "UNKNOWN",
+      "components": [
+        "U1",
+        "US1"
+      ],
+      "message": "US1 → U1.D2: missing spec: output_high_v on US1 (hc_sr04)",
+      "fix": null
+    },
+    {
+      "rule_id": "R03_gpio_current",
+      "status": "UNKNOWN",
+      "components": [
+        "BZ1"
+      ],
+      "message": "missing spec: rated_current_ma on BZ1 (buzzer_active_5v)",
+      "fix": null
+    },
+    {
+      "rule_id": "R04_driver_rating",
+      "status": "PASS",
+      "components": [],
+      "message": "no drivers in this circuit",
+      "fix": null
+    },
+    {
+      "rule_id": "R05_flyback",
+      "status": "PASS",
+      "components": [],
+      "message": "no inductive loads",
+      "fix": null
+    },
+    {
+      "rule_id": "R06_common_ground",
+      "status": "PASS",
+      "components": [
+        "BZ1",
+        "U1",
+        "US1"
+      ],
+      "message": "all grounds share one net",
+      "fix": null
+    },
+    {
+      "rule_id": "R07_adc_pin",
+      "status": "PASS",
+      "components": [],
+      "message": "no analog sensor outputs",
+      "fix": null
+    },
+    {
+      "rule_id": "R08_forbidden_pins",
+      "status": "PASS",
+      "components": [
+        "U1"
+      ],
+      "message": "no forbidden or strapping pins used",
+      "fix": null
+    },
+    {
+      "rule_id": "R09_power_budget",
+      "status": "UNKNOWN",
+      "components": [
+        "U1",
+        "US1"
+      ],
+      "message": "U1.+5V (VCC_5V): missing spec: max_current_a on U1 (arduino_uno_r3); missing spec: rated_current_ma on US1 (hc_sr04)",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "UNKNOWN",
+      "components": [
+        "BZ1",
+        "LED1",
+        "R1",
+        "U1",
+        "US1"
+      ],
+      "message": "missing spec: required_pins on BZ1 (buzzer_active_5v), LED1 (led_5mm_red), R1 (res_220), U1 (arduino_uno_r3), US1 (hc_sr04)",
+      "fix": null
+    }
+  ],
+  "firmware": {
+    "sketch.ino": "/*\n * Water level alarm — generated by ProtoPilot for Arduino Uno R3\n *\n * Pins:\n *   TRIG_PIN   3  -> HC-SR04 TRIG\n *   ECHO_PIN   2  <- HC-SR04 ECHO *   BUZZER_PIN 4  -> active buzzer +\n *   LED_PIN    5  -> LED anode through 220 ohm\n *\n * How it works:\n *   The sensor sits above the tank looking down. Every MEASURE_INTERVAL_MS\n *   it measures the distance to the water. When the water is further away\n *   than EMPTY_CM the tank is low, so the buzzer sounds and the LED lights.\n *   If no echo comes back (out of range or wiring fault) the LED blinks and\n *   the buzzer stays quiet.\n *\n * Calibrate: open Serial Monitor at 115200 baud, note the distance with the\n * tank full and with it at the level you call \"empty\", and set EMPTY_CM.\n */\n#define TRIG_PIN 3\n#define ECHO_PIN 2\n#define BUZZER_PIN 4\n#define LED_PIN 5\n\nconst float EMPTY_CM = 80;                 // alarm when water is further than this\nconst unsigned long MEASURE_INTERVAL_MS = 500;\nconst unsigned long ECHO_TIMEOUT_US = 30000;          // ~5 m round trip; keeps each reading under 30 ms\n\nunsigned long lastMeasureAt = 0;\nunsigned long lastBlinkAt = 0;\nfloat distanceCm = -1;  // -1 means \"no reading\"\nbool alarmOn = false;\nbool ledBlinkState = false;\n\n// Send a 10 µs pulse and time the echo. Returns -1 if nothing comes back.\nfloat measureDistanceCm() {\n  digitalWrite(TRIG_PIN, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n  unsigned long echoUs = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);\n  if (echoUs == 0) {\n    return -1;\n  }\n  return echoUs * 0.0343 / 2.0;  // speed of sound, there and back\n}\n\nvoid setAlarm(bool on) {\n  alarmOn = on;\n  digitalWrite(BUZZER_PIN, on ? HIGH : LOW);\n  digitalWrite(LED_PIN, on ? HIGH : LOW);\n}\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n  pinMode(BUZZER_PIN, OUTPUT);\n  pinMode(LED_PIN, OUTPUT);\n  setAlarm(false);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (now - lastMeasureAt >= MEASURE_INTERVAL_MS) {\n    lastMeasureAt = now;\n    distanceCm = measureDistanceCm();\n    if (distanceCm < 0) {\n      digitalWrite(BUZZER_PIN, LOW);  // don't sound the alarm on a bad reading\n      alarmOn = false;\n      Serial.println(\"No echo: check the sensor wiring and that it faces the water\");\n    } else {\n      setAlarm(distanceCm > EMPTY_CM);\n      Serial.print(\"distance_cm=\");\n      Serial.print(distanceCm, 1);\n      Serial.print(\" alarm=\");\n      Serial.println(alarmOn ? \"ON\" : \"off\");\n    }\n  }\n\n  // Blink the LED while there is no valid reading.\n  if (distanceCm < 0 && now - lastBlinkAt >= 250) {\n    lastBlinkAt = now;\n    ledBlinkState = !ledBlinkState;\n    digitalWrite(LED_PIN, ledBlinkState ? HIGH : LOW);\n  }\n}\n",
+    "README.md": "# Water Level Alarm firmware\n\nGenerated by ProtoPilot for **Arduino Uno R3**. In the Arduino IDE choose board **Arduino Uno** (arduino-cli FQBN `arduino:avr:uno`), open `sketch.ino` and upload.\n\n## Pins\n\n| Signal | Board pin | In code |\n|---|---|---|\n| ECHO | D2 | `2` |\n| TRIG | D3 | `3` |\n| BUZZER | D4 | `4` |\n| LED | D5 | `5` |\n\n## Settings\n\n| Name | Value |\n|---|---|\n| `EMPTY_CM` | 80 |\n| `MEASURE_INTERVAL_MS` | 500 |\n\n## Calibration\n\n1. Mount the HC-SR04 above the tank facing straight down at the water.\n2. Open Serial Monitor at 115200 baud; it prints `distance_cm=<value>` twice a second.\n3. Note the distance with the tank full and at the level you call empty.\n4. Set `EMPTY_CM` to the empty-level distance, then upload again.\n"
+  },
+  "wokwi_diagram": {
+    "version": 1,
+    "author": "ProtoPilot",
+    "editor": "wokwi",
+    "parts": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "uno",
+        "top": 0,
+        "left": 0,
+        "attrs": {}
+      },
+      {
+        "type": "wokwi-hc-sr04",
+        "id": "sonar1",
+        "top": -40,
+        "left": 320,
+        "attrs": {}
+      },
+      {
+        "type": "wokwi-buzzer",
+        "id": "bz1",
+        "top": 70,
+        "left": 320,
+        "attrs": {}
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "top": 180,
+        "left": 320,
+        "attrs": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "top": 290,
+        "left": 320,
+        "attrs": {
+          "value": "220"
+        }
+      }
+    ],
+    "connections": [
+      [
+        "sonar1:VCC",
+        "uno:5V",
+        "red",
+        []
+      ],
+      [
+        "sonar1:GND",
+        "uno:GND.1",
+        "black",
+        []
+      ],
+      [
+        "bz1:1",
+        "uno:GND.2",
+        "black",
+        []
+      ],
+      [
+        "led1:C",
+        "uno:GND.3",
+        "black",
+        []
+      ],
+      [
+        "sonar1:TRIG",
+        "uno:3",
+        "green",
+        []
+      ],
+      [
+        "sonar1:ECHO",
+        "uno:2",
+        "green",
+        []
+      ],
+      [
+        "bz1:2",
+        "uno:4",
+        "green",
+        []
+      ],
+      [
+        "r1:1",
+        "uno:5",
+        "green",
+        []
+      ],
+      [
+        "led1:A",
+        "r1:2",
+        "orange",
+        []
+      ]
+    ],
+    "dependencies": {}
+  },
+  "simulation_notes": [
+    "This Wokwi diagram simulates the firmware and logic only. It is not a full simulation of the real hardware: voltages, currents, the pump supply and the MOSFET are not modelled.",
+    "US1 HC-SR04 ultrasonic sensor: Click the sensor during simulation to set the distance",
+    "BZ1 Active buzzer 5 V is shown as a SUBSTITUTE (wokwi-buzzer): Wokwi's buzzer is driven by a tone; a steady HIGH from this active-buzzer sketch may be silent in simulation (the real active buzzer beeps)"
+  ],
+  "explanation": "This project warns you when a tank is running low. An ultrasonic sensor above the tank measures the distance to the water, and the controller sounds a buzzer and lights an LED when the water is too far away.\n\nWhy each part is needed:\n- The controller times the sensor's echo and decides when to raise the alarm.\n- The ultrasonic sensor measures the distance down to the water surface.\n- The buzzer and LED are the alarm you hear and see.\n- The resistor limits the current through the LED.\n\nBuild steps:\n1. Unplug all power.\n2. Place the parts on the breadboard.\n3. Wire all grounds together.\n4. Wire the signals: trigger, echo, buzzer and LED pins as listed in the wiring table.\n5. Wire power to the sensor.\n6. Upload the sketch and open Serial Monitor.\n7. Test with the tank full and low, then set the alarm distance.\n\nSome checks could not be confirmed because the catalogue is missing data, so check the buzzer and sensor ratings before powering up.",
+  "questions": [],
+  "notes": [
+    "Cannot confirm the ₹800 budget: 5 part(s) have no price yet (known so far ₹0)."
+  ],
+  "timings_ms": {
+    "template": 2.2,
+    "select": 0.1,
+    "pins": 0.1,
+    "circuit": 0.0,
+    "checks": 0.2,
+    "firmware": 1.7,
+    "wokwi": 0.1,
+    "bom": 0.0,
+    "explain": 0.3,
+    "total": 4.7
+  }
+}

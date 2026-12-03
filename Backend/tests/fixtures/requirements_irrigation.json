@@ -1,0 +1,9 @@
+{
+  "project_type": "irrigation",
+  "controller": "esp32",
+  "wifi": true,
+  "power": "usb",
+  "budget_inr": 1500,
+  "notes": ["Water one potted plant when the soil is dry", "Send a notification over Wi-Fi"],
+  "missing_questions": []
+}

@@ -1,0 +1,10 @@
+{
+  "esp32_devkit_v1": ["esp32_devkit_v1__esp32-wroom-32_module_datasheet.pdf", "esp32_devkit_v1__esp32_soc_datasheet.pdf"],
+  "arduino_uno_r3": ["arduino_uno_r3__arduino_uno_r3_official_board_manual_and_datasheet.pdf"],
+  "soil_cap_v12": ["soil_cap_v12__dfrobot_sen0193_schematic_pdf.pdf"],
+  "pir_hc_sr501": ["pir_hc_sr501__hc-sr501_pir_module_datasheet.pdf"],
+  "irlz44n": ["irlz44n__infineon_irlz44n_mosfet_datasheet.pdf"],
+  "irf520_module": ["irf520_module__vishay_irf520_mosfet_datasheet.pdf"],
+  "relay_1ch_5v": ["relay_1ch_5v__songle_srd-05vdc-sl-c_relay_datasheet_via_jlcpcb.pdf"],
+  "diode_1n4007": ["diode_1n4007__onsemi_1n4001-1n4007_datasheet.pdf", "diode_1n4007__diodes_incorporated_1n4001-1n4007_datasheet.pdf"]
+}

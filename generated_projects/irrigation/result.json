@@ -1,0 +1,536 @@
+{
+  "project_type": "irrigation",
+  "parts": [
+    {
+      "role": "controller",
+      "component_id": "esp32_devkit_v1",
+      "ref": "U1",
+      "quantity": 1,
+      "reason": "Chosen because it matches your controller choice, has built-in Wi-Fi, uses 3.3 V logic.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "moisture_sensor",
+      "component_id": "soil_cap_v12",
+      "ref": "S1",
+      "quantity": 1,
+      "reason": "Chosen because it provides the analog signal this project reads.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "supply range not in catalogue: cannot confirm Capacitive soil moisture sensor v1.2 works at 3.3 V",
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "pump",
+      "component_id": "pump_mini_5v",
+      "ref": "M1",
+      "quantity": 1,
+      "reason": "Only catalogue part in this category.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "driver",
+      "component_id": "irlz44n",
+      "ref": "Q1",
+      "quantity": 1,
+      "reason": "Chosen because it is a logic-level MOSFET (V_GS(th) ≤ 2 V), switches the pump, is first of 2 candidates (prices not yet in catalogue).",
+      "citations": [],
+      "alternatives": [
+        "irf520_module"
+      ],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "gate_resistor",
+      "component_id": "res_220",
+      "ref": "R1",
+      "quantity": 1,
+      "reason": "Chosen because it is the value this circuit needs.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "gate_pulldown",
+      "component_id": "res_10k",
+      "ref": "R2",
+      "quantity": 1,
+      "reason": "Chosen because it is the value this circuit needs.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "flyback",
+      "component_id": "diode_1n4007",
+      "ref": "D1",
+      "quantity": 1,
+      "reason": "Only catalogue part in this category.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "power",
+      "component_id": "psu_5v_2a",
+      "ref": "PS1",
+      "quantity": 1,
+      "reason": "Only catalogue part in this category.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    }
+  ],
+  "bom": [
+    {
+      "component_id": "esp32_devkit_v1",
+      "name": "ESP32 DevKit V1 (ESP32-WROOM-32 module reference)",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "soil_cap_v12",
+      "name": "Capacitive soil moisture sensor v1.2",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "pump_mini_5v",
+      "name": "Mini submersible pump 3–6 V",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "irlz44n",
+      "name": "IRLZ44N logic-level MOSFET",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "res_220",
+      "name": "220 Ω resistor",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "res_10k",
+      "name": "10 kΩ resistor (MOSFET gate)",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "diode_1n4007",
+      "name": "1N4007 rectifier diode",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "psu_5v_2a",
+      "name": "5 V 2 A adapter / USB power supply",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "breadboard_830",
+      "name": "830-point breadboard",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "jumper_set",
+      "name": "Jumper wire set",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    }
+  ],
+  "bom_total_inr": null,
+  "bom_partial": true,
+  "pin_map": {
+    "MOISTURE": "GPIO32",
+    "PUMP_CTRL": "GPIO4"
+  },
+  "wiring": [
+    {
+      "from_ref": "S1",
+      "from_pin": "VCC",
+      "to_ref": "U1",
+      "to_pin": "3V3",
+      "net": "VCC_LOGIC"
+    },
+    {
+      "from_ref": "S1",
+      "from_pin": "GND",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND"
+    },
+    {
+      "from_ref": "S1",
+      "from_pin": "AOUT",
+      "to_ref": "U1",
+      "to_pin": "GPIO32",
+      "net": "MOISTURE"
+    },
+    {
+      "from_ref": "R1",
+      "from_pin": "1",
+      "to_ref": "U1",
+      "to_pin": "GPIO4",
+      "net": "PUMP_CTRL"
+    },
+    {
+      "from_ref": "R1",
+      "from_pin": "2",
+      "to_ref": "Q1",
+      "to_pin": "G",
+      "net": "GATE"
+    },
+    {
+      "from_ref": "R2",
+      "from_pin": "1",
+      "to_ref": "Q1",
+      "to_pin": "G",
+      "net": "GATE"
+    },
+    {
+      "from_ref": "R2",
+      "from_pin": "2",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND"
+    },
+    {
+      "from_ref": "Q1",
+      "from_pin": "S",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND"
+    },
+    {
+      "from_ref": "Q1",
+      "from_pin": "D",
+      "to_ref": "M1",
+      "to_pin": "-",
+      "net": "PUMP_NEG"
+    },
+    {
+      "from_ref": "M1",
+      "from_pin": "+",
+      "to_ref": "PS1",
+      "to_pin": "V+",
+      "net": "PUMP_POS"
+    },
+    {
+      "from_ref": "D1",
+      "from_pin": "Cathode",
+      "to_ref": "M1",
+      "to_pin": "+",
+      "net": "PUMP_POS"
+    },
+    {
+      "from_ref": "D1",
+      "from_pin": "Anode",
+      "to_ref": "M1",
+      "to_pin": "-",
+      "net": "PUMP_NEG"
+    },
+    {
+      "from_ref": "PS1",
+      "from_pin": "GND",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND"
+    }
+  ],
+  "checks": [
+    {
+      "rule_id": "R01_supply_voltage",
+      "status": "UNKNOWN",
+      "components": [
+        "M1"
+      ],
+      "message": "missing spec: supply_min on M1 (pump_mini_5v)",
+      "fix": null
+    },
+    {
+      "rule_id": "R01_supply_voltage",
+      "status": "UNKNOWN",
+      "components": [
+        "S1"
+      ],
+      "message": "missing spec: supply_min on S1 (soil_cap_v12)",
+      "fix": null
+    },
+    {
+      "rule_id": "R02_logic_level",
+      "status": "UNKNOWN",
+      "components": [
+        "S1",
+        "U1"
+      ],
+      "message": "S1 → U1.GPIO32: missing spec: output_max_v on S1 (soil_cap_v12)",
+      "fix": null
+    },
+    {
+      "rule_id": "R03_gpio_current",
+      "status": "PASS",
+      "components": [],
+      "message": "no loads are driven directly by a GPIO",
+      "fix": null
+    },
+    {
+      "rule_id": "R04_driver_rating",
+      "status": "UNKNOWN",
+      "components": [
+        "M1",
+        "Q1"
+      ],
+      "message": "missing spec: rated_current_ma on M1 (pump_mini_5v)",
+      "fix": null
+    },
+    {
+      "rule_id": "R04_driver_rating",
+      "status": "PASS",
+      "components": [
+        "Q1"
+      ],
+      "message": "Q1 V_GS(th) ≤ 2 V works with 3.3 V logic",
+      "fix": null
+    },
+    {
+      "rule_id": "R05_flyback",
+      "status": "PASS",
+      "components": [
+        "M1"
+      ],
+      "message": "D1 is across M1, cathode to +",
+      "fix": null
+    },
+    {
+      "rule_id": "R06_common_ground",
+      "status": "PASS",
+      "components": [
+        "PS1",
+        "S1",
+        "U1"
+      ],
+      "message": "all grounds share one net",
+      "fix": null
+    },
+    {
+      "rule_id": "R07_adc_pin",
+      "status": "PASS",
+      "components": [
+        "S1",
+        "U1"
+      ],
+      "message": "S1.AOUT → U1.GPIO32: ADC-capable",
+      "fix": null
+    },
+    {
+      "rule_id": "R08_forbidden_pins",
+      "status": "PASS",
+      "components": [
+        "U1"
+      ],
+      "message": "no forbidden or strapping pins used",
+      "fix": null
+    },
+    {
+      "rule_id": "R09_power_budget",
+      "status": "UNKNOWN",
+      "components": [
+        "M1",
+        "PS1"
+      ],
+      "message": "PS1.V+ (PUMP_POS): missing spec: max_current_a on PS1 (psu_5v_2a); missing spec: rated_current_ma on M1 (pump_mini_5v)",
+      "fix": null
+    },
+    {
+      "rule_id": "R09_power_budget",
+      "status": "UNKNOWN",
+      "components": [
+        "S1",
+        "U1"
+      ],
+      "message": "U1.3V3 (VCC_LOGIC): missing spec: max_current_a on U1 (esp32_devkit_v1); missing spec: rated_current_ma on S1 (soil_cap_v12)",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "UNKNOWN",
+      "components": [
+        "D1",
+        "M1",
+        "PS1",
+        "Q1",
+        "R1",
+        "R2",
+        "S1",
+        "U1"
+      ],
+      "message": "missing spec: required_pins on D1 (diode_1n4007), M1 (pump_mini_5v), PS1 (psu_5v_2a), Q1 (irlz44n), R1 (res_220), R2 (res_10k), S1 (soil_cap_v12), U1 (esp32_devkit_v1)",
+      "fix": null
+    }
+  ],
+  "firmware": {
+    "sketch.ino": "/*\n * Automatic irrigation — generated by ProtoPilot for ESP32 DevKit V1\n *\n * Pins:\n *   MOISTURE_PIN 32  <- capacitive soil sensor AOUT (analog input)\n *   PUMP_PIN     4  -> MOSFET gate through 220 ohm (HIGH = pump on)\n *\n * How it works:\n *   A capacitive sensor reads HIGHER when the soil is dry. The pump turns on\n *   when the reading rises above DRY_THRESHOLD and turns off again when it\n *   falls below WET_THRESHOLD (the gap stops it flickering on and off).\n *   For safety the pump never runs longer than PUMP_MAX_ON_MS; after that it\n *   rests for LOCKOUT_MS even if the soil still reads dry.\n *\n * Calibrate: open Serial Monitor at 115200 baud, note the reading with the\n * sensor in dry air/soil and in wet soil, and set the thresholds between them.\n */\n#include <WiFi.h>\n#include <WebServer.h>\n\n// Fill in your network before uploading.\nconst char* WIFI_SSID = \"YOUR_WIFI_SSID\";\nconst char* WIFI_PASSWORD = \"YOUR_WIFI_PASSWORD\";\nWebServer server(80);\n#define MOISTURE_PIN 32\n#define PUMP_PIN 4\n\n// Readings are raw ADC counts (0–4095 on this board).\nconst int DRY_THRESHOLD = 2500;    // above this the soil is dry: start watering\nconst int WET_THRESHOLD = 1800;    // below this the soil is wet enough: stop watering\nconst unsigned long PUMP_MAX_ON_MS = 10000;  // longest single watering\nconst unsigned long LOCKOUT_MS = 60000;           // rest after a maximum-length watering\nconst unsigned long STATUS_EVERY_MS = 2000;       // how often to print status\nconst int SAMPLES = 10;                           // readings averaged per measurement\n\nbool pumpOn = false;\nunsigned long pumpStartedAt = 0;\nunsigned long lockoutUntil = 0;\nunsigned long lastStatusAt = 0;\nint moisture = 0;\n\n// Average several quick readings to smooth out noise.\nint readMoisture() {\n  long total = 0;\n  for (int i = 0; i < SAMPLES; i++) {\n    total += analogRead(MOISTURE_PIN);\n  }\n  return total / SAMPLES;\n}\n\nvoid setPump(bool on) {\n  pumpOn = on;\n  digitalWrite(PUMP_PIN, on ? HIGH : LOW);\n  if (on) {\n    pumpStartedAt = millis();\n  }\n}\n// A tiny status page at http://<board-ip>/\nvoid handleRoot() {\n  String page = \"<html><head><meta http-equiv='refresh' content='5'></head><body>\";\n  page += \"<h1>Irrigation</h1>\";\n  page += \"<p>Moisture reading: \" + String(moisture) + \"</p>\";\n  page += \"<p>Pump: \" + String(pumpOn ? \"ON\" : \"OFF\") + \"</p>\";\n  page += \"<p>Dry above \" + String(DRY_THRESHOLD) + \", wet below \" + String(WET_THRESHOLD) + \"</p>\";\n  page += \"</body></html>\";\n  server.send(200, \"text/html\", page);\n}\n\nvoid connectWifi() {\n  WiFi.mode(WIFI_STA);\n  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);\n  Serial.print(\"Connecting to Wi-Fi\");\n  unsigned long started = millis();\n  while (WiFi.status() != WL_CONNECTED && millis() - started < 15000) {\n    delay(250);  // only during setup, never in loop()\n    Serial.print(\".\");\n  }\n  if (WiFi.status() == WL_CONNECTED) {\n    Serial.print(\"\\nConnected. Status page: http://\");\n    Serial.println(WiFi.localIP());\n  } else {\n    Serial.println(\"\\nWi-Fi not connected; watering still works offline.\");\n  }\n  server.on(\"/\", handleRoot);\n  server.begin();\n}\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PUMP_PIN, OUTPUT);\n  setPump(false);  // pump off at start\n  connectWifi();\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  moisture = readMoisture();\n\n  if (pumpOn) {\n    if (moisture < WET_THRESHOLD) {\n      setPump(false);  // soil is wet enough\n    } else if (now - pumpStartedAt >= PUMP_MAX_ON_MS) {\n      setPump(false);  // safety limit reached\n      lockoutUntil = now + LOCKOUT_MS;\n      Serial.println(\"Pump hit its time limit; resting for 60 s. Check the water supply and sensor.\");\n    }\n  } else if (moisture > DRY_THRESHOLD && (long)(now - lockoutUntil) >= 0) {\n    setPump(true);  // soil is dry and we are not resting\n  }\n\n  if (now - lastStatusAt >= STATUS_EVERY_MS) {\n    lastStatusAt = now;\n    Serial.print(\"moisture=\");\n    Serial.print(moisture);\n    Serial.print(\" pump=\");\n    Serial.println(pumpOn ? \"ON\" : \"OFF\");\n  }\n  server.handleClient();\n}\n",
+    "README.md": "# Irrigation firmware\n\nGenerated by ProtoPilot for **ESP32 DevKit V1**. In the Arduino IDE choose board **DOIT ESP32 DEVKIT V1 (esp32 by Espressif)** (arduino-cli FQBN `esp32:esp32:esp32doit-devkit-v1`), open `sketch.ino` and upload.\n\n## Pins\n\n| Signal | Board pin | In code |\n|---|---|---|\n| MOISTURE | GPIO32 | `32` |\n| PUMP_CTRL | GPIO4 | `4` |\n\n## Settings\n\n| Name | Value |\n|---|---|\n| `DRY_THRESHOLD` | 2500 |\n| `WET_THRESHOLD` | 1800 |\n| `PUMP_MAX_ON_MS` | 10000 |\n\nThresholds are raw ADC counts for this board (0–4095). They are starting points; calibrate them.\n\n## Calibration\n\n1. Upload the sketch and open Serial Monitor at 115200 baud. It prints `moisture=<value>` every 2 s.\n2. Hold the sensor in dry air (or push it into dry soil) and note the value: this is your **dry** reading.\n3. Push it into freshly watered soil up to the line on the board and note the value: this is your **wet** reading.\n4. Capacitive sensors read **higher when dry**. Set `DRY_THRESHOLD` a little below the dry reading and `WET_THRESHOLD` a little above the wet reading, keeping DRY_THRESHOLD > WET_THRESHOLD.\n5. Upload again and check that the pump starts when the soil dries out and stops once it is wet.\n\n## Wi-Fi\n\nReplace `YOUR_WIFI_SSID` and `YOUR_WIFI_PASSWORD` at the top of `sketch.ino`. After upload, Serial Monitor prints the board's IP address; open `http://<that address>/` for the status page.\n"
+  },
+  "wokwi_diagram": {
+    "version": 1,
+    "author": "ProtoPilot",
+    "editor": "wokwi",
+    "parts": [
+      {
+        "type": "board-esp32-devkit-c-v4",
+        "id": "esp",
+        "top": 0,
+        "left": 0,
+        "attrs": {}
+      },
+      {
+        "type": "wokwi-potentiometer",
+        "id": "pot1",
+        "top": -40,
+        "left": 320,
+        "attrs": {}
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "top": 70,
+        "left": 320,
+        "attrs": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "top": 180,
+        "left": 320,
+        "attrs": {
+          "value": "220"
+        }
+      }
+    ],
+    "connections": [
+      [
+        "esp:TX",
+        "$serialMonitor:RX",
+        "",
+        []
+      ],
+      [
+        "esp:RX",
+        "$serialMonitor:TX",
+        "",
+        []
+      ],
+      [
+        "pot1:VCC",
+        "esp:3V3",
+        "red",
+        []
+      ],
+      [
+        "pot1:GND",
+        "esp:GND.1",
+        "black",
+        []
+      ],
+      [
+        "led1:C",
+        "esp:GND.2",
+        "black",
+        []
+      ],
+      [
+        "pot1:SIG",
+        "esp:32",
+        "green",
+        []
+      ],
+      [
+        "r1:1",
+        "esp:4",
+        "green",
+        []
+      ],
+      [
+        "r1:2",
+        "led1:A",
+        "orange",
+        []
+      ]
+    ],
+    "dependencies": {}
+  },
+  "simulation_notes": [
+    "This Wokwi diagram simulates the firmware and logic only. It is not a full simulation of the real hardware: voltages, currents, the pump supply and the MOSFET are not modelled.",
+    "S1 Capacitive soil moisture sensor v1.2 is shown as a SUBSTITUTE (wokwi-potentiometer): Turn the knob to simulate soil moisture (left = wet, right = dry)",
+    "M1 Mini submersible pump 3–6 V is shown as a SUBSTITUTE (wokwi-led): LED lights when the pump would run. Driven directly from the control pin through a 220 ohm resistor",
+    "Q1 IRLZ44N logic-level MOSFET: Not simulated: LED stands in for the switched pump",
+    "R2 10 kΩ resistor (MOSFET gate): Not simulated: the gate pull-down only matters for the real MOSFET",
+    "D1 1N4007 rectifier diode: Not simulated",
+    "PS1 5 V 2 A adapter / USB power supply: Not simulated: board powered from USB"
+  ],
+  "explanation": "This project waters a plant automatically. The soil moisture sensor tells the controller how dry the soil is, and the controller switches the pump on through the MOSFET when the soil is dry.\n\nWhy each part is needed:\n- The controller reads the sensor, decides when to water and runs the status page over Wi-Fi.\n- The soil moisture sensor gives an analog reading that rises as the soil dries.\n- The MOSFET lets the small controller pin switch the much bigger pump current.\n- The gate resistor and pull-down resistor keep the MOSFET under control and the pump off while the board starts.\n- The diode protects the MOSFET from the voltage spike the pump motor makes when it switches off.\n- The power supply runs the pump separately from the controller.\n\nBuild steps:\n1. Unplug all power.\n2. Place the parts on the breadboard.\n3. Wire all grounds together first, including the pump supply ground.\n4. Wire the signals: sensor output to the analog pin, control pin to the gate resistor.\n5. Wire power: sensor to the controller's logic power pin, pump to the supply through the MOSFET, diode across the pump with the band towards the pump's + wire.\n6. Upload the sketch and open Serial Monitor.\n7. Test with the sensor in dry and wet soil, then calibrate the thresholds.\n\nSome checks could not be confirmed because the catalogue is missing data, so double-check the pump and sensor ratings before powering up.",
+  "questions": [],
+  "notes": [
+    "Cannot confirm the ₹1500 budget: 8 part(s) have no price yet (known so far ₹0)."
+  ],
+  "timings_ms": {
+    "template": 2.7,
+    "select": 0.1,
+    "pins": 0.1,
+    "circuit": 0.0,
+    "checks": 0.3,
+    "firmware": 2.0,
+    "wokwi": 0.3,
+    "bom": 0.1,
+    "explain": 0.3,
+    "total": 5.9
+  }
+}

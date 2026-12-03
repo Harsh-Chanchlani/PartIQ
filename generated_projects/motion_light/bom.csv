@@ -1,0 +1,8 @@
+component_id,name,quantity,unit_price_inr,line_total_inr,price_source
+esp32_devkit_v1,ESP32 DevKit V1 (ESP32-WROOM-32 module reference),1,,,
+pir_hc_sr501,HC-SR501 PIR sensor,1,,,
+led_5mm_red,5 mm red LED,1,,,
+res_220,220 Ω resistor,1,,,
+breadboard_830,830-point breadboard,1,,,
+jumper_set,Jumper wire set,1,,,
+TOTAL,partial: some prices unknown,,,,

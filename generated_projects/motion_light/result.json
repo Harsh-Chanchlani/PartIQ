@@ -1,0 +1,358 @@
+{
+  "project_type": "motion_light",
+  "parts": [
+    {
+      "role": "controller",
+      "component_id": "esp32_devkit_v1",
+      "ref": "U1",
+      "quantity": 1,
+      "reason": "Chosen because it uses 3.3 V logic, is first of 2 candidates (prices not yet in catalogue).",
+      "citations": [],
+      "alternatives": [
+        "arduino_uno_r3"
+      ],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "motion_sensor",
+      "component_id": "pir_hc_sr501",
+      "ref": "PIR1",
+      "quantity": 1,
+      "reason": "Chosen because it works at 5 V (supply 5–20 V), provides the digital signal this project reads.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "led",
+      "component_id": "led_5mm_red",
+      "ref": "LED1",
+      "quantity": 1,
+      "reason": "Only catalogue part in this category.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "led_resistor",
+      "component_id": "res_220",
+      "ref": "R1",
+      "quantity": 1,
+      "reason": "Chosen because it is the value this circuit needs.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    }
+  ],
+  "bom": [
+    {
+      "component_id": "esp32_devkit_v1",
+      "name": "ESP32 DevKit V1 (ESP32-WROOM-32 module reference)",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "pir_hc_sr501",
+      "name": "HC-SR501 PIR sensor",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "led_5mm_red",
+      "name": "5 mm red LED",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "res_220",
+      "name": "220 Ω resistor",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "breadboard_830",
+      "name": "830-point breadboard",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "jumper_set",
+      "name": "Jumper wire set",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    }
+  ],
+  "bom_total_inr": null,
+  "bom_partial": true,
+  "pin_map": {
+    "MOTION": "GPIO4",
+    "LIGHT": "GPIO13"
+  },
+  "wiring": [
+    {
+      "from_ref": "PIR1",
+      "from_pin": "VCC",
+      "to_ref": "U1",
+      "to_pin": "VIN",
+      "net": "VCC_5V"
+    },
+    {
+      "from_ref": "PIR1",
+      "from_pin": "GND",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND"
+    },
+    {
+      "from_ref": "PIR1",
+      "from_pin": "OUT",
+      "to_ref": "U1",
+      "to_pin": "GPIO4",
+      "net": "MOTION"
+    },
+    {
+      "from_ref": "R1",
+      "from_pin": "1",
+      "to_ref": "U1",
+      "to_pin": "GPIO13",
+      "net": "LIGHT"
+    },
+    {
+      "from_ref": "R1",
+      "from_pin": "2",
+      "to_ref": "LED1",
+      "to_pin": "A",
+      "net": "LED_ANODE"
+    },
+    {
+      "from_ref": "LED1",
+      "from_pin": "C",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND"
+    }
+  ],
+  "checks": [
+    {
+      "rule_id": "R01_supply_voltage",
+      "status": "PASS",
+      "components": [
+        "PIR1"
+      ],
+      "message": "PIR1 gets 5 V (allowed 5–20 V)",
+      "fix": null
+    },
+    {
+      "rule_id": "R02_logic_level",
+      "status": "PASS",
+      "components": [
+        "PIR1",
+        "U1"
+      ],
+      "message": "PIR1 → U1.GPIO4: 3.3 V ≤ 3.3 V logic",
+      "fix": null
+    },
+    {
+      "rule_id": "R03_gpio_current",
+      "status": "PASS",
+      "components": [],
+      "message": "no loads are driven directly by a GPIO",
+      "fix": null
+    },
+    {
+      "rule_id": "R04_driver_rating",
+      "status": "PASS",
+      "components": [],
+      "message": "no drivers in this circuit",
+      "fix": null
+    },
+    {
+      "rule_id": "R05_flyback",
+      "status": "PASS",
+      "components": [],
+      "message": "no inductive loads",
+      "fix": null
+    },
+    {
+      "rule_id": "R06_common_ground",
+      "status": "PASS",
+      "components": [
+        "PIR1",
+        "U1"
+      ],
+      "message": "all grounds share one net",
+      "fix": null
+    },
+    {
+      "rule_id": "R07_adc_pin",
+      "status": "PASS",
+      "components": [],
+      "message": "no analog sensor outputs",
+      "fix": null
+    },
+    {
+      "rule_id": "R08_forbidden_pins",
+      "status": "PASS",
+      "components": [
+        "U1"
+      ],
+      "message": "no forbidden or strapping pins used",
+      "fix": null
+    },
+    {
+      "rule_id": "R09_power_budget",
+      "status": "UNKNOWN",
+      "components": [
+        "PIR1",
+        "U1"
+      ],
+      "message": "U1.VIN (VCC_5V): missing spec: max_current_a on U1 (esp32_devkit_v1); missing spec: rated_current_ma on PIR1 (pir_hc_sr501)",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "UNKNOWN",
+      "components": [
+        "LED1",
+        "PIR1",
+        "R1",
+        "U1"
+      ],
+      "message": "missing spec: required_pins on LED1 (led_5mm_red), PIR1 (pir_hc_sr501), R1 (res_220), U1 (esp32_devkit_v1)",
+      "fix": null
+    }
+  ],
+  "firmware": {
+    "sketch.ino": "/*\n * Motion-activated light — generated by ProtoPilot for ESP32 DevKit V1\n *\n * Pins:\n *   PIR_PIN   4  <- HC-SR501 OUT (HIGH while motion is detected)\n *   LIGHT_PIN 13  -> LED anode through 220 ohm\n *\n * How it works:\n *   When the PIR sensor sees motion the light turns on. It stays on until\n *   HOLD_SECONDS have passed since the LAST motion, so it does not switch\n *   off while someone is still moving around.\n *\n * Note: the HC-SR501 needs about a minute after power-up to settle and may\n * trigger at random during that time. Its own time-delay knob also holds OUT\n * high; turn it fully anticlockwise so this sketch controls the timing.\n */\n#define PIR_PIN 4\n#define LIGHT_PIN 13\n\nconst unsigned long HOLD_MS = 30 * 1000UL;  // light stays on this long after the last motion\n\nunsigned long lastMotionAt = 0;\nbool lightOn = false;\nbool motionBefore = false;\n\nvoid setLight(bool on) {\n  if (on != lightOn) {\n    lightOn = on;\n    digitalWrite(LIGHT_PIN, on ? HIGH : LOW);\n    Serial.println(on ? \"Motion: light ON\" : \"No motion for a while: light OFF\");\n  }\n}\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PIR_PIN, INPUT);\n  pinMode(LIGHT_PIN, OUTPUT);\n  digitalWrite(LIGHT_PIN, LOW);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool motion = digitalRead(PIR_PIN) == HIGH;\n\n  if (motion) {\n    lastMotionAt = now;  // every moment of motion restarts the hold time\n    setLight(true);\n  } else if (lightOn && now - lastMotionAt >= HOLD_MS) {\n    setLight(false);\n  }\n\n  if (motion && !motionBefore) {\n    Serial.println(\"Motion detected\");\n  }\n  motionBefore = motion;\n}\n",
+    "README.md": "# Motion Light firmware\n\nGenerated by ProtoPilot for **ESP32 DevKit V1**. In the Arduino IDE choose board **DOIT ESP32 DEVKIT V1 (esp32 by Espressif)** (arduino-cli FQBN `esp32:esp32:esp32doit-devkit-v1`), open `sketch.ino` and upload.\n\n## Pins\n\n| Signal | Board pin | In code |\n|---|---|---|\n| MOTION | GPIO4 | `4` |\n| LIGHT | GPIO13 | `13` |\n\n## Settings\n\n| Name | Value |\n|---|---|\n| `HOLD_SECONDS` | 30 |\n\n## Calibration\n\n1. Turn the HC-SR501 time-delay knob fully anticlockwise (shortest) so the sketch controls the hold time.\n2. Adjust the sensitivity knob for the range you want, then wait about a minute after power-up for the sensor to settle.\n3. Change `HOLD_SECONDS` to set how long the light stays on after the last motion.\n"
+  },
+  "wokwi_diagram": {
+    "version": 1,
+    "author": "ProtoPilot",
+    "editor": "wokwi",
+    "parts": [
+      {
+        "type": "board-esp32-devkit-c-v4",
+        "id": "esp",
+        "top": 0,
+        "left": 0,
+        "attrs": {}
+      },
+      {
+        "type": "wokwi-pir-motion-sensor",
+        "id": "pir1",
+        "top": -40,
+        "left": 320,
+        "attrs": {}
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "top": 70,
+        "left": 320,
+        "attrs": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "top": 180,
+        "left": 320,
+        "attrs": {
+          "value": "220"
+        }
+      }
+    ],
+    "connections": [
+      [
+        "esp:TX",
+        "$serialMonitor:RX",
+        "",
+        []
+      ],
+      [
+        "esp:RX",
+        "$serialMonitor:TX",
+        "",
+        []
+      ],
+      [
+        "pir1:VCC",
+        "esp:5V",
+        "red",
+        []
+      ],
+      [
+        "pir1:GND",
+        "esp:GND.1",
+        "black",
+        []
+      ],
+      [
+        "led1:C",
+        "esp:GND.2",
+        "black",
+        []
+      ],
+      [
+        "pir1:OUT",
+        "esp:4",
+        "green",
+        []
+      ],
+      [
+        "r1:1",
+        "esp:13",
+        "green",
+        []
+      ],
+      [
+        "led1:A",
+        "r1:2",
+        "orange",
+        []
+      ]
+    ],
+    "dependencies": {}
+  },
+  "simulation_notes": [
+    "This Wokwi diagram simulates the firmware and logic only. It is not a full simulation of the real hardware: voltages, currents, the pump supply and the MOSFET are not modelled.",
+    "PIR1 HC-SR501 PIR sensor: Click the sensor during simulation to trigger motion"
+  ],
+  "explanation": "This project turns a light on when someone moves nearby and off again after a while with no motion.\n\nWhy each part is needed:\n- The controller watches the motion sensor and times how long the light stays on.\n- The PIR motion sensor detects movement and sends a signal to the controller.\n- The LED is the light, and its resistor limits the current through it.\n\nBuild steps:\n1. Unplug all power.\n2. Place the parts on the breadboard.\n3. Wire all grounds together.\n4. Wire the signals: sensor output to the input pin, LED resistor to the output pin.\n5. Wire power to the motion sensor.\n6. Upload the sketch and open Serial Monitor.\n7. Test by walking past the sensor; give it about a minute to settle after power-up.\n\nSome checks could not be confirmed because the catalogue is missing data.",
+  "questions": [],
+  "notes": [],
+  "timings_ms": {
+    "template": 1.3,
+    "select": 0.0,
+    "pins": 0.1,
+    "circuit": 0.0,
+    "checks": 0.2,
+    "firmware": 1.2,
+    "wokwi": 0.0,
+    "bom": 0.0,
+    "explain": 0.2,
+    "total": 3.0
+  }
+}

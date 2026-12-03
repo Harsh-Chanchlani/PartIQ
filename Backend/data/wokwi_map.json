@@ -1,0 +1,166 @@
+{
+    "esp32_devkit_v1": {
+        "type": "board-esp32-devkit-c-v4",
+        "substitute": false,
+        "pin_map": {
+            "3V3": "3V3",
+            "GND": "GND.1",
+            "GND_2": "GND.2",
+            "TX": "TX",
+            "RX": "RX",
+            "VIN": "5V",
+            "GND_3": "GND.3"
+        },
+        "gpio_rule": "GPIOn -> \"n\" (e.g. GPIO32 -> \"32\")",
+        "note": "",
+        "gpio_prefixes": {
+            "GPIO": ""
+        },
+        "serial_monitor": {
+            "TX": "RX",
+            "RX": "TX"
+        },
+        "id": "esp",
+        "source": "Pin names: wokwi-boards/boards/esp32-devkit-c-v4/board.json and the hand-verified irrigation diagram"
+    },
+    "soil_cap_v12": {
+        "type": "wokwi-potentiometer",
+        "substitute": true,
+        "pin_map": {
+            "VCC": "VCC",
+            "GND": "GND",
+            "AOUT": "SIG"
+        },
+        "note": "Turn the knob to simulate soil moisture (left = wet, right = dry)",
+        "source": "hand-verified irrigation diagram (Backend/data/raw/wokwi_irrigation_manual.json)"
+    },
+    "pump_mini_5v": {
+        "type": "wokwi-led",
+        "substitute": true,
+        "pin_map": {
+            "+": "A",
+            "-": "C"
+        },
+        "attrs": {
+            "color": "red"
+        },
+        "note": "LED lights when the pump would run. Driven directly from the control pin through a 220 ohm resistor",
+        "rewire": {
+            "+": "driver_input",
+            "-": "ground"
+        },
+        "source": "hand-verified irrigation diagram (Backend/data/raw/wokwi_irrigation_manual.json)"
+    },
+    "res_220": {
+        "type": "wokwi-resistor",
+        "substitute": false,
+        "pin_map": {
+            "1": "1",
+            "2": "2"
+        },
+        "attrs": {
+            "value": "220"
+        },
+        "source": "hand-verified irrigation diagram (Backend/data/raw/wokwi_irrigation_manual.json)"
+    },
+    "led_5mm_red": {
+        "type": "wokwi-led",
+        "substitute": false,
+        "pin_map": {
+            "A": "A",
+            "C": "C"
+        },
+        "attrs": {
+            "color": "red"
+        },
+        "source": "hand-verified irrigation diagram (Backend/data/raw/wokwi_irrigation_manual.json)"
+    },
+    "irlz44n": {
+        "type": null,
+        "substitute": true,
+        "note": "Not simulated: LED stands in for the switched pump"
+    },
+    "diode_1n4007": {
+        "type": null,
+        "substitute": true,
+        "note": "Not simulated"
+    },
+    "psu_5v_2a": {
+        "type": null,
+        "substitute": true,
+        "note": "Not simulated: board powered from USB"
+    },
+    "arduino_uno_r3": {
+        "type": "wokwi-arduino-uno",
+        "id": "uno",
+        "substitute": false,
+        "pin_map": {
+            "+5V": "5V",
+            "VIN": "VIN",
+            "GND": "GND.1",
+            "GND_2": "GND.2",
+            "GND_3": "GND.3"
+        },
+        "gpio_rule": "Dn -> \"n\", An -> \"An\"",
+        "gpio_prefixes": {
+            "D": "",
+            "A": "A"
+        },
+        "note": "",
+        "source": "docs.wokwi.com/parts/wokwi-arduino-uno (3.3V and IOREF are not simulated)"
+    },
+    "hc_sr04": {
+        "type": "wokwi-hc-sr04",
+        "substitute": false,
+        "pin_map": {
+            "VCC": "VCC",
+            "TRIG": "TRIG",
+            "ECHO": "ECHO",
+            "GND": "GND"
+        },
+        "note": "Click the sensor during simulation to set the distance",
+        "source": "docs.wokwi.com/parts/wokwi-hc-sr04"
+    },
+    "pir_hc_sr501": {
+        "type": "wokwi-pir-motion-sensor",
+        "substitute": false,
+        "pin_map": {
+            "VCC": "VCC",
+            "OUT": "OUT",
+            "GND": "GND"
+        },
+        "note": "Click the sensor during simulation to trigger motion",
+        "source": "docs.wokwi.com/parts/wokwi-pir-motion-sensor"
+    },
+    "buzzer_active_5v": {
+        "type": "wokwi-buzzer",
+        "substitute": true,
+        "pin_map": {
+            "+": "2",
+            "-": "1"
+        },
+        "note": "Wokwi's buzzer is driven by a tone; a steady HIGH from this active-buzzer sketch may be silent in simulation (the real active buzzer beeps)",
+        "source": "docs.wokwi.com/parts/wokwi-buzzer (pin 1 = negative, pin 2 = positive)"
+    },
+    "res_1k_2k": {
+        "type": null,
+        "substitute": true,
+        "short": [
+            [
+                "TOP",
+                "MID"
+            ]
+        ],
+        "note": "Divider not simulated: ECHO goes straight to the input (simulated pins have no 5 V problem); the real ESP32 needs it"
+    },
+    "res_10k": {
+        "type": null,
+        "substitute": true,
+        "note": "Not simulated: the gate pull-down only matters for the real MOSFET"
+    },
+    "irf520_module": {
+        "type": null,
+        "substitute": true,
+        "note": "Not simulated: LED stands in for the switched load"
+    }
+}

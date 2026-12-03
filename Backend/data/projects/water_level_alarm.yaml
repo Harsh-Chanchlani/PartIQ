@@ -1,0 +1,30 @@
+# Water level alarm: HC-SR04 above the tank measures distance down to the water;
+# buzzer + LED when the water is low (distance > EMPTY_CM).
+# HC-SR04 runs at 5 V and its ECHO output is 5 V, so on a 3.3 V controller ECHO goes
+# through the 1 kΩ / 2 kΩ divider (TOP = 1 kΩ end, MID = junction, BOT = 2 kΩ end).
+name: Water level alarm
+roles:
+  controller:   {category: microcontroller, ref: U1}
+  level_sensor: {category: distance_sensor, ref: US1, signal: digital}
+  echo_divider: {category: resistor, component: res_1k_2k, ref: RD1, when: logic_3v3}
+  buzzer:       {category: buzzer, ref: BZ1}
+  led:          {category: led, ref: LED1}
+  led_resistor: {category: resistor, component: res_220, ref: R1}
+connections:
+  - [level_sensor.VCC, controller.@5V, VCC_5V]
+  - [level_sensor.GND, controller.@GND, GND]
+  - [level_sensor.TRIG, controller.@DOUT, TRIG]
+  # 5 V controller: ECHO straight to an input
+  - [level_sensor.ECHO, controller.@DIN, ECHO, logic_5v]
+  # 3.3 V controller: ECHO → 1 kΩ → input, 2 kΩ input → GND (5 V × 2/3 ≈ 3.3 V)
+  - [level_sensor.ECHO, echo_divider.TOP, ECHO_5V, logic_3v3]
+  - [echo_divider.MID, controller.@DIN, ECHO, logic_3v3]
+  - [echo_divider.BOT, controller.@GND, GND, logic_3v3]
+  - [buzzer.+, controller.@DOUT, BUZZER]
+  - [buzzer.-, controller.@GND, GND]
+  - [led_resistor.1, controller.@DOUT, LED]
+  - [led_resistor.2, led.A, LED_ANODE]
+  - [led.C, controller.@GND, GND]
+firmware_template: water_level_alarm.ino.j2
+# Alarm when the water surface is further than EMPTY_CM below the sensor.
+firmware_params: {EMPTY_CM: 80, MEASURE_INTERVAL_MS: 500}

@@ -1,169 +1,125 @@
-# PartIQ — Intelligent Parts Selection and Qualification Platform
+# ProtoPilot
 
-PartIQ helps electronics engineers select, evaluate and qualify components.
-**This repository currently contains the MVP: a grounded datasheet assistant (RAG).**
-Upload datasheets / manuals / papers, ask technical questions, get answers that
-cite the exact PDF and page — and that say so when the documents don't contain
-the answer.
+Describe a small electronics project in plain English, for example "water my plant when the soil is dry".
+ProtoPilot picks the parts and cites their datasheets, prices a BOM in INR and wires every pin.
+It also runs rule-based checks, writes Arduino/ESP32 firmware and produces a Wokwi `diagram.json` to simulate it.
 
+> Screenshots (to add): `Docs/screenshots/chat.png` · `parts.png` · `wiring.png` · `checks.png` · `code.png` · `inventory.png`
+
+Built on the PartIQ datasheet ingestion pipeline. The original PartIQ RAG assistant is documented in [Docs/PARTIQ_RAG.md](Docs/PARTIQ_RAG.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["React frontend<br/>(Vite · Tailwind · React Flow)"] -->|REST| API["FastAPI<br/>Backend/app/main.py"]
+    API --> P["Pipeline<br/>Backend/app/pipeline.py"]
+    P -->|"1 requirements (JSON)<br/>6 explanation"| LLM["Qwen3-32B on vLLM<br/>(HPC, SSH tunnel)<br/>or mock fixtures"]
+    P -->|datasheet citations| Q[("Qdrant<br/>bge-m3 embeddings")]
+    P -->|specs, pins, prices| C[("components.json<br/>~20 curated parts")]
+    P -->|roles + connections| T[("project YAML<br/>firmware .ino.j2<br/>wokwi_map.json")]
+    ING["scripts/ingest_datasheets.py<br/>(PartIQ ingestion)"] --> Q
 ```
-PDF ─► pymupdf4llm (tables→Markdown) ─► section-aware chunks ─► BGE-M3 ─► Qdrant (local MacBook)
-                      │
-                      └─► HPC Qwen3-32B (vLLM) reads first pages ─► component / manufacturer / part numbers / revision
 
-Question ─► (LLM rewrites follow-ups) ─► BGE-M3 ─► Qdrant top-20 ─► bge-reranker top-6
-         ─► 4096-token budget trim ─► HPC Qwen3-32B via SSH tunnel (vLLM :8000)
-         ─► JSON: answer + [S#] citations + status (answered|partial|insufficient)
+The LLM only reads the user's request and writes the final explanation. Specs, pin choices, compatibility and checks
+come from the catalogue and Python code. See [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md).
+
+## Supported projects
+
+| Project | Parts | Controller |
+|---|---|---|
+| **Automatic irrigation** | capacitive soil sensor, mini pump, IRLZ44N low-side switch, gate resistors, 1N4007 flyback, 5 V supply | ESP32 (Wi-Fi status page) or Uno |
+| **Water level alarm** | HC-SR04 ultrasonic sensor, active buzzer, LED; 1 kΩ/2 kΩ divider on ECHO for 3.3 V boards | ESP32 or Uno |
+| **Motion-activated light** | HC-SR501 PIR, LED + 220 Ω | ESP32 or Uno |
+
+## Setup
+
+Requirements: Python 3.11+, Node 20+, Docker (for Qdrant). Run everything from the project root.
+
+```bash
+# 1. Python
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# 2. Frontend
+cd Frontend && npm install && cd ..
+
+# 3. Qdrant (datasheet citations)
+docker run -d --name qdrant -p 6333:6333 -v "$(pwd)/qdrant_storage:/qdrant/storage" qdrant/qdrant
+
+# 4. Configuration
+cp Backend/.env.example Backend/.env          # then edit, see below
+cp Frontend/.env.example Frontend/.env        # optional: VITE_API_URL (default http://localhost:8002)
+
+# 5. Ingest the datasheets in Backend/data/datasheets/ (safe to re-run; unchanged files are skipped)
+#    The first run downloads bge-m3 (~2.3 GB): set EMBED_LOCAL_FILES_ONLY=false for that run.
+.venv/bin/python scripts/ingest_datasheets.py
 ```
 
-## Layout
+Key settings in `Backend/.env` (all config is read from `.env`; nothing is hard-coded):
 
-| Path | What it does |
+| Setting | Value |
 |---|---|
-| `Backend/config.py` | All settings, overridable via `.env` |
-| `Backend/Ingestion/` | `pdf_extractor` (Markdown + tables), `chunker` (section/table aware), `embedder` (BGE-M3), `metadata` (LLM-extracted doc metadata), `pipeline` (end-to-end ingest) |
-| `Backend/retrieval/` | `vector_store` (Qdrant server or embedded), `reranker` (cross-encoder) |
-| `Backend/generation/` | `llm_provider` (centralized vLLM/OpenAI-compatible provider + health & error handling), `llm_client` (compat wrapper), `prompts` (with 4096-token budget trimmer), `rag` (retrieve → rerank → answer → cite) |
-| `Backend/api/main.py` | FastAPI: `/documents` upload/list/delete/pdf, `/ask`, `/health`, `/api/llm/health` |
-| `Frontend/app.py` | Streamlit chat UI with live HPC LLM status, settings/metrics panel, document filter, and clickable page citations |
-| `Testing/` | `pytest` suite (fake models, runs in seconds) + `eval/` retrieval & grounding evaluation |
-| `scripts/` | bulk ingest, real-model smoke test, HPC vLLM Slurm job |
+| `LLM_MODE` | `mock` (fixtures, no HPC) or `live` |
+| `LLM_BASE_URL` | `http://127.0.0.1:8000/v1` when using the SSH tunnel |
+| `LLM_API_KEY`, `LLM_MODEL` | vLLM API key and served model name (`Qwen3-32B`) |
+| `QDRANT_URL` | `http://localhost:6333` |
 
-## Quick start (laptop)
+### Live LLM on the HPC
+
+Start vLLM on a compute node (see `scripts/hpc/serve_vllm.slurm`), then open the tunnel from your laptop:
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-
-# 1. LLM — install Ollama (https://ollama.com), then:
-ollama pull qwen3:8b            # ~5 GB; fine on a 16 GB MacBook Air
-
-# 2. API (first run downloads BGE-M3 ≈2.3 GB and the reranker ≈2.3 GB)
-uvicorn Backend.api.main:app --port 8000
-
-# 3. UI (second terminal)
-streamlit run Frontend/app.py
+ssh -N -L 8000:<compute-node>:<vllm-port> <user>@<login-node>
 ```
 
-No Docker needed: Qdrant runs embedded under `data/qdrant`. To use a Qdrant
-server instead, `docker run -p 6333:6333 qdrant/qdrant` and set `QDRANT_URL=http://localhost:6333`.
-Only one process can open embedded Qdrant — stop the API before running the
-smoke test or eval script, or use the server.
+Port 8000 is the tunnel. The ProtoPilot API runs on 8002 (8001 is the old PartIQ API).
 
-Bulk-load a folder of PDFs (API must be running): `python scripts/ingest_folder.py data/pdfs`
-
-## Using the University HPC for Qwen3-32B (vLLM)
-
-PartIQ runs the frontend, FastAPI backend, BGE-M3 embeddings, reranker, and Qdrant **locally on your MacBook**, while offloading LLM inference to **Qwen3-32B** served by **vLLM** on the university HPC GPU node (`gpunode2`, NVIDIA H200 NVL 141 GB).
-
-### 1. Required environment variables (`.env`)
-
-Copy `.env.example` to `.env` and set your secret `VLLM_API_KEY` (never commit `.env`):
-
-```env
-LLM_PROVIDER=vllm
-VLLM_BASE_URL=http://127.0.0.1:8000/v1
-VLLM_API_KEY=your_secret_api_key
-VLLM_MODEL=Qwen3-32B
-VLLM_TEMPERATURE=0.2
-VLLM_MAX_TOKENS=512
-VLLM_TIMEOUT_MS=300000
-VLLM_MAX_CONTEXT_TOKENS=4096
-VLLM_DISABLE_THINKING=true
-
-# Port 8000 is used by the vLLM SSH tunnel, so run PartIQ FastAPI on 8001
-PARTIQ_API_URL=http://localhost:8001
-```
-
-### 2. Start the HPC inference server
-
-On the HPC cluster, submit or run the vLLM server on `gpunode2` (see `scripts/hpc/serve_vllm.slurm` for a Slurm template):
+### Run
 
 ```bash
-sbatch scripts/hpc/serve_vllm.slurm
-squeue -u $USER   # confirm node (e.g. gpunode2) and RUNNING state
+.venv/bin/uvicorn Backend.app.main:app --port 8002        # API (LLM_MODE=mock ... to force mock mode)
+cd Frontend && npm run dev                                 # http://localhost:5173
+curl -s localhost:8002/api/ai/health                       # {"mode": "live", "ok": true, ...}
 ```
 
-### 3. Open the SSH port-forwarding tunnel (MacBook)
+The dot in the header shows the AI status: green = live, grey = mock, red = down.
+To regenerate the sample outputs in `generated_projects/<type>/`, run `.venv/bin/python scripts/generate_projects.py` (add `--citations` or `--live`).
 
-Forward local port `8000` to `gpunode2:8000`:
+## Tests
 
 ```bash
-ssh -N -L 8000:gpunode2:8000 <your-user>@<hpc-login-host>
+.venv/bin/python -m pytest -q            # backend: mock LLM, no HPC needed
+cd Frontend && npm run build              # frontend: TypeScript type check + production build
 ```
 
-Keep this terminal open while using PartIQ. Your local backend now reaches the HPC vLLM server at `http://127.0.0.1:8000/v1`.
+Every LLM call has a mock fixture (`Backend/tests/fixtures/`), so the suite never needs the HPC.
+Tests that need Qdrant replace it with a stub.
 
-### 4. Start the local PartIQ application
+## API
 
-Because local port `8000` is bound by the SSH tunnel, run FastAPI on port `8001`:
+| Route | Purpose |
+|---|---|
+| `GET /api/health`, `GET /api/ai/health` | API liveness; LLM reachability (never returns the URL or key) |
+| `POST /api/chat` | message + history → requirements and follow-up questions |
+| `POST /api/generate` | confirmed requirements → full project |
+| `POST /api/generate/from-chat` | chat → questions, or the full project when nothing is missing |
+| `POST /api/suggest-from-inventory` | owned component ids → buildable projects, missing parts, extra cost |
+| `GET /api/components` | the catalogue |
+| `POST /api/export/bom.csv`, `POST /api/export/firmware.zip` | downloads |
 
-```bash
-source .venv/bin/activate
+Errors are always `{"error_code", "message"}`, with no stack traces.
 
-# Terminal 1 — FastAPI backend
-uvicorn Backend.api.main:app --port 8001
+## Known limitations
 
-# Terminal 2 — Streamlit frontend
-streamlit run Frontend/app.py
-```
-
-### 5. Check HPC model availability
-
-```bash
-# Direct check against the tunnel (replace $VLLM_API_KEY)
-curl -H "Authorization: Bearer $VLLM_API_KEY" http://127.0.0.1:8000/v1/models
-
-# Application-level health endpoint
-curl http://localhost:8001/api/llm/health
-```
-
-The Streamlit sidebar also shows live connection status (`Connected`, `Disconnected`, `Model unavailable`), loaded models, response latency, and token usage.
-
-### 6. Troubleshooting connection failures
-
-* **"Unable to reach the HPC inference server..."**: Confirm the Slurm job is `RUNNING` (`squeue -u $USER`) and the `ssh -N -L 8000:gpunode2:8000 ...` tunnel is active.
-* **Authentication error (HTTP 401)**: Verify `VLLM_API_KEY` in `.env` matches the key configured on the HPC vLLM server.
-* **Model unavailable**: Check `GET /api/llm/health` `available_models` and ensure `VLLM_MODEL` in `.env` matches the exact model ID served by vLLM (`Qwen3-32B`).
-* **Port 8000 already in use**: Ensure FastAPI is started on `--port 8001` (not `8000`) when the SSH tunnel uses `127.0.0.1:8000`.
-* **Context length / 4096-token limit**: `VLLM_MAX_CONTEXT_TOKENS=4096` and `VLLM_MAX_TOKENS=512` automatically trim lower-ranked retrieved chunks so prompts stay within the 4096-token window.
-
-## Tests and evaluation
-
-```bash
-pytest Testing -q                                                  # plumbing, no models needed
-python scripts/smoke_test_real_models.py some.pdf "question"       # real models end to end
-python Testing/eval/run_eval.py Testing/eval/questions.json        # metrics on your question set
-```
-
-Fill `Testing/eval/questions.json` with 25–40 questions over your PDFs (with the
-page that holds each answer) plus ~10 that the documents **cannot** answer.
-The script reports retrieval hit@1/hit@k with and without reranking, citation
-correctness and abstention accuracy — the numbers to put in the report/viva.
-
-## Design choices (and why)
-
-* **Model-driven, not rule-driven.** Document metadata comes from the LLM rather
-  than per-vendor parsing; relevance comes from a cross-encoder reranker rather
-  than hand-tuned score thresholds; "not enough evidence" is reported by the
-  model as a structured `status` and then *measured* by the eval script.
-  The only hand-written logic is structural (page boundaries, Markdown tables).
-* **Tables survive extraction.** Datasheet specs live in tables; plain text
-  extraction loses column headers. Large tables are split by rows with the
-  header repeated.
-* **Swappable parts.** Embedder, reranker, vector store and LLM are each behind a
-  small interface (`Backend/services.py`), configured from `.env`.
-
-## Known limitations / next steps
-
-* Exact part-number matching (hybrid dense + sparse/BM25 search).
-* Scanned PDFs need `PDF_USE_OCR=true` (slow, less accurate).
-* Numeric specs are answered from text; typed spec tables (PostgreSQL) come with
-  the component catalogue — needed for filtering/comparison and compatibility checks.
-* Table-of-contents pages are indexed; the reranker usually pushes them down.
-
-## References
-
-1. T. Syrus, M. G. Pecht, D. Humphrey, "Part Assessment Guidelines and Criteria for Parts Selection and Management," *IEEE Trans. Electron. Packag. Manuf.*, 24(4), 2001.
-2. T. Syrus, M. G. Pecht, R. Uppalapati, "Manufacturer Assessment Procedure and Criteria for Parts Selection and Management," *IEEE Trans. Electron. Packag. Manuf.*, 24(4), 2001.
+- **Low-voltage DC only** (3.3 V / 5 V logic, 5 V loads). No mains, motors above a mini pump, or batteries beyond 4×AA.
+- **3 project types** and **~20 catalogue parts**. Anything else returns an error rather than a guess.
+- **Catalogue gaps:** no prices yet, so BOM totals are marked *partial*. Many specs are missing, so many checks return
+  **UNKNOWN** (never PASS). The PIR datasheet is a scan and the relay datasheet is in Chinese, so neither gives citations.
+- **Wokwi uses substitutes:** a potentiometer for the soil sensor, an LED for the pump, a plain wire instead of the
+  echo divider, and Wokwi's tone buzzer for the active buzzer. The MOSFET, flyback diode and supply are omitted.
+  The simulation covers the firmware logic, not the real hardware.
+- **Checks are not a safety guarantee.** The 10 rules catch common mistakes only. Verify wiring and power ratings before powering on.
+- **Firmware compile-checking** runs only if `arduino-cli` is installed. Otherwise the result says "not tested".
+- **The LLM can misread a request**, for example picking the wrong project type. It never chooses parts, pins or specs, so a misread gives a valid project of the wrong kind, not an unsafe circuit.
+- **Not physically tested:** no generated circuit has been built on real hardware yet.

@@ -1,0 +1,9 @@
+{
+  "project_type": "motion_light",
+  "controller": null,
+  "wifi": false,
+  "power": "battery",
+  "budget_inr": null,
+  "notes": ["Staircase light that turns on when someone walks past"],
+  "missing_questions": []
+}

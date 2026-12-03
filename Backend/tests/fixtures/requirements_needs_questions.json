@@ -1,0 +1,14 @@
+{
+  "project_type": "irrigation",
+  "controller": null,
+  "wifi": false,
+  "power": null,
+  "budget_inr": null,
+  "notes": ["Automatic plant watering"],
+  "missing_questions": [
+    "Do you want to monitor or control it from your phone over Wi-Fi?",
+    "How will you power it: USB, batteries or a wall adapter?",
+    "Do you prefer an ESP32 or an Arduino Uno?",
+    "What is your budget in rupees?"
+  ]
+}

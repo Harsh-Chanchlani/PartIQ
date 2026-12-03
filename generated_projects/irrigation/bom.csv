@@ -1,0 +1,12 @@
+component_id,name,quantity,unit_price_inr,line_total_inr,price_source
+esp32_devkit_v1,ESP32 DevKit V1 (ESP32-WROOM-32 module reference),1,,,
+soil_cap_v12,Capacitive soil moisture sensor v1.2,1,,,
+pump_mini_5v,Mini submersible pump 3–6 V,1,,,
+irlz44n,IRLZ44N logic-level MOSFET,1,,,
+res_220,220 Ω resistor,1,,,
+res_10k,10 kΩ resistor (MOSFET gate),1,,,
+diode_1n4007,1N4007 rectifier diode,1,,,
+psu_5v_2a,5 V 2 A adapter / USB power supply,1,,,
+breadboard_830,830-point breadboard,1,,,
+jumper_set,Jumper wire set,1,,,
+TOTAL,partial: some prices unknown,,,,

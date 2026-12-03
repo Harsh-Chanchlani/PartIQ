@@ -1,0 +1,95 @@
+"""
+Final step: a beginner-friendly explanation written by the LLM from structured facts only.
+
+The LLM gets part names, roles, the deterministic selection reasons and the
+check results; nothing else. If it fails, or its text mentions a number with
+a unit that is not in the facts (an invented spec), a deterministic fallback
+built from the same facts is returned so the pipeline always succeeds.
+"""
+
+import json
+import logging
+import re
+
+from Backend.app.catalogue import Catalogue, default_catalogue
+from Backend.app.llm import LLMClient, LLMError, get_llm
+from Backend.app.schemas import CheckResult, Requirements, SelectedPart
+
+log = logging.getLogger(__name__)
+
+MAX_WORDS = 250
+_SPEC_NUMBER = re.compile(r"(\d+(?:\.\d+)?)\s*(mA|A|V|W|Ω|ohms?|kΩ|°C|mm|cm|ms|s)\b", re.IGNORECASE)
+
+SYSTEM_PROMPT = f"""You explain a small electronics project to a complete beginner.
+Use ONLY the facts in the JSON you are given. Write plain English, under {MAX_WORDS} words.
+
+Structure:
+1. One or two sentences on what the project does.
+2. "Why each part is needed": one short line per part, based on its role and reason.
+3. "Build steps": a numbered list in exactly this order: power off; place parts; wire grounds;
+   wire signals; wire power; upload code; test.
+4. If any check is FAIL or WARN, say plainly what it is and what to do (use its fix). If some
+   checks are UNKNOWN, say that some ratings could not be confirmed.
+
+Do not add any specification, value, part number or pin that is not in the facts.
+Reply with the explanation text only."""
+
+
+def build_facts(req: Requirements, parts: list[SelectedPart], checks: list[CheckResult],
+                catalogue: Catalogue | None = None) -> dict:
+    """The only information the LLM sees."""
+    catalogue = catalogue or default_catalogue()
+    return {
+        "project_type": req.project_type,
+        "wifi": req.wifi,
+        "parts": [{"ref": p.ref, "role": p.role, "name": catalogue.get(p.component_id).name, "reason": p.reason}
+                  for p in parts],
+        "problems": [{"status": c.status, "message": c.message, "fix": c.fix}
+                     for c in checks if c.status in ("FAIL", "WARN")],
+        "unconfirmed_checks": sum(c.status == "UNKNOWN" for c in checks),
+    }
+
+
+def invented_numbers(text: str, facts_text: str) -> list[str]:
+    """Number+unit mentions in `text` that do not appear in the facts."""
+    allowed = {(m.group(1), m.group(2).lower()) for m in _SPEC_NUMBER.finditer(facts_text)}
+    return [m.group(0) for m in _SPEC_NUMBER.finditer(text) if (m.group(1), m.group(2).lower()) not in allowed]
+
+
+def fallback_explanation(facts: dict) -> str:
+    """Deterministic explanation from the same facts (used when the LLM is unavailable)."""
+    lines = [f"Project: {facts['project_type'].replace('_', ' ')}.", "", "Why each part is needed:"]
+    lines += [f"- {p['ref']} {p['name']} ({p['role'].replace('_', ' ')}): {p['reason']}" for p in facts["parts"]]
+    lines += ["", "Build steps:",
+              "1. Unplug all power.",
+              "2. Place the parts on the breadboard.",
+              "3. Wire all the grounds together first.",
+              "4. Wire the signal connections from the wiring table.",
+              "5. Wire the power connections.",
+              "6. Upload the sketch and open Serial Monitor at 115200 baud.",
+              "7. Test the project and calibrate the settings in the README."]
+    if facts["problems"]:
+        lines += ["", "Check before powering up:"]
+        lines += [f"- {p['status']}: {p['message']}" + (f" Fix: {p['fix']}." if p["fix"] else "") for p in facts["problems"]]
+    if facts["unconfirmed_checks"]:
+        lines += ["", f"{facts['unconfirmed_checks']} check(s) could not be confirmed because the catalogue is "
+                      "missing some ratings; check the datasheets before powering up."]
+    return "\n".join(lines)
+
+
+def explain(req: Requirements, parts: list[SelectedPart], checks: list[CheckResult],
+            llm: LLMClient | None = None, catalogue: Catalogue | None = None) -> str:
+    """LLM explanation from facts, or the deterministic fallback if the LLM fails or invents specs."""
+    facts = build_facts(req, parts, checks, catalogue)
+    facts_text = json.dumps(facts, ensure_ascii=False)
+    try:
+        text = (llm or get_llm()).chat_text(SYSTEM_PROMPT, f"FACTS:\n{facts_text}",
+                                            fixture=f"explain_{req.project_type}").strip()
+    except LLMError as exc:
+        log.warning("explanation LLM failed, using fallback: %s", exc)
+        return fallback_explanation(facts)
+    invented = invented_numbers(text, facts_text)
+    if not text or invented:
+        log.warning("explanation rejected (%s), using fallback", f"invented values {invented}" if invented else "empty")
+        return fallback_explanation(facts)
+    return text

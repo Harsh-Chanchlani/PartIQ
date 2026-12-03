@@ -1,0 +1,3 @@
+{
+  "text": "The soil moisture sensor feeds an analog reading to the ESP32, which switches the pump through a relay module when the soil is drier than the threshold."
+}

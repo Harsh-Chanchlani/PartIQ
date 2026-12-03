@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "author": "ProtoPilot",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonar1",
+      "top": -40,
+      "left": 320,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": 70,
+      "left": 320,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": 180,
+      "left": 320,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 290,
+      "left": 320,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "sonar1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "sonar1:GND",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bz1:1",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "led1:C",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "sonar1:TRIG",
+      "uno:3",
+      "green",
+      []
+    ],
+    [
+      "sonar1:ECHO",
+      "uno:2",
+      "green",
+      []
+    ],
+    [
+      "bz1:2",
+      "uno:4",
+      "green",
+      []
+    ],
+    [
+      "r1:1",
+      "uno:5",
+      "green",
+      []
+    ],
+    [
+      "led1:A",
+      "r1:2",
+      "orange",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

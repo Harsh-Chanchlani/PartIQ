@@ -10,7 +10,7 @@ __pycache__/
 qdrant_storage/
 
 # Uploaded PDFs / binary data
-data/
+/data/
 
 # OS
 .DS_Store
@@ -22,3 +22,6 @@ data/
 logs/
 Testing/eval/eval_results.csv
 .pytest_cache/
+
+# Sketches written by scripts/demo_day3.py --firmware
+generated_firmware/
