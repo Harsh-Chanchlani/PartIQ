@@ -72,6 +72,28 @@ flowchart TD
   - only all-PASS designs are `COMPLETED` (Mode A, with firmware) or `GENERATION_READY` (Mode B).
 - **Tests.** The workbook has no capability data yet, so the Mode B tests and `scripts/generate_dynamic.py` use a fixture overlay (`Backend/tests/modeb_catalogue.py`). Mode A is guarded by byte-for-byte snapshots of `generated_projects/` (`test_template_snapshots.py`).
 
+## NextGen: projects, versions and selective regeneration (`Backend/app/project/`)
+
+- **Storage (`db.py`).**
+  - SQLite through SQLAlchemy 2.x, at `DATABASE_URL` (default `sqlite:///data/runtime/protopilot.db`; relative paths are under `Backend/`).
+  - `metadata.create_all` runs at startup. There is no Alembic and no auth; every project belongs to one default user.
+  - Tables: `projects` (soft delete), `messages`, `project_versions` and `artifacts`.
+  - `project_versions` rows are immutable: a SQLAlchemy `before_update` hook raises.
+  - Artifact files live in `RUNTIME_DIR/projects/<project_uuid>/<version_uuid>/<type>.<ext>`. Paths are built only from UUIDs and the fixed artifact types, and are checked to stay inside the runtime folder.
+- **Artifact chain (`artifacts.py`).** `requirements → design → parts → pin_map → circuit → {checks, bom, wokwi, firmware}`; `explanation ← (requirements, parts, checks)`.
+  - `input_hash` = sha256 of the canonical JSON of the artifact's direct inputs plus its generator version.
+  - Electrical artifacts also hash a fingerprint of the catalogue and data files.
+  - Inputs are what each generator reads. `parts` never sees the project name, and the steps after it see only which part fills which role. So a rename rebuilds nothing electrical, and removing Wi-Fi keeps the BOM.
+  - Deterministic steps are recomputed (milliseconds) and compared. A matching hash copies the previous record and shares its file (`reused=true`).
+  - The LLM explanation is genuinely skipped when the facts it would see are unchanged.
+- **Change by chat (`modify.py`).**
+  - Qwen sees the current requirements and a design summary (not the chat) and returns one `ChangeRequest`. The kinds are: `replace_controller`, `add_block`, `remove_block`, `set_wifi`, `set_power`, `set_budget`, `rename`, `set_parameter`, `unclear`.
+  - Values are checked against the catalogue. An unclear or impossible change, such as an Uno while Wi-Fi is on, becomes a question and no version is created.
+  - Routing runs again on the new requirements. A controller swap keeps a template project in Mode A; a block the template lacks moves it to Mode B.
+- **Failures.**
+  - A failed generation inserts a version with a FAILED artifact for the failing step. The previous version stays current with its files untouched, and a failed version cannot be restored.
+  - If Qwen is down, the API returns `503 llm_unavailable` and stores nothing.
+
 ### Pin assignment rules (`pins.py`)
 
 - Forbidden pins (ESP32 flash GPIO6–11, Uno D0/D1 serial) and reserved pins are never used.
@@ -217,3 +239,6 @@ firmware_params: {DRY_THRESHOLD: 2500, WET_THRESHOLD: 1800, PUMP_MAX_ON_MS: 1000
 | `design/recipes.py` | interface recipes (`data/recipes/*.yaml`) → template roles and connections |
 | `design/decompose.py` | enum-restricted decomposition, Mode A/B routing, `design_from_chat` |
 | `design/dynamic.py` | Mode B pipeline |
+| `project/db.py`, `project/service.py`, `project/api.py` | SQLite models, project service (versions, restore, files), `/api/projects` routes |
+| `project/artifacts.py` | artifact chain, input hashes, reuse decisions |
+| `project/modify.py` | change-by-chat: `ChangeRequest`, validation, `ChangeImpact` |

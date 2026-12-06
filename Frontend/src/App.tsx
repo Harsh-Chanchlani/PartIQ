@@ -1,21 +1,38 @@
-import { useEffect, useState } from "react";
-import { getAIHealth, getComponents } from "./api";
+import { useCallback, useEffect, useState } from "react";
+import {
+  deleteProject, getAIHealth, getCatalogueStatus, getComponents, getProject, listProjects, renameProject, restoreVersion,
+} from "./api";
+import ArchitectureTab from "./components/ArchitectureTab";
 import Chat from "./components/Chat";
 import ChecksTab from "./components/ChecksTab";
 import CodeTab from "./components/CodeTab";
+import ErrorBox from "./components/ErrorBox";
 import InventoryView from "./components/InventoryView";
 import PartsTab from "./components/PartsTab";
+import ProjectSidebar, { ModeBadge } from "./components/ProjectSidebar";
+import VersionsTab from "./components/VersionsTab";
 import WiringTab from "./components/WiringTab";
-import type { AIHealth, Component, GenerateResponse } from "./types";
+import type { AIHealth, Component, GenerateResponse, Outcome, ProjectDetail, ProjectOut, VersionOut } from "./types";
 
 type Mode = "describe" | "inventory";
-type Tab = "parts" | "wiring" | "checks" | "code";
+type Tab = "parts" | "wiring" | "checks" | "code" | "architecture" | "versions";
 const TABS: { id: Tab; label: string }[] = [
   { id: "parts", label: "Parts & BOM" },
   { id: "wiring", label: "Wiring" },
   { id: "checks", label: "Checks" },
   { id: "code", label: "Code" },
+  { id: "architecture", label: "Architecture" },
+  { id: "versions", label: "Versions" },
 ];
+
+// The selected project lives in the URL (?project=<id>) so a reload reopens it.
+const readProjectId = () => new URLSearchParams(window.location.search).get("project");
+function writeProjectId(id: string | null) {
+  const url = new URL(window.location.href);
+  if (id) url.searchParams.set("project", id);
+  else url.searchParams.delete("project");
+  if (url.href !== window.location.href) window.history.pushState({}, "", url);
+}
 
 function StatusDot() {
   const [health, setHealth] = useState<AIHealth | null>(null);
@@ -49,17 +66,96 @@ function StatusDot() {
 export default function App() {
   const [mode, setMode] = useState<Mode>("describe");
   const [tab, setTab] = useState<Tab>("parts");
-  const [result, setResult] = useState<GenerateResponse | null>(null);
   const [catalogue, setCatalogue] = useState<Component[]>([]);
   const [catalogueError, setCatalogueError] = useState<string | null>(null);
+  const [demoOverlay, setDemoOverlay] = useState(false);
+
+  const [projectId, setProjectId] = useState<string | null>(readProjectId);
+  const [projects, setProjects] = useState<ProjectOut[]>([]);
+  const [projectsError, setProjectsError] = useState<string | null>(null);
+  const [detail, setDetail] = useState<ProjectDetail | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<VersionOut | null>(null); // an older version, read-only
+  const [scratch, setScratch] = useState<GenerateResponse | null>(null); // unsaved "Use what I have" result
+  const [restoring, setRestoring] = useState(false);
 
   const loadCatalogue = () => {
     setCatalogueError(null);
     getComponents().then(setCatalogue).catch((e: Error) => setCatalogueError(e.message));
   };
-  useEffect(loadCatalogue, []);
+  const loadProjects = useCallback(() => {
+    setProjectsError(null);
+    listProjects().then(setProjects).catch((e: Error) => setProjectsError(e.message));
+  }, []);
+  const loadDetail = useCallback((id: string) => {
+    setDetailError(null);
+    getProject(id).then(setDetail).catch((e: Error) => { setDetail(null); setDetailError(e.message); });
+  }, []);
 
-  const showResult = (r: GenerateResponse) => { setResult(r); setTab("parts"); };
+  useEffect(loadCatalogue, []);
+  useEffect(loadProjects, [loadProjects]);
+  useEffect(() => { getCatalogueStatus().then((s) => setDemoOverlay(s.demo_overlay)).catch(() => undefined); }, []);
+  useEffect(() => {
+    const onPop = () => setProjectId(readProjectId());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    setViewing(null);
+    setDetail(null);
+    if (projectId) loadDetail(projectId);
+  }, [projectId, loadDetail]);
+
+  function selectProject(id: string | null) {
+    writeProjectId(id);
+    setProjectId(id);
+    setScratch(null);
+    setMode("describe");
+    if (tab === "versions" && !id) setTab("parts");
+  }
+
+  function onCreated(outcome: Outcome) {
+    selectProject(outcome.project.id);
+    setTab("parts");
+    loadProjects();
+  }
+
+  function onChanged() {
+    if (projectId) loadDetail(projectId);
+    setViewing(null);
+    loadProjects();
+  }
+
+  async function onRename(id: string, name: string) {
+    await renameProject(id, name);
+    loadProjects();
+    if (id === projectId) loadDetail(id);
+  }
+
+  async function onDelete(id: string) {
+    await deleteProject(id);
+    if (id === projectId) selectProject(null);
+    loadProjects();
+  }
+
+  async function restoreViewed() {
+    if (!projectId || !viewing) return;
+    setRestoring(true);
+    try {
+      await restoreVersion(projectId, viewing.id);
+      onChanged();
+    } catch (e) {
+      setDetailError((e as Error).message);
+    } finally {
+      setRestoring(false);
+    }
+  }
+
+  const showScratch = (r: GenerateResponse) => { selectProject(null); setMode("inventory"); setScratch(r); setTab("parts"); };
+
+  const current = detail?.version ?? null;
+  const result = viewing?.result ?? (projectId ? current?.result ?? null : scratch);
+  const project = detail?.project ?? null;
 
   return (
     <div className="flex h-full flex-col">
@@ -77,20 +173,36 @@ export default function App() {
         </div>
         <StatusDot />
       </header>
+      {demoOverlay && (
+        <div className="border-b border-amber-200 bg-amber-50 px-5 py-1.5 text-xs text-amber-900">
+          Demo catalogue: test parts and capabilities from <code>CATALOGUE_OVERLAY</code> are mixed into the real catalogue. Do not build from parts named "Test …".
+        </div>
+      )}
 
       <main className="flex min-h-0 flex-1">
-        <section className="flex w-2/5 min-w-0 flex-col border-r border-slate-200 bg-white">
-          {/* Chat stays mounted so its history survives switching modes. */}
+        <ProjectSidebar projects={projects} selectedId={projectId} error={projectsError} onRetry={loadProjects}
+          onNew={() => { selectProject(null); setTab("parts"); }} onSelect={selectProject} onRename={onRename} onDelete={onDelete} />
+
+        <section className="flex w-[34%] min-w-0 flex-col border-r border-slate-200 bg-white">
+          {project && mode === "describe" && (
+            <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-2 text-sm">
+              <span className="truncate font-medium" title={project.name}>{project.name}</span>
+              <ModeBadge mode={project.mode} />
+              {project.current_version_number != null && <span className="text-xs text-slate-500">v{project.current_version_number}</span>}
+            </div>
+          )}
+          {/* Chat stays mounted so a half-typed message survives switching modes. */}
           <div className={mode === "describe" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-            <Chat onResult={showResult} />
+            <Chat projectId={projectId} readOnly={viewing !== null} versionKey={current?.id ?? null}
+              onCreated={onCreated} onChanged={onChanged} />
           </div>
           {mode === "inventory" && (
             <InventoryView catalogue={catalogue} catalogueError={catalogueError}
-              onRetryCatalogue={loadCatalogue} onResult={showResult} />
+              onRetryCatalogue={loadCatalogue} onResult={showScratch} />
           )}
         </section>
 
-        <section className="flex w-3/5 min-w-0 flex-col">
+        <section className="flex min-w-0 flex-1 flex-col">
           <nav className="flex gap-1 border-b border-slate-200 bg-white px-4" role="tablist">
             {TABS.map((t) => (
               <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
@@ -100,14 +212,43 @@ export default function App() {
               </button>
             ))}
           </nav>
+          {viewing && (
+            <div className="flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-5 py-2 text-sm text-amber-900">
+              <span>Viewing version {viewing.version_number} (read-only): {viewing.change_summary}</span>
+              <span className="flex gap-2">
+                <button onClick={() => void restoreViewed()} disabled={restoring}
+                  className="rounded-md bg-slate-800 px-3 py-1 text-white hover:bg-slate-700 disabled:opacity-50">
+                  {restoring ? "Restoring…" : "Restore"}
+                </button>
+                <button onClick={() => setViewing(null)} className="rounded-md border border-amber-300 bg-white px-3 py-1 hover:bg-amber-100">
+                  Back to current
+                </button>
+              </span>
+            </div>
+          )}
+          {!projectId && scratch && (
+            <div className="border-b border-slate-200 bg-slate-50 px-5 py-1.5 text-xs text-slate-500">
+              Unsaved result from "Use what I have". Describe it in the chat to save it as a project.
+            </div>
+          )}
           <div className="min-h-0 flex-1 overflow-auto p-5">
-            {!result ? (
+            {detailError ? (
+              <ErrorBox message={detailError} onRetry={() => projectId && loadDetail(projectId)} />
+            ) : tab === "versions" ? (
+              projectId
+                ? <VersionsTab projectId={projectId} currentVersionId={current?.id ?? null} viewingId={viewing?.id ?? null}
+                    onView={(v) => setViewing(v.id === current?.id ? null : v)} onRestored={onChanged} />
+                : <p className="text-sm text-slate-500">Open or create a project to see its versions.</p>
+            ) : !result ? (
               <div className="flex h-full items-center justify-center text-sm text-slate-400">
-                Describe a project or pick the parts you own to see results here.
+                {projectId && detail && !current
+                  ? "Answer the questions in the chat to generate version 1."
+                  : projectId ? "Loading project…" : "Describe a project or pick the parts you own to see results here."}
               </div>
             ) : tab === "parts" ? <PartsTab result={result} catalogue={catalogue} />
               : tab === "wiring" ? <WiringTab result={result} catalogue={catalogue} />
               : tab === "checks" ? <ChecksTab checks={result.checks} />
+              : tab === "architecture" ? <ArchitectureTab result={result} catalogue={catalogue} />
               : <CodeTab result={result} />}
           </div>
         </section>

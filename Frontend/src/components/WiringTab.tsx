@@ -24,6 +24,7 @@ const HEADER = 44;
 const ROW = 22;
 const GAP = 28;
 const COLUMN_X = { left: 0, right: 420 };
+const UNRESOLVED = "#d97706"; // amber: catalogue data could not build this wire
 
 function PartNode({ data }: NodeProps<PartNodeData>) {
   const position = data.side === "right" ? Position.Right : Position.Left;
@@ -74,8 +75,10 @@ function layout(result: GenerateResponse, names: Map<string, string>): { nodes: 
 
   const edges = result.wiring.map((c: Connection, i): Edge => ({
     id: `e${i}`, source: c.from_ref, sourceHandle: c.from_pin, target: c.to_ref, targetHandle: c.to_pin,
-    type: "smoothstep", label: c.net, labelStyle: { fontSize: 9 },
-    style: { stroke: NET_COLOUR[netKind(c.net)], strokeWidth: 1.5 },
+    type: "smoothstep", label: c.unresolved ? `${c.net} (unresolved)` : c.net, labelStyle: { fontSize: 9 },
+    style: c.unresolved
+      ? { stroke: UNRESOLVED, strokeWidth: 1.5, strokeDasharray: "5 4" }
+      : { stroke: NET_COLOUR[netKind(c.net)], strokeWidth: 1.5 },
   }));
   return { nodes, edges };
 }
@@ -92,6 +95,11 @@ export default function WiringTab({ result, catalogue }: Props) {
             <span className="inline-block h-0.5 w-5" style={{ background: NET_COLOUR[k] }} /> {k}
           </span>
         ))}
+        {result.wiring.some((c) => c.unresolved) && (
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block w-5 border-t-2 border-dashed" style={{ borderColor: UNRESOLVED }} /> unresolved: check by hand
+          </span>
+        )}
       </div>
 
       <div className="h-[480px] rounded-lg border border-slate-200 bg-white">
@@ -104,11 +112,12 @@ export default function WiringTab({ result, catalogue }: Props) {
 
       <table className="w-full rounded-lg border border-slate-200 bg-white text-sm">
         <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-          <tr><th className="px-3 py-2">From</th><th className="px-3 py-2">To</th><th className="px-3 py-2">Net</th></tr>
+          <tr><th className="px-3 py-2">From</th><th className="px-3 py-2">To</th><th className="px-3 py-2">Net</th>
+            {result.wiring.some((c) => c.unresolved) && <th className="px-3 py-2">Status</th>}</tr>
         </thead>
         <tbody className="font-mono text-xs">
           {result.wiring.map((c, i) => (
-            <tr key={i} className="border-t border-slate-100">
+            <tr key={i} className={`border-t border-slate-100 ${c.unresolved ? "bg-amber-50" : ""}`}>
               <td className="px-3 py-1.5">{c.from_ref}.{c.from_pin}</td>
               <td className="px-3 py-1.5">{c.to_ref}.{c.to_pin}</td>
               <td className="px-3 py-1.5">
@@ -117,6 +126,9 @@ export default function WiringTab({ result, catalogue }: Props) {
                   {c.net}
                 </span>
               </td>
+              {result.wiring.some((w) => w.unresolved) && (
+                <td className="px-3 py-1.5 font-sans text-amber-800">{c.unresolved ? `UNRESOLVED: ${c.reason ?? "no catalogue data"}` : "ok"}</td>
+              )}
             </tr>
           ))}
         </tbody>

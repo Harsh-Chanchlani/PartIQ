@@ -107,6 +107,13 @@ Tests that need Qdrant replace it with a stub.
 | `POST /api/suggest-from-inventory` | owned component ids → buildable projects, missing parts, extra cost |
 | `GET /api/components` | the catalogue |
 | `POST /api/export/bom.csv`, `POST /api/export/firmware.zip` | downloads |
+| `POST /api/design/from-chat` | NextGen: chat → capabilities → a verified template (Mode A) or a dynamic design (Mode B) |
+| `GET /api/components/tree`, `GET /api/components/search?q=` | catalogue tree; search (Tier B parts flagged "partial data") |
+| `GET /api/catalogue/status` | catalogue size, parts with capabilities, whether the demo overlay is active |
+| `POST /api/projects`, `GET /api/projects`, `GET/PATCH/DELETE /api/projects/{id}` | saved projects (SQLite); PATCH renames, DELETE is a soft delete |
+| `POST /api/projects/{id}/messages`, `GET /api/projects/{id}/messages` | change the design by chat (returns the change impact and the new version) |
+| `GET /api/projects/{id}/versions[/{vid}]`, `POST …/versions/{vid}/restore` | immutable version history; a restore creates a new version |
+| `GET /api/artifacts/{aid}/download` | one stored artifact (parts, circuit, checks, BOM, firmware, explanation …) |
 
 Errors are always `{"error_code", "message"}`, with no stack traces.
 

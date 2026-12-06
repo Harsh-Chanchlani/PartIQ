@@ -44,7 +44,7 @@ from Backend.app.design.recipes import (
     part_role_name,
     role_spec,
 )
-from Backend.app.explain import build_dynamic_facts, explain_dynamic
+from Backend.app.explain import ExplanationCache, build_dynamic_facts, explain_dynamic
 from Backend.app.llm import LLMClient
 from Backend.app.pins import assign_pins_detailed, logic_condition
 from Backend.app.projects import CONTROLLER_ROLE, CircuitTemplate, ConnectionSpec, parse_optional_if
@@ -378,7 +378,8 @@ def _split_blocks(dec: Decomposition) -> tuple[list[tuple[str, str]], list[str]]
 
 
 def generate_dynamic(dec: Decomposition, llm: LLMClient | None = None, catalogue: Catalogue | None = None,
-                     cite: bool = True, description: str = "", explain_fixture: str = "explain_dynamic") -> GenerateResponse:
+                     cite: bool = True, description: str = "", explain_fixture: str = "explain_dynamic",
+                     explanation_cache: ExplanationCache | None = None) -> GenerateResponse:
     """Run Mode B for a decomposition (no matching template) and return everything the UI shows."""
     from Backend.app.pipeline import _step  # shared step timing and error mapping
 
@@ -418,7 +419,7 @@ def generate_dynamic(dec: Decomposition, llm: LLMClient | None = None, catalogue
     name = dec.project_name or DEFAULT_NAME
     with _step("explain", t):
         facts = build_dynamic_facts(name, builder.wifi, parts, checks, unsupported, review, catalogue)
-        explanation = explain_dynamic(facts, llm, fixture=explain_fixture)
+        explanation = explain_dynamic(facts, llm, fixture=explain_fixture, cached=explanation_cache)
 
     notes = [f"Design status: {status.value}."]
     if unsupported:

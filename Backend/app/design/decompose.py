@@ -20,6 +20,7 @@ from Backend.app.capabilities import load_capabilities
 from Backend.app.catalogue import Catalogue, default_catalogue
 from Backend.app.design.dynamic import generate_dynamic
 from Backend.app.design.models import DecomposedBlock, Decomposition, DesignStatus
+from Backend.app.explain import ExplanationCache
 from Backend.app.llm import LLMClient, get_llm
 from Backend.app.pipeline import generate
 from Backend.app.projects import get_template
@@ -106,6 +107,26 @@ def _template_requirements(dec: Decomposition, template_id: ProjectType, message
     return apply_rules(req, message, history)
 
 
+def generate_for(dec: Decomposition, llm: LLMClient | None = None, catalogue: Catalogue | None = None,
+                 cite: bool = True, description: str = "", message: str = "", history: list[dict] | None = None,
+                 explain_fixture: str = "explain_dynamic", firmware_params: dict | None = None,
+                 explanation_cache: ExplanationCache | None = None) -> GenerateResponse:
+    """Route a decomposition and run Mode A (template, unchanged) or Mode B (dynamic)."""
+    catalogue = catalogue or default_catalogue()
+    template_id = route(dec)
+    if template_id is None:
+        return generate_dynamic(dec, llm, catalogue, cite=cite, description=description,
+                                explain_fixture=explain_fixture, explanation_cache=explanation_cache)
+    req = _template_requirements(dec, template_id, message, history or [])
+    result = generate(req, llm, catalogue, cite=cite, firmware_params=firmware_params,
+                      explanation_cache=explanation_cache)
+    if not dec.unsupported:
+        return result
+    note = "Not supported (no catalogue part offers this): " + "; ".join(dec.unsupported) + "."
+    design = result.design.model_copy(update={"unsupported_requirements": dec.unsupported}) if result.design else None
+    return result.model_copy(update={"unsupported": dec.unsupported, "notes": [*result.notes, note], "design": design})
+
+
 def design_from_chat(message: str, history: list[dict] | None = None, llm: LLMClient | None = None,
                      catalogue: Catalogue | None = None, fixture: str = DEFAULT_FIXTURE,
                      cite: bool = True) -> tuple[Decomposition, GenerateResponse | None]:
@@ -115,17 +136,8 @@ def design_from_chat(message: str, history: list[dict] | None = None, llm: LLMCl
     dec = decompose(message, history, llm, catalogue, fixture)
     if dec.questions:
         return dec, None
-    template_id = route(dec)
-    if template_id is None:
-        explain_fixture = fixture.replace("decompose_", "explain_", 1)
-        return dec, generate_dynamic(dec, llm, catalogue, cite=cite, description=message,
-                                     explain_fixture=explain_fixture)
-    result = generate(_template_requirements(dec, template_id, message, history), llm, catalogue, cite=cite)
-    if not dec.unsupported:
-        return dec, result
-    note = "Not supported (no catalogue part offers this): " + "; ".join(dec.unsupported) + "."
-    design = result.design.model_copy(update={"unsupported_requirements": dec.unsupported}) if result.design else None
-    return dec, result.model_copy(update={"unsupported": dec.unsupported, "notes": [*result.notes, note], "design": design})
+    return dec, generate_for(dec, llm, catalogue, cite=cite, description=message, message=message, history=history,
+                             explain_fixture=fixture.replace("decompose_", "explain_", 1))
 
 
 def clarification(dec: Decomposition) -> dict:

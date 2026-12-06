@@ -13,13 +13,16 @@ Tier C parts are not listed.
 """
 
 import json
+import logging
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic import ValidationError
 
-from Backend.app.config import get_settings
-from Backend.app.schemas import Component, ComponentSummary
+from Backend.app.config import BACKEND_DIR, get_settings
+from Backend.app.schemas import Component, ComponentSummary, Spec
+
+log = logging.getLogger(__name__)
 
 LISTED_TIERS = ("A", "B")  # tiers shown in search and the parts tree
 NO_SUBCATEGORY = "general"
@@ -120,10 +123,41 @@ def load_catalogue(path: Path | None = None) -> Catalogue:
     return Catalogue(components)
 
 
+def apply_overlay(catalogue: Catalogue, path: Path) -> Catalogue:
+    """DEMO/TEST ONLY: {"overrides": {id: {field: value, "specs": {name: value}}}, "parts": [...]}.
+
+    Overrides add fields to copies of existing parts (added specs are unverified, source "overlay");
+    `parts` are appended. components.json itself is never touched.
+    """
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    components = []
+    for component in catalogue.all():
+        update = dict(data.get("overrides", {}).get(component.id, {}))
+        extra = update.pop("specs", {})
+        specs = {**component.specs, **{k: Spec(value=v, source_field="overlay") for k, v in extra.items()}}
+        components.append(Component.model_validate({**component.model_dump(), **update, "specs": specs}))
+    components += [Component.model_validate(p) for p in data.get("parts", [])]
+    return Catalogue(components)
+
+
+def overlay_path() -> Path | None:
+    """The configured demo overlay (relative paths are under Backend/), or None."""
+    path = get_settings().catalogue_overlay
+    return None if path is None else path if path.is_absolute() else BACKEND_DIR / path
+
+
 @lru_cache
 def default_catalogue() -> Catalogue:
-    """Cached catalogue from DATA_DIR (call `default_catalogue.cache_clear()` after edits)."""
-    return load_catalogue()
+    """Cached catalogue from DATA_DIR (call `default_catalogue.cache_clear()` after edits).
+
+    With CATALOGUE_OVERLAY set (demo only) the overlay is applied on top.
+    """
+    catalogue = load_catalogue()
+    overlay = overlay_path()
+    if overlay is not None:
+        log.warning("DEMO catalogue overlay active: %s (test data on top of components.json)", overlay.name)
+        catalogue = apply_overlay(catalogue, overlay)
+    return catalogue
 
 
 def get(component_id: str) -> Component:

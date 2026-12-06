@@ -10,12 +10,16 @@ built from the same facts is returned so the pipeline always succeeds.
 import json
 import logging
 import re
+from collections.abc import Callable
 
 from Backend.app.catalogue import Catalogue, default_catalogue
 from Backend.app.llm import LLMClient, LLMError, get_llm
 from Backend.app.schemas import CheckResult, Requirements, SelectedPart
 
 log = logging.getLogger(__name__)
+
+# Given the exact facts the explainer would see, return a stored explanation to reuse (or None).
+ExplanationCache = Callable[[dict], str | None]
 
 MAX_WORDS = 250
 _SPEC_NUMBER = re.compile(r"(\d+(?:\.\d+)?)\s*(mA|A|V|W|Ω|ohms?|kΩ|°C|mm|cm|ms|s)\b", re.IGNORECASE)
@@ -134,7 +138,12 @@ def fallback_dynamic_explanation(facts: dict) -> str:
     return "\n".join(lines)
 
 
-def _llm_text(system: str, facts: dict, fixture: str, llm: LLMClient | None, fallback) -> str:
+def _llm_text(system: str, facts: dict, fixture: str, llm: LLMClient | None, fallback,
+              cached: ExplanationCache | None = None) -> str:
+    if cached is not None:
+        reused = cached(facts)
+        if reused is not None:
+            return reused  # same facts as a stored version: no LLM call
     facts_text = json.dumps(facts, ensure_ascii=False)
     try:
         text = (llm or get_llm()).chat_text(system, f"FACTS:\n{facts_text}", fixture=fixture).strip()
@@ -148,13 +157,18 @@ def _llm_text(system: str, facts: dict, fixture: str, llm: LLMClient | None, fal
     return text
 
 
-def explain_dynamic(facts: dict, llm: LLMClient | None = None, fixture: str = "explain_dynamic") -> str:
+def explain_dynamic(facts: dict, llm: LLMClient | None = None, fixture: str = "explain_dynamic",
+                    cached: ExplanationCache | None = None) -> str:
     """LLM explanation of a Mode B design from `build_dynamic_facts`, or the deterministic fallback."""
-    return _llm_text(DYNAMIC_SYSTEM_PROMPT, facts, fixture, llm, fallback_dynamic_explanation)
+    return _llm_text(DYNAMIC_SYSTEM_PROMPT, facts, fixture, llm, fallback_dynamic_explanation, cached)
 
 
 def explain(req: Requirements, parts: list[SelectedPart], checks: list[CheckResult],
-            llm: LLMClient | None = None, catalogue: Catalogue | None = None) -> str:
-    """LLM explanation from facts, or the deterministic fallback if the LLM fails or invents specs."""
+            llm: LLMClient | None = None, catalogue: Catalogue | None = None,
+            cached: ExplanationCache | None = None) -> str:
+    """LLM explanation from facts, or the deterministic fallback if the LLM fails or invents specs.
+
+    `cached` may return a stored explanation for identical facts (selective regeneration).
+    """
     facts = build_facts(req, parts, checks, catalogue)
-    return _llm_text(SYSTEM_PROMPT, facts, f"explain_{req.project_type}", llm, fallback_explanation)
+    return _llm_text(SYSTEM_PROMPT, facts, f"explain_{req.project_type}", llm, fallback_explanation, cached)

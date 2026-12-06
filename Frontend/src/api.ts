@@ -1,7 +1,7 @@
 // Typed fetch helpers for the ProtoPilot API. Errors are {error_code, message}.
 import type {
-  AIHealth, BomLine, ChatTurn, Component, FromChatResponse, GenerateResponse,
-  ProjectSuggestion, ProjectType, Requirements,
+  AIHealth, BomLine, CatalogueStatus, ChatTurn, Component, FromChatResponse, GenerateResponse, MessageOut,
+  Outcome, ProjectDetail, ProjectOut, ProjectSuggestion, ProjectType, Requirements, VersionOut,
 } from "./types";
 
 export const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "http://localhost:8002";
@@ -63,6 +63,29 @@ export async function exportFirmwareZip(projectType: ProjectType, firmware: Reco
   return (await request("/api/export/firmware.zip",
     post({ project_type: projectType, firmware, wokwi_diagram: diagram }))).blob();
 }
+
+// ── projects ────────────────────────────────────────────────────────────────
+export const getCatalogueStatus = () => json<CatalogueStatus>("/api/catalogue/status");
+export const listProjects = () => json<ProjectOut[]>("/api/projects");
+export const getProject = (id: string) => json<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`);
+export const createProject = (message: string) => json<Outcome>("/api/projects", post({ message }));
+export const postProjectMessage = (id: string, message: string) =>
+  json<Outcome>(`/api/projects/${encodeURIComponent(id)}/messages`, post({ message }));
+export const getProjectMessages = (id: string) =>
+  json<MessageOut[]>(`/api/projects/${encodeURIComponent(id)}/messages`);
+export const renameProject = (id: string, name: string) =>
+  json<ProjectOut>(`/api/projects/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ name }) });
+export async function deleteProject(id: string): Promise<void> {
+  await request(`/api/projects/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+export const listVersions = (id: string) => json<VersionOut[]>(`/api/projects/${encodeURIComponent(id)}/versions`);
+export const getVersion = (id: string, versionId: string) =>
+  json<VersionOut>(`/api/projects/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}`);
+export const restoreVersion = (id: string, versionId: string) =>
+  json<VersionOut>(`/api/projects/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}/restore`,
+    { method: "POST" });
+/** Absolute URL of an artifact download (the API returns a path). */
+export const artifactUrl = (path: string) => `${API_URL}${path}`;
 
 /** Save a blob as a file download. */
 export function saveBlob(blob: Blob, filename: string): void {

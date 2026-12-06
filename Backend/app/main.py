@@ -12,6 +12,7 @@ import json
 import logging
 import re
 import zipfile
+from contextlib import asynccontextmanager
 from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, Query, Request
@@ -23,12 +24,15 @@ from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException
 
 from Backend.app.bom import export_csv
-from Backend.app.catalogue import default_catalogue
+from Backend.app.catalogue import default_catalogue, overlay_path
 from Backend.app.config import get_settings
 from Backend.app.design.decompose import clarification, design_from_chat
 from Backend.app.inventory import InventoryError, suggest_from_inventory
 from Backend.app.llm import LLMClient, LLMError, get_llm
 from Backend.app.pipeline import PipelineError, generate
+from Backend.app.project.api import get_service
+from Backend.app.project.api import router as projects_router
+from Backend.app.project.service import ServiceError
 from Backend.app.requirements import extract_requirements
 from Backend.app.schemas import (
     BomLine,
@@ -42,7 +46,13 @@ from Backend.app.schemas import (
 
 log = logging.getLogger(__name__)
 
-app = FastAPI(title="ProtoPilot API", version="0.2.0")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    get_service()  # opens DATABASE_URL and creates the tables (metadata.create_all) at startup
+    yield
+
+
+app = FastAPI(title="ProtoPilot API", version="0.3.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origins,
@@ -63,6 +73,11 @@ def _error(status: int, code: str, message: str) -> JSONResponse:
 
 @app.exception_handler(APIError)
 async def _api_error(_: Request, exc: APIError):
+    return _error(exc.status_code, exc.error_code, exc.message)
+
+
+@app.exception_handler(ServiceError)
+async def _service_error(_: Request, exc: ServiceError):
     return _error(exc.status_code, exc.error_code, exc.message)
 
 
@@ -181,6 +196,14 @@ def components() -> list[Component]:
     return default_catalogue().all()
 
 
+@app.get("/api/catalogue/status")
+def catalogue_status() -> dict:
+    """Catalogue size and whether the DEMO overlay (test parts, CATALOGUE_OVERLAY) is active."""
+    parts = default_catalogue().all()
+    return {"components": len(parts), "with_capabilities": sum(bool(c.capabilities) for c in parts),
+            "demo_overlay": overlay_path() is not None}
+
+
 @app.get("/api/components/tree", response_model=dict[str, dict[str, dict[str, list[ComponentSummary]]]])
 def components_tree() -> dict:
     """category → subcategory → family → parts (Tier A and B; Tier B flagged partial_data)."""
@@ -247,3 +270,6 @@ def export_firmware(request: FirmwareExportRequest) -> Response:
             zf.writestr(f"{folder}/diagram.json", json.dumps(request.wokwi_diagram, indent=2))
     return Response(buffer.getvalue(), media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{folder}.zip"'})
+
+
+app.include_router(projects_router)  # /api/projects…, /api/artifacts/{id}/download
