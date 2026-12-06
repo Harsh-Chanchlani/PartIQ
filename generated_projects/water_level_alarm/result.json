@@ -135,63 +135,81 @@
       "from_pin": "VCC",
       "to_ref": "U1",
       "to_pin": "+5V",
-      "net": "VCC_5V"
+      "net": "VCC_5V",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "US1",
       "from_pin": "GND",
       "to_ref": "U1",
       "to_pin": "GND",
-      "net": "GND"
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "US1",
       "from_pin": "TRIG",
       "to_ref": "U1",
       "to_pin": "D3",
-      "net": "TRIG"
+      "net": "TRIG",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "US1",
       "from_pin": "ECHO",
       "to_ref": "U1",
       "to_pin": "D2",
-      "net": "ECHO"
+      "net": "ECHO",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "BZ1",
       "from_pin": "+",
       "to_ref": "U1",
       "to_pin": "D4",
-      "net": "BUZZER"
+      "net": "BUZZER",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "BZ1",
       "from_pin": "-",
       "to_ref": "U1",
       "to_pin": "GND",
-      "net": "GND"
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "R1",
       "from_pin": "1",
       "to_ref": "U1",
       "to_pin": "D5",
-      "net": "LED"
+      "net": "LED",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "R1",
       "from_pin": "2",
       "to_ref": "LED1",
       "to_pin": "A",
-      "net": "LED_ANODE"
+      "net": "LED_ANODE",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "LED1",
       "from_pin": "C",
       "to_ref": "U1",
       "to_pin": "GND",
-      "net": "GND"
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
     }
   ],
   "checks": [
@@ -294,6 +312,30 @@
         "US1"
       ],
       "message": "missing spec: required_pins on BZ1 (buzzer_active_5v), LED1 (led_5mm_red), R1 (res_220), U1 (arduino_uno_r3), US1 (hc_sr04)",
+      "fix": null
+    },
+    {
+      "rule_id": "R11_i2c_address_conflict",
+      "status": "PASS",
+      "components": [],
+      "message": "no I2C devices",
+      "fix": null
+    },
+    {
+      "rule_id": "R12_signal_level",
+      "status": "UNKNOWN",
+      "components": [
+        "U1",
+        "US1"
+      ],
+      "message": "US1.ECHO → U1.D2: missing spec: signal_voltage on US1 (hc_sr04)",
+      "fix": null
+    },
+    {
+      "rule_id": "R13_unresolved_connections",
+      "status": "PASS",
+      "components": [],
+      "message": "all connections come from catalogue data",
       "fix": null
     }
   ],
@@ -415,15 +457,15 @@
     "Cannot confirm the ₹800 budget: 5 part(s) have no price yet (known so far ₹0)."
   ],
   "timings_ms": {
-    "template": 2.2,
+    "template": 2.4,
     "select": 0.1,
     "pins": 0.1,
     "circuit": 0.0,
-    "checks": 0.2,
-    "firmware": 1.7,
+    "checks": 0.3,
+    "firmware": 1.8,
     "wokwi": 0.1,
     "bom": 0.0,
-    "explain": 0.3,
-    "total": 4.7
+    "explain": 0.6,
+    "total": 5.4
   }
 }

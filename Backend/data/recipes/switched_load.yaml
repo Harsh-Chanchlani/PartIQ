@@ -1,0 +1,23 @@
+# Load switched by a logic-level MOSFET (low side), same wiring as the irrigation template:
+# GPIO → 220 ohm → gate, 10 kohm gate pull-down, load between its supply and the drain,
+# 1N4007 across an inductive load (cathode to +) unless the driver has built-in flyback.
+interface: switched_load
+ref_prefix: LD
+controller_pins: [gpio_out]
+parts:
+  driver:        {category: mosfet, require: {logic_level: true}, ref_prefix: Q, drives: self}
+  gate_resistor: {component: res_220, ref_prefix: R}
+  gate_pulldown: {component: res_10k, ref_prefix: R}
+  flyback:       {component: diode_1n4007, ref_prefix: D, include_if: inductive, optional_if: driver_has_flyback}
+  power:         {category: power_supply, ref_prefix: PS, shared: true}
+connections:
+  - [gate_resistor.1, controller.@DOUT, "{ID}_CTRL"]
+  - [gate_resistor.2, driver.G, "{ID}_GATE"]
+  - [gate_pulldown.1, driver.G, "{ID}_GATE"]
+  - [gate_pulldown.2, controller.@GND, GND]
+  - [driver.S, controller.@GND, GND]
+  - [driver.D, self.-, "{ID}_NEG"]
+  - [self.+, power.V+, "{ID}_POS"]
+  - [flyback.Cathode, self.+, "{ID}_POS"]
+  - [flyback.Anode, self.-, "{ID}_NEG"]
+  - [power.GND, controller.@GND, GND]

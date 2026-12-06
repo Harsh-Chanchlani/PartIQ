@@ -195,91 +195,117 @@
       "from_pin": "VCC",
       "to_ref": "U1",
       "to_pin": "3V3",
-      "net": "VCC_LOGIC"
+      "net": "VCC_LOGIC",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "S1",
       "from_pin": "GND",
       "to_ref": "U1",
       "to_pin": "GND",
-      "net": "GND"
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "S1",
       "from_pin": "AOUT",
       "to_ref": "U1",
       "to_pin": "GPIO32",
-      "net": "MOISTURE"
+      "net": "MOISTURE",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "R1",
       "from_pin": "1",
       "to_ref": "U1",
       "to_pin": "GPIO4",
-      "net": "PUMP_CTRL"
+      "net": "PUMP_CTRL",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "R1",
       "from_pin": "2",
       "to_ref": "Q1",
       "to_pin": "G",
-      "net": "GATE"
+      "net": "GATE",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "R2",
       "from_pin": "1",
       "to_ref": "Q1",
       "to_pin": "G",
-      "net": "GATE"
+      "net": "GATE",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "R2",
       "from_pin": "2",
       "to_ref": "U1",
       "to_pin": "GND",
-      "net": "GND"
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "Q1",
       "from_pin": "S",
       "to_ref": "U1",
       "to_pin": "GND",
-      "net": "GND"
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "Q1",
       "from_pin": "D",
       "to_ref": "M1",
       "to_pin": "-",
-      "net": "PUMP_NEG"
+      "net": "PUMP_NEG",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "M1",
       "from_pin": "+",
       "to_ref": "PS1",
       "to_pin": "V+",
-      "net": "PUMP_POS"
+      "net": "PUMP_POS",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "D1",
       "from_pin": "Cathode",
       "to_ref": "M1",
       "to_pin": "+",
-      "net": "PUMP_POS"
+      "net": "PUMP_POS",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "D1",
       "from_pin": "Anode",
       "to_ref": "M1",
       "to_pin": "-",
-      "net": "PUMP_NEG"
+      "net": "PUMP_NEG",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "PS1",
       "from_pin": "GND",
       "to_ref": "U1",
       "to_pin": "GND",
-      "net": "GND"
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
     }
   ],
   "checks": [
@@ -411,6 +437,30 @@
       ],
       "message": "missing spec: required_pins on D1 (diode_1n4007), M1 (pump_mini_5v), PS1 (psu_5v_2a), Q1 (irlz44n), R1 (res_220), R2 (res_10k), S1 (soil_cap_v12), U1 (esp32_devkit_v1)",
       "fix": null
+    },
+    {
+      "rule_id": "R11_i2c_address_conflict",
+      "status": "PASS",
+      "components": [],
+      "message": "no I2C devices",
+      "fix": null
+    },
+    {
+      "rule_id": "R12_signal_level",
+      "status": "UNKNOWN",
+      "components": [
+        "S1",
+        "U1"
+      ],
+      "message": "S1.AOUT → U1.GPIO32: missing spec: signal_voltage on S1 (soil_cap_v12)",
+      "fix": null
+    },
+    {
+      "rule_id": "R13_unresolved_connections",
+      "status": "PASS",
+      "components": [],
+      "message": "all connections come from catalogue data",
+      "fix": null
     }
   ],
   "firmware": {
@@ -522,15 +572,15 @@
     "Cannot confirm the ₹1500 budget: 8 part(s) have no price yet (known so far ₹0)."
   ],
   "timings_ms": {
-    "template": 2.7,
+    "template": 2.9,
     "select": 0.1,
     "pins": 0.1,
     "circuit": 0.0,
-    "checks": 0.3,
-    "firmware": 2.0,
-    "wokwi": 0.3,
+    "checks": 0.4,
+    "firmware": 2.4,
+    "wokwi": 0.4,
     "bom": 0.1,
-    "explain": 0.3,
-    "total": 5.9
+    "explain": 0.6,
+    "total": 7.0
   }
 }

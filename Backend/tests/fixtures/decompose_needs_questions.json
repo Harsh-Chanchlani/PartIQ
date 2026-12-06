@@ -1,0 +1,11 @@
+{
+  "project_name": "Room monitor",
+  "matches_template": null,
+  "blocks": [{"label": "Measure temperature", "capability": "sense.temperature"}],
+  "controller_preference": null,
+  "wifi": false,
+  "power": null,
+  "budget_inr": null,
+  "unsupported": [],
+  "questions": ["Do you want to see the readings on your phone over Wi-Fi?"]
+}

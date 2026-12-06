@@ -14,7 +14,7 @@ import re
 import zipfile
 from typing import Any, Literal
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,11 +25,20 @@ from starlette.exceptions import HTTPException
 from Backend.app.bom import export_csv
 from Backend.app.catalogue import default_catalogue
 from Backend.app.config import get_settings
+from Backend.app.design.decompose import clarification, design_from_chat
 from Backend.app.inventory import InventoryError, suggest_from_inventory
 from Backend.app.llm import LLMClient, LLMError, get_llm
 from Backend.app.pipeline import PipelineError, generate
 from Backend.app.requirements import extract_requirements
-from Backend.app.schemas import BomLine, Component, GenerateResponse, ProjectSuggestion, ProjectType, Requirements
+from Backend.app.schemas import (
+    BomLine,
+    Component,
+    ComponentSummary,
+    GenerateResponse,
+    ProjectSuggestion,
+    ProjectType,
+    Requirements,
+)
 
 log = logging.getLogger(__name__)
 
@@ -149,11 +158,39 @@ async def generate_from_chat(request: ChatRequest, llm: LLMClient = Depends(get_
     return result.model_dump()
 
 
+@app.post("/api/design/from-chat")
+async def design_chat(request: ChatRequest, llm: LLMClient = Depends(get_llm)) -> dict[str, Any]:
+    """NextGen chat: decompose into capabilities, then a verified template (Mode A) or a dynamic design (Mode B).
+
+    While questions are open: {status: NEEDS_CLARIFICATION, questions, decomposition}. Otherwise the full
+    result with `mode`, `design`, `unsupported` and (Mode B) `firmware_note`.
+    """
+    history = [turn.model_dump() for turn in request.history]
+    try:
+        dec, result = await run_in_threadpool(design_from_chat, request.message, history, llm)
+    except LLMError as exc:
+        log.warning("decomposition failed: %s", exc)
+        raise llm_unavailable() from exc
+    return clarification(dec) if result is None else result.model_dump(mode="json")
+
+
 # ── catalogue ────────────────────────────────────────────────────────────────
 @app.get("/api/components", response_model=list[Component])
 def components() -> list[Component]:
     """The curated catalogue, for the frontend's parts picker."""
     return default_catalogue().all()
+
+
+@app.get("/api/components/tree", response_model=dict[str, dict[str, dict[str, list[ComponentSummary]]]])
+def components_tree() -> dict:
+    """category → subcategory → family → parts (Tier A and B; Tier B flagged partial_data)."""
+    return default_catalogue().tree()
+
+
+@app.get("/api/components/search", response_model=list[ComponentSummary])
+def components_search(q: str = Query(min_length=1, max_length=100)) -> list[ComponentSummary]:
+    """Parts whose name, part number or family contain every word of `q` (Tier A first, then Tier B)."""
+    return default_catalogue().search(q)
 
 
 class InventoryRequest(BaseModel):

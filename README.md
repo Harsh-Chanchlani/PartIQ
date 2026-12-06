@@ -119,7 +119,7 @@ Errors are always `{"error_code", "message"}`, with no stack traces.
 - **Wokwi uses substitutes:** a potentiometer for the soil sensor, an LED for the pump, a plain wire instead of the
   echo divider, and Wokwi's tone buzzer for the active buzzer. The MOSFET, flyback diode and supply are omitted.
   The simulation covers the firmware logic, not the real hardware.
-- **Checks are not a safety guarantee.** The 10 rules catch common mistakes only. Verify wiring and power ratings before powering on.
+- **Checks are not a safety guarantee.** The 13 rules catch common mistakes only. Verify wiring and power ratings before powering on.
 - **Firmware compile-checking** runs only if `arduino-cli` is installed. Otherwise the result says "not tested".
 - **The LLM can misread a request**, for example picking the wrong project type. It never chooses parts, pins or specs, so a misread gives a valid project of the wrong kind, not an unsafe circuit.
 - **Not physically tested:** no generated circuit has been built on real hardware yet.

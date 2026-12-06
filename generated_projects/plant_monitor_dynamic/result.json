@@ -1,0 +1,582 @@
+{
+  "project_type": null,
+  "parts": [
+    {
+      "role": "controller",
+      "component_id": "esp32_devkit_v1",
+      "ref": "U1",
+      "quantity": 1,
+      "reason": "Chosen because it matches your controller choice, has built-in Wi-Fi, uses 3.3 V logic.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "soil_moisture",
+      "component_id": "soil_cap_v12",
+      "ref": "S1",
+      "quantity": 1,
+      "reason": "Chosen because it provides soil moisture.",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "supply range not in catalogue: cannot confirm Capacitive soil moisture sensor v1.2 works at 3.3 V",
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "temperature",
+      "component_id": "test_th_i2c",
+      "ref": "M1",
+      "quantity": 1,
+      "reason": "Chosen because it provides temperature, humidity, works at 3.3 V (supply 2.4–5.5 V).",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    },
+    {
+      "role": "light",
+      "component_id": "test_light_i2c",
+      "ref": "M2",
+      "quantity": 1,
+      "reason": "Chosen because it provides light level, works at 3.3 V (supply 3–5 V).",
+      "citations": [],
+      "alternatives": [],
+      "warnings": [
+        "price not in catalogue"
+      ]
+    }
+  ],
+  "bom": [
+    {
+      "component_id": "esp32_devkit_v1",
+      "name": "ESP32 DevKit V1 (ESP32-WROOM-32 module reference)",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "soil_cap_v12",
+      "name": "Capacitive soil moisture sensor v1.2",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "test_th_i2c",
+      "name": "Test I2C temperature/humidity sensor",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "test_light_i2c",
+      "name": "Test I2C light sensor",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "breadboard_830",
+      "name": "830-point breadboard",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    },
+    {
+      "component_id": "jumper_set",
+      "name": "Jumper wire set",
+      "quantity": 1,
+      "unit_price_inr": null,
+      "line_total_inr": null,
+      "price_source": null
+    }
+  ],
+  "bom_total_inr": null,
+  "bom_partial": true,
+  "pin_map": {
+    "SDA": "GPIO21",
+    "SCL": "GPIO22",
+    "SOIL_MOISTURE": "GPIO32"
+  },
+  "wiring": [
+    {
+      "from_ref": "S1",
+      "from_pin": "VCC",
+      "to_ref": "U1",
+      "to_pin": "3V3",
+      "net": "VCC_LOGIC",
+      "unresolved": false,
+      "reason": null
+    },
+    {
+      "from_ref": "S1",
+      "from_pin": "GND",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
+    },
+    {
+      "from_ref": "S1",
+      "from_pin": "AOUT",
+      "to_ref": "U1",
+      "to_pin": "GPIO32",
+      "net": "SOIL_MOISTURE",
+      "unresolved": false,
+      "reason": null
+    },
+    {
+      "from_ref": "M1",
+      "from_pin": "VCC",
+      "to_ref": "U1",
+      "to_pin": "3V3",
+      "net": "VCC_LOGIC",
+      "unresolved": false,
+      "reason": null
+    },
+    {
+      "from_ref": "M1",
+      "from_pin": "GND",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
+    },
+    {
+      "from_ref": "M1",
+      "from_pin": "SDA",
+      "to_ref": "U1",
+      "to_pin": "GPIO21",
+      "net": "SDA",
+      "unresolved": false,
+      "reason": null
+    },
+    {
+      "from_ref": "M1",
+      "from_pin": "SCL",
+      "to_ref": "U1",
+      "to_pin": "GPIO22",
+      "net": "SCL",
+      "unresolved": false,
+      "reason": null
+    },
+    {
+      "from_ref": "M2",
+      "from_pin": "VCC",
+      "to_ref": "U1",
+      "to_pin": "3V3",
+      "net": "VCC_LOGIC",
+      "unresolved": false,
+      "reason": null
+    },
+    {
+      "from_ref": "M2",
+      "from_pin": "GND",
+      "to_ref": "U1",
+      "to_pin": "GND",
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
+    },
+    {
+      "from_ref": "M2",
+      "from_pin": "SDA",
+      "to_ref": "U1",
+      "to_pin": "GPIO21",
+      "net": "SDA",
+      "unresolved": false,
+      "reason": null
+    },
+    {
+      "from_ref": "M2",
+      "from_pin": "SCL",
+      "to_ref": "U1",
+      "to_pin": "GPIO22",
+      "net": "SCL",
+      "unresolved": false,
+      "reason": null
+    }
+  ],
+  "checks": [
+    {
+      "rule_id": "R01_supply_voltage",
+      "status": "PASS",
+      "components": [
+        "M1"
+      ],
+      "message": "M1 gets 3.3 V (allowed 2.4–5.5 V)",
+      "fix": null
+    },
+    {
+      "rule_id": "R01_supply_voltage",
+      "status": "PASS",
+      "components": [
+        "M2"
+      ],
+      "message": "M2 gets 3.3 V (allowed 3–5 V)",
+      "fix": null
+    },
+    {
+      "rule_id": "R01_supply_voltage",
+      "status": "UNKNOWN",
+      "components": [
+        "S1"
+      ],
+      "message": "missing spec: supply_min on S1 (soil_cap_v12)",
+      "fix": null
+    },
+    {
+      "rule_id": "R02_logic_level",
+      "status": "UNKNOWN",
+      "components": [
+        "S1",
+        "U1"
+      ],
+      "message": "S1 → U1.GPIO32: missing spec: output_max_v on S1 (soil_cap_v12)",
+      "fix": null
+    },
+    {
+      "rule_id": "R03_gpio_current",
+      "status": "PASS",
+      "components": [],
+      "message": "no loads are driven directly by a GPIO",
+      "fix": null
+    },
+    {
+      "rule_id": "R04_driver_rating",
+      "status": "PASS",
+      "components": [],
+      "message": "no drivers in this circuit",
+      "fix": null
+    },
+    {
+      "rule_id": "R05_flyback",
+      "status": "PASS",
+      "components": [],
+      "message": "no inductive loads",
+      "fix": null
+    },
+    {
+      "rule_id": "R06_common_ground",
+      "status": "PASS",
+      "components": [
+        "M1",
+        "M2",
+        "S1",
+        "U1"
+      ],
+      "message": "all grounds share one net",
+      "fix": null
+    },
+    {
+      "rule_id": "R07_adc_pin",
+      "status": "PASS",
+      "components": [
+        "S1",
+        "U1"
+      ],
+      "message": "S1.AOUT → U1.GPIO32: ADC-capable",
+      "fix": null
+    },
+    {
+      "rule_id": "R08_forbidden_pins",
+      "status": "PASS",
+      "components": [
+        "U1"
+      ],
+      "message": "no forbidden or strapping pins used",
+      "fix": null
+    },
+    {
+      "rule_id": "R09_power_budget",
+      "status": "UNKNOWN",
+      "components": [
+        "M1",
+        "M2",
+        "S1",
+        "U1"
+      ],
+      "message": "U1.3V3 (VCC_LOGIC): missing spec: max_current_a on U1 (esp32_devkit_v1); missing spec: rated_current_ma on M1 (test_th_i2c); missing spec: rated_current_ma on M2 (test_light_i2c); missing spec: rated_current_ma on S1 (soil_cap_v12)",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "UNKNOWN",
+      "components": [
+        "M1",
+        "M2",
+        "S1",
+        "U1"
+      ],
+      "message": "missing spec: required_pins on M1 (test_th_i2c), M2 (test_light_i2c), S1 (soil_cap_v12), U1 (esp32_devkit_v1)",
+      "fix": null
+    },
+    {
+      "rule_id": "R11_i2c_address_conflict",
+      "status": "PASS",
+      "components": [
+        "M1",
+        "M2"
+      ],
+      "message": "I2C bus SDA: 2 devices with different addresses",
+      "fix": null
+    },
+    {
+      "rule_id": "R12_signal_level",
+      "status": "UNKNOWN",
+      "components": [
+        "S1",
+        "U1"
+      ],
+      "message": "S1.AOUT → U1.GPIO32: missing spec: signal_voltage on S1 (soil_cap_v12)",
+      "fix": null
+    },
+    {
+      "rule_id": "R13_unresolved_connections",
+      "status": "PASS",
+      "components": [],
+      "message": "all connections come from catalogue data",
+      "fix": null
+    }
+  ],
+  "firmware": {},
+  "wokwi_diagram": {},
+  "simulation_notes": [
+    "Wokwi diagrams are only generated for verified template projects in this version."
+  ],
+  "explanation": "This design watches a plant: it measures how wet the soil is, the air temperature and humidity, and the light level, and the controller can share the readings over Wi-Fi.\n\nWhy each part is needed:\n- The controller reads every sensor and runs the Wi-Fi connection.\n- The soil moisture sensor gives an analog reading of how dry the soil is.\n- The temperature/humidity sensor and the light sensor share the controller's I2C bus, each on its own address.\n\nSome checks could not be confirmed because the catalogue is missing ratings, so check the datasheets before powering up.\n\nFirmware is not generated for this kind of design yet, so you will need to write the sketch yourself.",
+  "questions": [],
+  "notes": [
+    "Design status: VALIDATED_WITH_WARNINGS."
+  ],
+  "mode": "dynamic",
+  "design": {
+    "schema_version": 1,
+    "project_name": "Plant monitor",
+    "description": "I want to monitor my plant: soil moisture, air temperature and humidity, and light level, and see the readings over Wi-Fi.",
+    "mode": "dynamic",
+    "template_id": null,
+    "controller_role": "controller",
+    "blocks": [
+      {
+        "id": "measure_soil_moisture",
+        "label": "Measure soil moisture",
+        "capability": "sense.soil_moisture",
+        "role_id": "soil_moisture",
+        "notes": []
+      },
+      {
+        "id": "measure_air_temperature",
+        "label": "Measure air temperature",
+        "capability": "sense.temperature",
+        "role_id": "temperature",
+        "notes": []
+      },
+      {
+        "id": "measure_air_humidity",
+        "label": "Measure air humidity",
+        "capability": "sense.humidity",
+        "role_id": "temperature",
+        "notes": []
+      },
+      {
+        "id": "measure_light_level",
+        "label": "Measure light level",
+        "capability": "sense.light",
+        "role_id": "light",
+        "notes": []
+      },
+      {
+        "id": "send_readings_over_wi_fi",
+        "label": "Send readings over Wi-Fi",
+        "capability": "comm.wifi",
+        "role_id": "controller",
+        "notes": []
+      }
+    ],
+    "roles": [
+      {
+        "role_id": "controller",
+        "ref": "U1",
+        "capability": null,
+        "interface": "controller",
+        "category": "microcontroller",
+        "selected_component_id": "esp32_devkit_v1",
+        "candidates": [
+          "esp32_devkit_v1"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "soil_moisture",
+        "ref": "S1",
+        "capability": "sense.soil_moisture",
+        "interface": "analog_sensor",
+        "category": "soil_sensor",
+        "selected_component_id": "soil_cap_v12",
+        "candidates": [
+          "soil_cap_v12"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "temperature",
+        "ref": "M1",
+        "capability": "sense.temperature",
+        "interface": "i2c_module",
+        "category": "env_sensor",
+        "selected_component_id": "test_th_i2c",
+        "candidates": [
+          "test_th_i2c"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "light",
+        "ref": "M2",
+        "capability": "sense.light",
+        "interface": "i2c_module",
+        "category": "light_sensor",
+        "selected_component_id": "test_light_i2c",
+        "candidates": [
+          "test_light_i2c"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      }
+    ],
+    "connections": [
+      {
+        "from_ref": "S1",
+        "from_pin": "VCC",
+        "to_ref": "U1",
+        "to_pin": "3V3",
+        "net": "VCC_LOGIC",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "S1",
+        "from_pin": "GND",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "S1",
+        "from_pin": "AOUT",
+        "to_ref": "U1",
+        "to_pin": "GPIO32",
+        "net": "SOIL_MOISTURE",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "M1",
+        "from_pin": "VCC",
+        "to_ref": "U1",
+        "to_pin": "3V3",
+        "net": "VCC_LOGIC",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "M1",
+        "from_pin": "GND",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "M1",
+        "from_pin": "SDA",
+        "to_ref": "U1",
+        "to_pin": "GPIO21",
+        "net": "SDA",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "M1",
+        "from_pin": "SCL",
+        "to_ref": "U1",
+        "to_pin": "GPIO22",
+        "net": "SCL",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "M2",
+        "from_pin": "VCC",
+        "to_ref": "U1",
+        "to_pin": "3V3",
+        "net": "VCC_LOGIC",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "M2",
+        "from_pin": "GND",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "M2",
+        "from_pin": "SDA",
+        "to_ref": "U1",
+        "to_pin": "GPIO21",
+        "net": "SDA",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "M2",
+        "from_pin": "SCL",
+        "to_ref": "U1",
+        "to_pin": "GPIO22",
+        "net": "SCL",
+        "unresolved": false,
+        "reason": null
+      }
+    ],
+    "pin_map": {
+      "SDA": "GPIO21",
+      "SCL": "GPIO22",
+      "SOIL_MOISTURE": "GPIO32"
+    },
+    "unsupported_requirements": [],
+    "assumptions": [
+      "Modules are powered from the first recipe rail inside their catalogue supply range (logic rail first); with no supply range in the catalogue the logic rail is used and flagged."
+    ],
+    "open_questions": [],
+    "status": "VALIDATED_WITH_WARNINGS"
+  },
+  "firmware_note": "Firmware is only generated for verified template projects in this version.",
+  "unsupported": []
+}

@@ -1,0 +1,15 @@
+{
+  "project_name": "Automatic plant watering",
+  "matches_template": "irrigation",
+  "blocks": [
+    {"label": "Measure soil moisture", "capability": "sense.soil_moisture"},
+    {"label": "Run the water pump", "capability": "act.pump_water"},
+    {"label": "Status page over Wi-Fi", "capability": "comm.wifi"}
+  ],
+  "controller_preference": null,
+  "wifi": true,
+  "power": "usb",
+  "budget_inr": 1500,
+  "unsupported": [],
+  "questions": []
+}

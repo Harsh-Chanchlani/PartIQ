@@ -1,0 +1,7 @@
+# Small load driven straight from a GPIO (e.g. active buzzer). R03 checks its current against the GPIO limit.
+interface: digital_output
+ref_prefix: BZ
+controller_pins: [gpio_out]
+connections:
+  - [self.+, controller.@DOUT, "{ID}"]
+  - [self.-, controller.@GND, GND]

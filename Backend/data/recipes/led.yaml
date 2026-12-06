@@ -1,0 +1,10 @@
+# Single LED with a 220 ohm series resistor: GPIO → resistor → anode, cathode → GND.
+interface: led
+ref_prefix: LED
+controller_pins: [gpio_out]
+parts:
+  resistor: {component: res_220, ref_prefix: R}
+connections:
+  - [resistor.1, controller.@DOUT, "{ID}"]
+  - [resistor.2, self.A, "{ID}_ANODE"]
+  - [self.C, controller.@GND, GND]

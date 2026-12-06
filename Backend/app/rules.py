@@ -9,12 +9,17 @@ exception inside a rule into an UNKNOWN result, never a crash.
 Missing data is never a PASS: a rule that needs a spec the catalogue does not
 have returns UNKNOWN with "missing spec: <field> on <ref> (<id>)".
 
+Connections marked `unresolved` (catalogue data could not build them) are left
+out of the netlist, so a guessed wire can never make a rule pass; R13 reports
+them and `design_status` turns the design into NEEDS_HUMAN_REVIEW.
+
 Spec fields read (first one present wins):
 """
 
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Literal
 
 from Backend.app.pins import PinCapabilities
 from Backend.app.schemas import CheckResult, Component, Connection, Pin
@@ -39,7 +44,9 @@ INDUCTIVE = {"pump", "motor", "relay_coil", "relay_module"}
 DRIVERS = {"mosfet", "mosfet_module"}
 PASSIVE = {"resistor", "diode", "breadboard", "jumper_set"}
 SIGNAL_KINDS = {"gpio", "adc", "pwm", "digital_in", "digital_out", "analog_out"}
+LEVEL_SHIFTERS = {"level_shifter"}  # their low side is at the controller's level by design
 TOLERANCE_V = 0.05
+DesignStatus = Literal["OK", "NEEDS_HUMAN_REVIEW"]
 
 Rule = Callable[[list[Connection], dict[str, Component], dict], list[CheckResult]]
 RULES: dict[str, Rule] = {}
@@ -67,6 +74,12 @@ def run_checks(circuit: list[Connection], parts: dict[str, Component], ctx: dict
             results.append(CheckResult(rule_id=rule_id, status="UNKNOWN", components=[],
                                        message=f"rule error: {type(exc).__name__}: {exc}"))
     return results
+
+
+def design_status(results: list[CheckResult]) -> DesignStatus:
+    """NEEDS_HUMAN_REVIEW when any connection could not be resolved from catalogue data (R13 WARN)."""
+    review = any(r.rule_id == "R13_unresolved_connections" and r.status == "WARN" for r in results)
+    return "NEEDS_HUMAN_REVIEW" if review else "OK"
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -123,6 +136,8 @@ class Netlist:
 
     def __post_init__(self):
         for c in self.circuit:
+            if c.unresolved:
+                continue  # never treat a guessed wire as real
             self._union((c.from_ref, c.from_pin), (c.to_ref, c.to_pin))
         self.nets: dict[Node, set[Node]] = defaultdict(set)
         for node in self.parent:
@@ -521,3 +536,91 @@ def unconnected_pins(circuit, parts, ctx):
         out.append(_result("R10_unconnected_pins", "UNKNOWN", unknown,
                            "missing spec: required_pins on " + ", ".join(f"{r} ({parts[r].id})" for r in unknown)))
     return out
+
+
+def _i2c_address(component: Component) -> int | None:
+    return int(component.i2c_address, 16) if component.i2c_address else None
+
+
+@rule("R11_i2c_address_conflict")
+def i2c_address_conflict(circuit, parts, ctx):
+    """Devices sharing an I2C bus (their SDA pins on one net) must have different addresses."""
+    nl, out = _net(circuit, parts, ctx), []
+    buses: dict[Node, list[str]] = defaultdict(list)
+    for ref in sorted(nl.used_refs()):
+        component = parts.get(ref)
+        if component is None or ref == nl.controller_ref:
+            continue
+        sda = next((p.name for p in component.pins if p.name.upper() == "SDA"), None)
+        if sda and nl.net((ref, sda)):
+            buses[nl.net((ref, sda))].append(ref)
+    for net, refs in buses.items():
+        bus = nl.name(net)
+        if len(refs) == 1:
+            out.append(_result("R11_i2c_address_conflict", "PASS", refs, f"{refs[0]} is the only device on I2C bus {bus}"))
+            continue
+        unknown = [r for r in refs if _i2c_address(parts[r]) is None]
+        if unknown:
+            out.append(_result("R11_i2c_address_conflict", "UNKNOWN", refs,
+                               "; ".join(f"missing spec: i2c_address on {r} ({parts[r].id})" for r in unknown)))
+            continue
+        by_address: dict[int, list[str]] = defaultdict(list)
+        for r in refs:
+            by_address[_i2c_address(parts[r])].append(r)
+        clashes = {a: rs for a, rs in by_address.items() if len(rs) > 1}
+        for address, rs in sorted(clashes.items()):
+            out.append(_result("R11_i2c_address_conflict", "FAIL", rs,
+                               f"{' and '.join(rs)} both use address 0x{address:02x} on I2C bus {bus}",
+                               fix="change one module's address (address pin or jumper) or put it on a second I2C bus"))
+        if not clashes:
+            out.append(_result("R11_i2c_address_conflict", "PASS", refs,
+                               f"I2C bus {bus}: {len(refs)} devices with different addresses"))
+    return out or [_result("R11_i2c_address_conflict", "PASS", [], "no I2C devices")]
+
+
+def _signal_voltage(nl: Netlist, node: Node) -> tuple[float | None, str | None]:
+    """A module's logic output level: its signal_voltage, else the output spec / pin voltage R02 uses."""
+    component = nl.parts[node[0]]
+    if component.signal_voltage is not None:
+        return component.signal_voltage, None
+    volts, _ = _driven_voltage(nl, node)
+    if volts is not None:
+        return volts, None
+    return None, f"missing spec: signal_voltage on {node[0]} ({component.id})"
+
+
+@rule("R12_signal_level")
+def signal_level(circuit, parts, ctx):
+    """A module output wired straight to a controller input (no divider or level shifter between) is within logic level."""
+    nl, out = _net(circuit, parts, ctx), []
+    logic = nl.logic_voltage()
+    for cnode in nl.controller_signal_nodes():
+        for node in sorted(nl.members(nl.net(cnode))):
+            ref = node[0]
+            if ref == cnode[0] or ref not in parts or nl.kind(node) not in OUTPUT_HIGH \
+                    or parts[ref].category in LEVEL_SHIFTERS:
+                continue
+            refs, label = [ref, cnode[0]], f"{ref}.{node[1]} → {cnode[0]}.{cnode[1]}"
+            volts, why = _signal_voltage(nl, node)
+            if logic is None:
+                out.append(_result("R12_signal_level", "UNKNOWN", refs, missing(("logic_voltage",), cnode[0], parts[cnode[0]])))
+            elif volts is None:
+                out.append(_result("R12_signal_level", "UNKNOWN", refs, f"{label}: {why}"))
+            elif volts <= logic + TOLERANCE_V:
+                out.append(_result("R12_signal_level", "PASS", refs, f"{label}: {volts:g} V signal ≤ {logic:g} V logic"))
+            else:
+                out.append(_result("R12_signal_level", "FAIL", refs,
+                                   f"{label}: {volts:g} V signal into {logic:g} V logic with no level shifter or divider",
+                                   fix="add a level shifter or divider"))
+    return out or [_result("R12_signal_level", "PASS", [], "no module outputs wired directly to controller inputs")]
+
+
+@rule("R13_unresolved_connections")
+def unresolved_connections(circuit, parts, ctx):
+    """Every wire must come from catalogue pin/interface data; unresolved ones need a human."""
+    out = [_result("R13_unresolved_connections", "WARN", [c.from_ref, c.to_ref],
+                   f"{c.from_ref}.{c.from_pin} → {c.to_ref}.{c.to_pin} ({c.net}) could not be built from catalogue "
+                   "data: design needs human review",
+                   fix="check both datasheets and confirm this wire by hand")
+           for c in circuit if c.unresolved]
+    return out or [_result("R13_unresolved_connections", "PASS", [], "all connections come from catalogue data")]

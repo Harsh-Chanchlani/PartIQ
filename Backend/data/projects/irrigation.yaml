@@ -2,6 +2,8 @@
 # Endpoints are role.PIN (Pin.name in components.json) or controller tokens:
 #   @ADC/@DIN/@DOUT = signal pin chosen by pins.py, @VLOGIC/@5V/@GND = controller rails.
 name: Automatic irrigation
+# What this verified template covers (used to route chat requests: Mode A vs Mode B).
+capabilities: [sense.soil_moisture, act.pump_water, comm.wifi]
 roles:
   controller:      {category: microcontroller, ref: U1}
   moisture_sensor: {category: soil_sensor, ref: S1, signal: analog}

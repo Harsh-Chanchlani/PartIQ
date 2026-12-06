@@ -3,6 +3,8 @@
 # HC-SR04 runs at 5 V and its ECHO output is 5 V, so on a 3.3 V controller ECHO goes
 # through the 1 kΩ / 2 kΩ divider (TOP = 1 kΩ end, MID = junction, BOT = 2 kΩ end).
 name: Water level alarm
+# What this verified template covers (used to route chat requests: Mode A vs Mode B).
+capabilities: [sense.water_level, sense.distance, act.sound_alert, act.light, comm.wifi]
 roles:
   controller:   {category: microcontroller, ref: U1}
   level_sensor: {category: distance_sensor, ref: US1, signal: digital}

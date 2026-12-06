@@ -1,6 +1,8 @@
 # Motion light: HC-SR501 PIR output → controller → LED (single LED + 220 Ω).
 # The LED-strip-via-MOSFET variant needs an LED strip in the catalogue (see Docs/CATALOGUE_TODO.md).
 name: Motion-activated light
+# What this verified template covers (used to route chat requests: Mode A vs Mode B).
+capabilities: [sense.motion, act.light, comm.wifi]
 roles:
   controller:    {category: microcontroller, ref: U1}
   motion_sensor: {category: motion_sensor, ref: PIR1, signal: digital}

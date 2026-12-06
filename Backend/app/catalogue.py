@@ -6,6 +6,10 @@ Generated from the workbook by `scripts/sheet_to_catalogue.py` as
 also accepted). Every entry is validated on
 load; all problems are reported together so the teammate filling the data can
 fix them in one pass.
+
+Tiers: only Tier A parts are auto-selected for circuits (`by_capability`,
+selector). Tier B parts appear in `search` and `tree` flagged `partial_data`;
+Tier C parts are not listed.
 """
 
 import json
@@ -15,7 +19,10 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from Backend.app.config import get_settings
-from Backend.app.schemas import Component
+from Backend.app.schemas import Component, ComponentSummary
+
+LISTED_TIERS = ("A", "B")  # tiers shown in search and the parts tree
+NO_SUBCATEGORY = "general"
 
 
 class CatalogueError(ValueError):
@@ -41,6 +48,41 @@ class Catalogue:
 
     def all(self) -> list[Component]:
         return list(self._by_id.values())
+
+    def by_capability(self, capability: str, tier: str | None = "A") -> list[Component]:
+        """Components offering `capability` (e.g. "sense.temperature") in `tier` (None = any tier), file order."""
+        return [c for c in self._by_id.values()
+                if capability in c.capabilities and (tier is None or c.tier == tier)]
+
+    def search(self, text: str, limit: int = 50) -> list[ComponentSummary]:
+        """Tier A and B parts whose name, part number or family contain every word of `text`.
+
+        Case-insensitive; Tier A first, then file order. Tier B results carry `partial_data=True`.
+        """
+        words = text.lower().split()
+        if not words:
+            return []
+        hits = []
+        for index, c in enumerate(self._by_id.values()):
+            if c.tier not in LISTED_TIERS:
+                continue
+            haystack = " ".join(filter(None, (c.name, c.part_number, c.family_id))).lower()
+            if all(word in haystack for word in words):
+                hits.append((c.tier, index, c))
+        return [ComponentSummary.of(c) for _, _, c in sorted(hits, key=lambda h: h[:2])[:limit]]
+
+    def tree(self) -> dict[str, dict[str, dict[str, list[ComponentSummary]]]]:
+        """category → subcategory → family → components (Tier A and B, file order).
+
+        A part without a subcategory goes under "general"; without a family_id it is its own family.
+        """
+        tree: dict[str, dict[str, dict[str, list[ComponentSummary]]]] = {}
+        for c in self._by_id.values():
+            if c.tier not in LISTED_TIERS:
+                continue
+            families = tree.setdefault(c.category, {}).setdefault(c.subcategory or NO_SUBCATEGORY, {})
+            families.setdefault(c.family_id or c.id, []).append(ComponentSummary.of(c))
+        return tree
 
     def __len__(self) -> int:
         return len(self._by_id)
@@ -92,3 +134,18 @@ def get(component_id: str) -> Component:
 def by_category(category: str) -> list[Component]:
     """Shortcut for `default_catalogue().by_category(...)`."""
     return default_catalogue().by_category(category)
+
+
+def by_capability(capability: str, tier: str | None = "A") -> list[Component]:
+    """Shortcut for `default_catalogue().by_capability(...)`."""
+    return default_catalogue().by_capability(capability, tier)
+
+
+def search(text: str, limit: int = 50) -> list[ComponentSummary]:
+    """Shortcut for `default_catalogue().search(...)`."""
+    return default_catalogue().search(text, limit)
+
+
+def tree() -> dict[str, dict[str, dict[str, list[ComponentSummary]]]]:
+    """Shortcut for `default_catalogue().tree()`."""
+    return default_catalogue().tree()

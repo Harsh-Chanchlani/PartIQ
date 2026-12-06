@@ -93,8 +93,8 @@ def test_generated_circuits_have_no_fail(project_type, req):
 
 
 # ── run_checks framework ─────────────────────────────────────────────────────
-def test_ten_rules_registered():
-    assert len(RULES) == 10 and all(k.startswith(f"R{i:02d}_") for i, k in enumerate(RULES, 1))
+def test_rules_registered_in_order():
+    assert len(RULES) == 13 and all(k.startswith(f"R{i:02d}_") for i, k in enumerate(RULES, 1))
 
 
 def test_crashing_rule_becomes_unknown(monkeypatch):

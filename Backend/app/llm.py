@@ -71,9 +71,11 @@ class LLMClient:
         self._client = client  # injectable OpenAI-like client for tests
 
     # ── public API ───────────────────────────────────────────────────────────
-    def chat_json(self, system: str, user: str, schema: type[T], fixture: str) -> T:
+    def chat_json(self, system: str, user: str, schema: type[T], fixture: str, structured: bool = False) -> T:
         """Return the model's reply validated as `schema`.
 
+        `structured=True` passes the JSON schema to vLLM structured output
+        (`response_format: json_schema`), so enums in the schema constrain decoding.
         Live mode retries once with the validation error appended, then raises LLMError.
         """
         if self.settings.llm_mode == "mock":
@@ -87,7 +89,10 @@ class LLMClient:
         if schema_json not in system:  # callers may already embed it (saves tokens in a 4096 context)
             system = f"{system}\n\nReply with ONE JSON object only, no prose, matching this JSON schema:\n{schema_json}"
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-        raw = self._complete(messages, json_mode=True)
+        response_format = ({"type": "json_schema", "json_schema": {"name": schema.__name__,
+                                                                   "schema": schema.model_json_schema()}}
+                           if structured else None)
+        raw = self._complete(messages, json_mode=True, response_format=response_format)
         try:
             return parse_as(raw, schema)
         except (ValueError, ValidationError) as first_error:
@@ -99,7 +104,7 @@ class LLMClient:
                     "Return only the corrected JSON object."
                 )},
             ]
-            raw = self._complete(messages, json_mode=True)
+            raw = self._complete(messages, json_mode=True, response_format=response_format)
             try:
                 return parse_as(raw, schema)
             except (ValueError, ValidationError) as exc:
@@ -186,14 +191,16 @@ class LLMClient:
             )
         return self._client
 
-    def _complete(self, messages: list[dict], json_mode: bool) -> str:
+    def _complete(self, messages: list[dict], json_mode: bool, response_format: dict | None = None) -> str:
         kwargs: dict[str, Any] = {
             "model": self.settings.llm_model,
             "messages": messages,
             "temperature": 0.2,
             "extra_body": {"chat_template_kwargs": {"enable_thinking": False}},
         }
-        if json_mode:
+        if response_format:
+            kwargs["response_format"] = response_format
+        elif json_mode:
             kwargs["response_format"] = {"type": "json_object"}
         try:
             response = self._openai().chat.completions.create(**kwargs)
