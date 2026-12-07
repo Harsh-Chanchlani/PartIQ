@@ -57,7 +57,7 @@ def test_model_accepts_minimal():
 @pytest.mark.parametrize("connections", [
     [["ghost.A", "controller.@DOUT", "X"]],          # unknown role
     [["led.@DOUT", "controller.GND", "X"]],          # token on a non-controller role
-    [["led.A", "controller.@PWM", "X"]],             # unknown token
+    [["led.A", "controller.@SPI", "X"]],             # unknown token (@PWM is valid since NextGen)
     [["led.A", "controller.@DOUT", "lower"]],        # bad net name
     [["led.A", "controller.@DOUT"]],                 # too short
     [["ledA", "controller.@DOUT", "X"]],             # not role.PIN

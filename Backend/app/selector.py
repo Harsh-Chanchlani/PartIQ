@@ -9,7 +9,7 @@ become warnings on the part instead of silently passing.
 """
 
 from Backend.app import citations
-from Backend.app.catalogue import Catalogue, default_catalogue
+from Backend.app.catalogue import Catalogue, default_catalogue, selectable
 from Backend.app.pins import logic_condition
 from Backend.app.projects import CONTROLLER_ROLE, ProjectTemplate, RoleSpec, parse_optional_if
 from Backend.app.schemas import Component, Requirements, SelectedPart
@@ -48,19 +48,37 @@ def _score(item: tuple[int, Component]) -> tuple:
     return (component.price_inr is None, component.price_inr or 0.0, index)
 
 
-def _candidates(role: RoleSpec, catalogue: Catalogue) -> list[Component]:
+def role_candidates(role: RoleSpec, catalogue: Catalogue) -> list[Component]:
+    """Parts that may fill `role`: only Tier A (complete data) is ever auto-selected."""
     if role.component:
         component = catalogue.get(role.component)
         if component.category != role.category:
             raise SelectionError(f"{role.component} is {component.category}, not {role.category}")
+        if not selectable(component):
+            raise SelectionError(f"{role.component} is Tier {component.tier} ({component.origin}) and cannot be auto-selected")
         return [component]
-    return catalogue.by_category(role.category)
+    return [c for c in catalogue.by_category(role.category) if selectable(c)]
+
+
+def controller_ok(component: Component, controller: str | None, wifi: bool) -> bool:
+    """Matches the requested controller family (id prefix, e.g. "esp32") and has Wi-Fi if needed."""
+    if controller and not component.id.startswith(controller):
+        return False
+    return not wifi or _flag(component, "wifi") is True
 
 
 def _controller_ok(component: Component, req: Requirements) -> bool:
-    if req.controller and not component.id.startswith(req.controller):
-        return False
-    return not req.wifi or _flag(component, "wifi") is True
+    return controller_ok(component, req.controller, req.wifi)
+
+
+def verified_spec_count(component: Component) -> int:
+    """How many of the part's specs are datasheet-verified (Mode B tie-break)."""
+    return sum(spec.verified for spec in component.specs.values())
+
+
+def evidence_key(component: Component, index: int) -> tuple:
+    """Mode B ranking: cheapest known price, then most verified specs, then catalogue order."""
+    return (component.price_inr is None, component.price_inr or 0.0, -verified_spec_count(component), index)
 
 
 def _rank(components: list[Component], all_in_category: list[Component]) -> list[Component]:
@@ -77,7 +95,7 @@ def _supply_rail(template: ProjectTemplate, role_name: str, controller: Componen
     return None
 
 
-def _supply_check(component: Component, volts: float) -> tuple[str | None, str | None]:
+def supply_check(component: Component, volts: float) -> tuple[str | None, str | None]:
     """(reason phrase, warning) for powering `component` at `volts`."""
     low, high = _num(component, "supply_min"), _num(component, "supply_max")
     if low is None or high is None:
@@ -115,7 +133,8 @@ def _reason(role_name: str, role: RoleSpec, component: Component, req: Requireme
     return "Chosen because it " + ", ".join(facts) + "." if facts else "Only catalogue part in this category."
 
 
-def _skip_optional(role: RoleSpec, chosen: dict[str, Component]) -> bool:
+def skip_optional(role: RoleSpec, chosen: dict[str, Component]) -> bool:
+    """True when `optional_if` says the role is not needed (e.g. the driver has built-in flyback)."""
     if not role.optional_if:
         return False
     other, spec = parse_optional_if(role.optional_if)
@@ -135,10 +154,10 @@ def select_parts(req: Requirements, template: ProjectTemplate, catalogue: Catalo
         if name != CONTROLLER_ROLE:
             if role.when and role.when != logic_condition(chosen[CONTROLLER_ROLE]):
                 continue
-            if _skip_optional(role, chosen):
+            if skip_optional(role, chosen):
                 continue
 
-        pool = _candidates(role, catalogue)
+        pool = role_candidates(role, catalogue)
         valid = [c for c in pool if _controller_ok(c, req)] if name == CONTROLLER_ROLE else pool
         if not valid:
             wanted = f"controller {req.controller!r}" if req.controller else "a controller"
@@ -155,7 +174,7 @@ def select_parts(req: Requirements, template: ProjectTemplate, catalogue: Catalo
         if name != CONTROLLER_ROLE:
             volts = _supply_rail(template, name, chosen[CONTROLLER_ROLE])
             if volts is not None:
-                supply_phrase, warning = _supply_check(component, volts)
+                supply_phrase, warning = supply_check(component, volts)
                 if warning:
                     warnings.append(warning)
         if component.price_inr is None:

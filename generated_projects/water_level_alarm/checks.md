@@ -11,3 +11,6 @@
 | ✅ PASS | R08_forbidden_pins | U1 | no forbidden or strapping pins used |  |
 | ❔ UNKNOWN | R09_power_budget | U1, US1 | U1.+5V (VCC_5V): missing spec: max_current_a on U1 (arduino_uno_r3); missing spec: rated_current_ma on US1 (hc_sr04) |  |
 | ❔ UNKNOWN | R10_unconnected_pins | BZ1, LED1, R1, U1, US1 | missing spec: required_pins on BZ1 (buzzer_active_5v), LED1 (led_5mm_red), R1 (res_220), U1 (arduino_uno_r3), US1 (hc_sr04) |  |
+| ✅ PASS | R11_i2c_address_conflict |  | no I2C devices |  |
+| ❔ UNKNOWN | R12_signal_level | U1, US1 | US1.ECHO → U1.D2: missing spec: signal_voltage on US1 (hc_sr04) |  |
+| ✅ PASS | R13_unresolved_connections |  | all connections come from catalogue data |  |

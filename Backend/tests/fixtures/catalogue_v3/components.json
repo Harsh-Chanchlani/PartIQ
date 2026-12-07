@@ -1,0 +1,2618 @@
+{
+  "schema_version": 3,
+  "generated_from": "data/raw/component_specs.xlsx",
+  "components": [
+    {
+      "id": "esp32_devkit_v1",
+      "name": "ESP32 DevKit V1 (ESP32-WROOM-32 module reference)",
+      "category": "microcontroller",
+      "category_label": "Microcontroller board",
+      "manufacturer": "Espressif Systems (module; DevKit carrier vendor unknown)",
+      "part_number": "ESP32-WROOM-32",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "esp32_devkit_v1.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "GPIO6",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Internal SPI flash; avoid external use",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO7",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Internal SPI flash; avoid external use",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO8",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Internal SPI flash; avoid external use",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO9",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Internal SPI flash; avoid external use",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO10",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Internal SPI flash; avoid external use",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO11",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Internal SPI flash; avoid external use",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO0",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Boot strapping pin",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO2",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Boot strapping pin",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO5",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Boot strapping pin",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO12",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Boot strapping pin",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO15",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Boot strapping pin",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO34",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Input-only GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO35",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Input-only GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO36",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Input-only GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO39",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Input-only GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "3V3",
+          "kind": "power_out",
+          "voltage": 3.3,
+          "description": "3.3 V regulator output; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": "3.3 V"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": 0.0,
+          "description": "Ground; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": "0 V reference"
+        },
+        {
+          "name": "VIN",
+          "kind": "power_out",
+          "voltage": 5.0,
+          "description": "5 V rail (USB 5 V when powered over USB); DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": "5 V"
+        },
+        {
+          "name": "GPIO4",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO13",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO14",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO16",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO17",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO18",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO19",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO21",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO22",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO23",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO25",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO26",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO27",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO32",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO33",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "General-purpose I/O; DevKit V1 board header (check against your board's silkscreen)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "adc1_pins": {
+          "value": [
+            "GPIO32",
+            "GPIO33",
+            "GPIO34",
+            "GPIO35",
+            "GPIO36",
+            "GPIO39"
+          ],
+          "unit": null,
+          "condition": "Module pin-table ADC1 channel assignments.",
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 9,
+          "page_ref": "9-10",
+          "verified": true,
+          "source_field": "adc1_pins"
+        },
+        "adc2_pins": {
+          "value": [
+            "GPIO0",
+            "GPIO2",
+            "GPIO4",
+            "GPIO12",
+            "GPIO13",
+            "GPIO14",
+            "GPIO15",
+            "GPIO25",
+            "GPIO26",
+            "GPIO27"
+          ],
+          "unit": null,
+          "condition": "Module pin-table ADC2 channel assignments.",
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 9,
+          "page_ref": "9-10",
+          "verified": true,
+          "source_field": "adc2_pins"
+        },
+        "antenna": {
+          "value": "On-board PCB antenna",
+          "unit": null,
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "antenna"
+        },
+        "bluetooth": {
+          "value": "Bluetooth 4.2 BR/EDR and Bluetooth LE",
+          "unit": null,
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "bluetooth"
+        },
+        "cpu_architecture": {
+          "value": "Xtensa dual-core 32-bit LX6",
+          "unit": null,
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "cpu_architecture"
+        },
+        "cpu_core_count": {
+          "value": 2,
+          "unit": "cores",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "cpu_core_count"
+        },
+        "cpu_max_frequency": {
+          "value": 240,
+          "unit": "MHz",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "cpu_max_frequency"
+        },
+        "crystal_oscillator_frequency": {
+          "value": 40,
+          "unit": "MHz",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "crystal_oscillator_frequency"
+        },
+        "design_status": {
+          "value": "Not Recommended For New Designs (NRND)",
+          "unit": null,
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": true,
+          "source_field": "design_status"
+        },
+        "embedded_soc": {
+          "value": "ESP32-D0WDQ6",
+          "unit": null,
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "embedded_soc"
+        },
+        "forbidden_pins": {
+          "value": [
+            "GPIO6",
+            "GPIO7",
+            "GPIO8",
+            "GPIO9",
+            "GPIO10",
+            "GPIO11"
+          ],
+          "unit": null,
+          "condition": "Connected to the SPI flash integrated on the ESP32-WROOM-32 module; not recommended for other uses.",
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 10,
+          "page_ref": "10",
+          "verified": true,
+          "source_field": "forbidden_pins"
+        },
+        "gpio_count_max": {
+          "value": 32,
+          "unit": "GPIOs",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "gpio_count_max"
+        },
+        "gpio_source_current_typical_ma": {
+          "value": 40,
+          "unit": "mA",
+          "condition": "Typical high-level source current at VDD=3.3 V, VOH ≥ 2.64 V, maximum output-drive setting; not a guaranteed maximum or recommended continuous-current limit.",
+          "source_file": "esp32_devkit_v1.pdf (ESP32 Series SoC section)",
+          "source_page": 98,
+          "page_ref": "98",
+          "verified": true,
+          "source_field": "gpio_source_current_typical_ma"
+        },
+        "input_only_pins": {
+          "value": [
+            "GPIO34",
+            "GPIO35",
+            "GPIO36",
+            "GPIO39"
+          ],
+          "unit": null,
+          "condition": "Module pin table marks these pins as input-only (type I).",
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 9,
+          "page_ref": "9",
+          "verified": true,
+          "source_field": "input_only_pins"
+        },
+        "logic_voltage": {
+          "value": 3.3,
+          "unit": "V",
+          "condition": "Nominal 3.3 V design reference inferred from the SoC DC-characteristics test supply; I/O thresholds are VDD-relative, so this is not a board-carrier guarantee.",
+          "source_file": "esp32_devkit_v1.pdf (ESP32 Series SoC section)",
+          "source_page": 98,
+          "page_ref": "98",
+          "verified": false,
+          "source_field": "logic_voltage"
+        },
+        "module_model": {
+          "value": "ESP32-WROOM-32",
+          "unit": null,
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "module_model"
+        },
+        "module_size": {
+          "value": "18 × 25.5 × 3.1",
+          "unit": "mm",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": true,
+          "source_field": "module_size"
+        },
+        "operating_ambient_temperature_max": {
+          "value": 85,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "operating_ambient_temperature_max"
+        },
+        "operating_ambient_temperature_min": {
+          "value": -40,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "operating_ambient_temperature_min"
+        },
+        "module_supply_max": {
+          "value": 3.6,
+          "unit": "V",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "operating_voltage_max"
+        },
+        "module_supply_min": {
+          "value": 3,
+          "unit": "V",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "operating_voltage_min"
+        },
+        "rom": {
+          "value": 448,
+          "unit": "kB",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "rom"
+        },
+        "rtc_sram": {
+          "value": 8,
+          "unit": "kB",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "rtc_sram"
+        },
+        "spi_flash": {
+          "value": 4,
+          "unit": "MB",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "spi_flash"
+        },
+        "sram": {
+          "value": 520,
+          "unit": "kB",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "sram"
+        },
+        "strapping_pins": {
+          "value": [
+            "GPIO0",
+            "GPIO2",
+            "GPIO5",
+            "GPIO12",
+            "GPIO15"
+          ],
+          "unit": null,
+          "condition": "GPIO12 is MTDI and GPIO15 is MTDO in the module pin table; sampled at reset/boot.",
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 11,
+          "page_ref": "11",
+          "verified": true,
+          "source_field": "strapping_pins"
+        },
+        "wifi": {
+          "value": true,
+          "unit": null,
+          "condition": "Wi-Fi support; standard and band are recorded in wifi_standard and related existing fields.",
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "wifi"
+        },
+        "wifi_80211n_max_bit_rate": {
+          "value": 150,
+          "unit": "Mbps",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "wifi_80211n_max_bit_rate"
+        },
+        "wifi_center_frequency_max": {
+          "value": 2484,
+          "unit": "MHz",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "wifi_center_frequency_max"
+        },
+        "wifi_center_frequency_min": {
+          "value": 2412,
+          "unit": "MHz",
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "wifi_center_frequency_min"
+        },
+        "wifi_standard": {
+          "value": "802.11 b/g/n",
+          "unit": null,
+          "condition": null,
+          "source_file": "esp32_devkit_v1.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "wifi_standard"
+        }
+      }
+    },
+    {
+      "id": "arduino_uno_r3",
+      "name": "Arduino Uno R3",
+      "category": "microcontroller",
+      "category_label": "Microcontroller board",
+      "manufacturer": "Arduino",
+      "part_number": "A000066",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "arduino_uno_r3.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "D0",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D1",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D2",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D3",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D4",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D5",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D6",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D7",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D8",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D9",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D10",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D11",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D12",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D13",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "A0",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A1",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A2",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A3",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A4",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A5",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "IOREF",
+          "kind": "power_out",
+          "voltage": 5.0,
+          "description": "Digital logic reference",
+          "voltage_note": "5 V"
+        },
+        {
+          "name": "+5V",
+          "kind": "power_out",
+          "voltage": 5.0,
+          "description": "Power output",
+          "voltage_note": "5 V"
+        },
+        {
+          "name": "+3V3",
+          "kind": "power_out",
+          "voltage": 3.3,
+          "description": "Power output",
+          "voltage_note": "3.3 V"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": 0.0,
+          "description": "Ground",
+          "voltage_note": "0 V reference"
+        },
+        {
+          "name": "VIN",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Power input",
+          "voltage_note": "7–12 V recommended"
+        }
+      ],
+      "specs": {
+        "adc_pins": {
+          "value": [
+            "A0",
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "A5"
+          ],
+          "unit": null,
+          "condition": "Six analog input pins; A4/SDA and A5/SCL also support I2C.",
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 10,
+          "page_ref": "10",
+          "verified": true,
+          "source_field": "adc_pins"
+        },
+        "analog_input_pin_count": {
+          "value": 6,
+          "unit": "pins",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "analog_input_pin_count"
+        },
+        "avr_cpu_clock_max_feature_statement": {
+          "value": 16,
+          "unit": "MHz",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "avr_cpu_clock_max_feature_statement"
+        },
+        "barrel_jack_input_voltage_max": {
+          "value": 12,
+          "unit": "V",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "barrel_jack_input_voltage_max"
+        },
+        "barrel_jack_input_voltage_min": {
+          "value": 7,
+          "unit": "V",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "barrel_jack_input_voltage_min"
+        },
+        "board_operating_temperature_max": {
+          "value": 85,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "board_operating_temperature_max"
+        },
+        "board_operating_temperature_min": {
+          "value": -40,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "board_operating_temperature_min"
+        },
+        "digital_io_pin_count": {
+          "value": 14,
+          "unit": "pins",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "digital_io_pin_count"
+        },
+        "logic_voltage": {
+          "value": 5,
+          "unit": "V",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 10,
+          "page_ref": "10",
+          "verified": true,
+          "source_field": "digital_logic_reference_voltage"
+        },
+        "eeprom": {
+          "value": 1,
+          "unit": "kB",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "eeprom"
+        },
+        "flash_memory": {
+          "value": 32,
+          "unit": "kB",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "flash_memory"
+        },
+        "gpio_max_current_ma": {
+          "value": 20,
+          "unit": "mA",
+          "condition": "Maximum current per I/O pin stated in the official Arduino UNO R3 full pinout PDF.",
+          "source_file": "Arduino UNO R3 Full Pinout (official PDF): https://docs.arduino.cc/static/c57a658e0f7afad334f6f73e82dfd83d/A000066-full-pinout.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "gpio_max_current_ma"
+        },
+        "main_processor": {
+          "value": "ATmega328P",
+          "unit": null,
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "main_processor"
+        },
+        "main_processor_clock_max_section_statement": {
+          "value": 20,
+          "unit": "MHz",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 7,
+          "page_ref": "7",
+          "verified": true,
+          "source_field": "main_processor_clock_max_section_statement"
+        },
+        "pwm_channel_count": {
+          "value": 6,
+          "unit": "channels",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "pwm_channel_count"
+        },
+        "sram": {
+          "value": 2,
+          "unit": "kB",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "sram"
+        },
+        "usb_bridge_eeprom": {
+          "value": 512,
+          "unit": "B",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "usb_bridge_eeprom"
+        },
+        "usb_bridge_flash_memory": {
+          "value": 16,
+          "unit": "kB ISP Flash",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "usb_bridge_flash_memory"
+        },
+        "usb_bridge_processor": {
+          "value": "ATmega16U2",
+          "unit": null,
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "usb_bridge_processor"
+        },
+        "usb_bridge_sram": {
+          "value": 512,
+          "unit": "B",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "usb_bridge_sram"
+        },
+        "usb_connector_voltage_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": null,
+          "source_file": "arduino_uno_r3.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "usb_connector_voltage_max"
+        },
+        "forbidden_pins": {
+          "value": [
+            "D0",
+            "D1"
+          ],
+          "unit": null,
+          "condition": "Project rule: D0 (RX) and D1 (TX) carry the USB serial link used for uploading and the Serial Monitor, so the pin picker must not assign them. RX/TX labels are on the official full pinout PDF.",
+          "source_file": "Arduino UNO R3 Full Pinout (official PDF): https://docs.arduino.cc/static/c57a658e0f7afad334f6f73e82dfd83d/A000066-full-pinout.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": false,
+          "source_field": "forbidden_pins"
+        }
+      }
+    },
+    {
+      "id": "soil_cap_v12",
+      "name": "Capacitive soil moisture sensor v1.2",
+      "category": "soil_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "DFRobot (SEN0193 reference; exact clone vendor unknown)",
+      "part_number": "SEN0193 reference",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "soil_cap_v12.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Power input",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": 0.0,
+          "description": "Ground",
+          "voltage_note": "0 V reference"
+        },
+        {
+          "name": "AOUT",
+          "kind": "analog_out",
+          "voltage": null,
+          "description": "Analog moisture output",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "capacitor_c1": {
+          "value": 100,
+          "unit": "nF",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "capacitor_c1"
+        },
+        "capacitor_c2": {
+          "value": 4.7,
+          "unit": "µF",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "capacitor_c2"
+        },
+        "capacitor_c3": {
+          "value": 1,
+          "unit": "µF",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "capacitor_c3"
+        },
+        "capacitor_c4": {
+          "value": 100,
+          "unit": "nF",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "capacitor_c4"
+        },
+        "capacitor_c5": {
+          "value": 470,
+          "unit": "pF",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "capacitor_c5"
+        },
+        "capacitor_c6": {
+          "value": 100,
+          "unit": "nF",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "capacitor_c6"
+        },
+        "capacitor_c7": {
+          "value": 10,
+          "unit": "nF",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "capacitor_c7"
+        },
+        "capacitor_c8": {
+          "value": 4.7,
+          "unit": "µF",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "capacitor_c8"
+        },
+        "connector_j1_pin_count": {
+          "value": 3,
+          "unit": "pins",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "connector_j1_pin_count"
+        },
+        "regulated_rail_label": {
+          "value": 3,
+          "unit": "V",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "regulated_rail_label"
+        },
+        "resistor_r1": {
+          "value": 1,
+          "unit": "MΩ",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "resistor_r1"
+        },
+        "resistor_r2": {
+          "value": 10,
+          "unit": "kΩ",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "resistor_r2"
+        },
+        "resistor_r3": {
+          "value": 330,
+          "unit": "Ω",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "resistor_r3"
+        },
+        "resistor_r4": {
+          "value": 1.6,
+          "unit": "kΩ",
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "resistor_r4"
+        },
+        "schematic_date": {
+          "value": "2015-08-27",
+          "unit": null,
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "schematic_date"
+        },
+        "schematic_revision": {
+          "value": "V1.0",
+          "unit": null,
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "schematic_revision"
+        },
+        "signal_diode": {
+          "value": "1N4148WS",
+          "unit": null,
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "signal_diode"
+        },
+        "sku": {
+          "value": "SEN0193",
+          "unit": null,
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "sku"
+        },
+        "timer_ic": {
+          "value": "TLC555CDR",
+          "unit": null,
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "timer_ic"
+        },
+        "voltage_regulator_ic": {
+          "value": "XC6206P302",
+          "unit": null,
+          "condition": null,
+          "source_file": "soil_cap_v12.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "voltage_regulator_ic"
+        }
+      }
+    },
+    {
+      "id": "hc_sr04",
+      "name": "HC-SR04 ultrasonic sensor",
+      "category": "distance_sensor",
+      "category_label": "Sensor",
+      "manufacturer": null,
+      "part_number": "HC-SR04",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Power input",
+          "voltage_note": null
+        },
+        {
+          "name": "TRIG",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Trigger input (driven by the controller)",
+          "voltage_note": null
+        },
+        {
+          "name": "ECHO",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Echo output (pulse to the controller)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": 0.0,
+          "description": "Ground",
+          "voltage_note": "0 V reference"
+        }
+      ],
+      "specs": {}
+    },
+    {
+      "id": "float_switch",
+      "name": "Vertical float switch",
+      "category": "level_switch",
+      "category_label": "Sensor",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Switch lead",
+          "voltage_note": null
+        },
+        {
+          "name": "2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Switch lead",
+          "voltage_note": null
+        }
+      ],
+      "specs": {}
+    },
+    {
+      "id": "pir_hc_sr501",
+      "name": "HC-SR501 PIR sensor",
+      "category": "motion_sensor",
+      "category_label": "Sensor",
+      "manufacturer": null,
+      "part_number": "HC-SR501 (Sunrom reference part #4176)",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "pir_hc_sr501.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Power input",
+          "voltage_note": "5–20 VDC"
+        },
+        {
+          "name": "OUT",
+          "kind": "digital_out",
+          "voltage": 3.3,
+          "description": "Digital output",
+          "voltage_note": "3.3 V when HIGH"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": 0.0,
+          "description": "Ground",
+          "voltage_note": "0 V reference"
+        }
+      ],
+      "specs": {
+        "controller_ic": {
+          "value": "BISS0001",
+          "unit": null,
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "controller_ic"
+        },
+        "detection_angle": {
+          "value": 110,
+          "unit": "degrees",
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "detection_angle"
+        },
+        "detection_range_max": {
+          "value": 7,
+          "unit": "m",
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "detection_range_max"
+        },
+        "detection_range_min": {
+          "value": 3,
+          "unit": "m",
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "detection_range_min"
+        },
+        "initialization_time_approx": {
+          "value": 1,
+          "unit": "min",
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "initialization_time_approx"
+        },
+        "output_state_motion_detected": {
+          "value": "High",
+          "unit": null,
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "output_state_motion_detected"
+        },
+        "output_state_no_motion": {
+          "value": "Low",
+          "unit": null,
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "output_state_no_motion"
+        },
+        "output_high_v": {
+          "value": 3.3,
+          "unit": "V",
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "output_voltage_high"
+        },
+        "pir_sensor_element": {
+          "value": "LHI778",
+          "unit": null,
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "pir_sensor_element"
+        },
+        "supply_max": {
+          "value": 20,
+          "unit": "V",
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "supply_voltage_max"
+        },
+        "supply_min": {
+          "value": 5,
+          "unit": "V",
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "supply_voltage_min"
+        },
+        "time_delay_max": {
+          "value": 5,
+          "unit": "min",
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "time_delay_max"
+        },
+        "time_delay_min": {
+          "value": 5,
+          "unit": "s",
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "time_delay_min"
+        },
+        "trigger_modes": {
+          "value": "Single or repeatable",
+          "unit": null,
+          "condition": null,
+          "source_file": "pir_hc_sr501.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "trigger_modes"
+        }
+      }
+    },
+    {
+      "id": "pump_mini_5v",
+      "name": "Mini submersible pump 3–6 V",
+      "category": "pump",
+      "category_label": "Actuator",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "+",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Motor positive lead (red)",
+          "voltage_note": null
+        },
+        {
+          "name": "-",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Motor negative lead (black)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {}
+    },
+    {
+      "id": "buzzer_active_5v",
+      "name": "Active buzzer 5 V",
+      "category": "buzzer",
+      "category_label": "Output indicator",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "+",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Positive lead (longer leg)",
+          "voltage_note": null
+        },
+        {
+          "name": "-",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Negative lead",
+          "voltage_note": null
+        }
+      ],
+      "specs": {}
+    },
+    {
+      "id": "led_5mm_red",
+      "name": "5 mm red LED",
+      "category": "led",
+      "category_label": "Output indicator",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "A",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Anode (longer leg)",
+          "voltage_note": null
+        },
+        {
+          "name": "C",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Cathode (shorter leg, flat side)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {}
+    },
+    {
+      "id": "res_220",
+      "name": "220 Ω resistor",
+      "category": "resistor",
+      "category_label": "Passive component",
+      "manufacturer": null,
+      "part_number": "220 Ω",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Resistor lead",
+          "voltage_note": null
+        },
+        {
+          "name": "2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Resistor lead",
+          "voltage_note": null
+        }
+      ],
+      "specs": {}
+    },
+    {
+      "id": "res_1k_2k",
+      "name": "1 kΩ + 2 kΩ resistors",
+      "category": "resistor",
+      "category_label": "Passive component",
+      "manufacturer": null,
+      "part_number": "1 kΩ + 2 kΩ",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "TOP",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Free end of the 1 kΩ resistor",
+          "voltage_note": null
+        },
+        {
+          "name": "MID",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Junction of 1 kΩ and 2 kΩ (divider output)",
+          "voltage_note": null
+        },
+        {
+          "name": "BOT",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Free end of the 2 kΩ resistor",
+          "voltage_note": null
+        }
+      ],
+      "specs": {}
+    },
+    {
+      "id": "res_10k",
+      "name": "10 kΩ resistor (MOSFET gate)",
+      "category": "resistor",
+      "category_label": "Passive component",
+      "manufacturer": null,
+      "part_number": "10 kΩ",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Resistor lead",
+          "voltage_note": null
+        },
+        {
+          "name": "2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Resistor lead",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "resistance_nominal": {
+          "value": 10,
+          "unit": "kΩ",
+          "condition": "Nominal value implied by the user-requested component ID; not datasheet-verified.",
+          "source_file": "User-provided component requirement",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "resistance_nominal"
+        }
+      }
+    },
+    {
+      "id": "irlz44n",
+      "name": "IRLZ44N logic-level MOSFET",
+      "category": "mosfet",
+      "category_label": "Power switch",
+      "manufacturer": "International Rectifier (Infineon)",
+      "part_number": "IRLZ44NPbF",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "irlz44n.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "G",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Gate",
+          "voltage_note": null
+        },
+        {
+          "name": "D",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Drain",
+          "voltage_note": null
+        },
+        {
+          "name": "S",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Source",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "continuous_drain_current_tc100c": {
+          "value": 33,
+          "unit": "A",
+          "condition": "VGS=10 V",
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "continuous_drain_current_tc100c"
+        },
+        "id_max_a": {
+          "value": 47,
+          "unit": "A",
+          "condition": "VGS=10 V",
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "continuous_drain_current_tc25c"
+        },
+        "vds_max": {
+          "value": 55,
+          "unit": "V",
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "drain_source_breakdown_voltage"
+        },
+        "drain_source_on_resistance_max_vgs10": {
+          "value": 0.022,
+          "unit": "Ω",
+          "condition": "VGS=10 V, ID=25 A",
+          "source_file": "irlz44n.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "drain_source_on_resistance_max_vgs10"
+        },
+        "drain_source_on_resistance_max_vgs4": {
+          "value": 0.035,
+          "unit": "Ω",
+          "condition": "VGS=4 V, ID=21 A",
+          "source_file": "irlz44n.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "drain_source_on_resistance_max_vgs4"
+        },
+        "drain_source_on_resistance_max_vgs5": {
+          "value": 0.025,
+          "unit": "Ω",
+          "condition": "VGS=5 V, ID=25 A",
+          "source_file": "irlz44n.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "drain_source_on_resistance_max_vgs5"
+        },
+        "gate_source_voltage_max": {
+          "value": 16,
+          "unit": "V",
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "gate_source_voltage_max"
+        },
+        "gate_source_voltage_min": {
+          "value": -16,
+          "unit": "V",
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "gate_source_voltage_min"
+        },
+        "vgs_th_max": {
+          "value": 2,
+          "unit": "V",
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "gate_threshold_voltage_max"
+        },
+        "gate_threshold_voltage_min": {
+          "value": 1,
+          "unit": "V",
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "gate_threshold_voltage_min"
+        },
+        "junction_temperature_max": {
+          "value": 175,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "junction_temperature_max"
+        },
+        "junction_temperature_min": {
+          "value": -55,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "junction_temperature_min"
+        },
+        "logic_level": {
+          "value": true,
+          "unit": null,
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "logic_level_gate_drive"
+        },
+        "maximum_power_dissipation": {
+          "value": 110,
+          "unit": "W",
+          "condition": "TC=25 °C",
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "maximum_power_dissipation"
+        },
+        "mosfet_channel_type": {
+          "value": "N-channel",
+          "unit": null,
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "mosfet_channel_type"
+        },
+        "package": {
+          "value": "TO-220AB",
+          "unit": null,
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "package"
+        },
+        "pulsed_drain_current": {
+          "value": 160,
+          "unit": "A",
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "pulsed_drain_current"
+        },
+        "single_pulse_avalanche_energy": {
+          "value": 210,
+          "unit": "mJ",
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "single_pulse_avalanche_energy"
+        },
+        "total_gate_charge_max": {
+          "value": 48,
+          "unit": "nC",
+          "condition": null,
+          "source_file": "irlz44n.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "total_gate_charge_max"
+        }
+      }
+    },
+    {
+      "id": "irf520_module",
+      "name": "IRF520 MOSFET module",
+      "category": "mosfet",
+      "category_label": "Power switch",
+      "manufacturer": "Vishay Siliconix (MOSFET device; module vendor unknown)",
+      "part_number": "IRF520 device reference",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "irf520_module.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "G",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Gate",
+          "voltage_note": null
+        },
+        {
+          "name": "D",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Drain",
+          "voltage_note": null
+        },
+        {
+          "name": "S",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Source",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "continuous_drain_current_tc100c": {
+          "value": 6.5,
+          "unit": "A",
+          "condition": "VGS=10 V",
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "continuous_drain_current_tc100c"
+        },
+        "id_max_a": {
+          "value": 9.2,
+          "unit": "A",
+          "condition": "VGS=10 V",
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "continuous_drain_current_tc25c"
+        },
+        "drain_source_on_resistance_max": {
+          "value": 0.27,
+          "unit": "Ω",
+          "condition": "VGS=10 V, ID=5.5 A",
+          "source_file": "irf520_module.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "drain_source_on_resistance_max"
+        },
+        "vds_max": {
+          "value": 100,
+          "unit": "V",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "drain_source_voltage_max"
+        },
+        "gate_source_voltage_max": {
+          "value": 20,
+          "unit": "V",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "gate_source_voltage_max"
+        },
+        "gate_source_voltage_min": {
+          "value": -20,
+          "unit": "V",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "gate_source_voltage_min"
+        },
+        "vgs_th_max": {
+          "value": 4,
+          "unit": "V",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "gate_threshold_voltage_max"
+        },
+        "gate_threshold_voltage_min": {
+          "value": 2,
+          "unit": "V",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "gate_threshold_voltage_min"
+        },
+        "junction_temperature_max": {
+          "value": 175,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "junction_temperature_max"
+        },
+        "junction_temperature_min": {
+          "value": -55,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "junction_temperature_min"
+        },
+        "logic_level": {
+          "value": false,
+          "unit": null,
+          "condition": "Project rule override per user instruction. Not a statement printed as such in the Vishay IRF520 datasheet.",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "logic_level_gate_drive"
+        },
+        "maximum_power_dissipation": {
+          "value": 60,
+          "unit": "W",
+          "condition": "TC=25 °C",
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "maximum_power_dissipation"
+        },
+        "mosfet_channel_type": {
+          "value": "N-channel",
+          "unit": null,
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "mosfet_channel_type"
+        },
+        "package": {
+          "value": "TO-220AB",
+          "unit": null,
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "package"
+        },
+        "pulsed_drain_current": {
+          "value": 37,
+          "unit": "A",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "pulsed_drain_current"
+        },
+        "repetitive_avalanche_current": {
+          "value": 9.2,
+          "unit": "A",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "repetitive_avalanche_current"
+        },
+        "repetitive_avalanche_energy": {
+          "value": 6,
+          "unit": "mJ",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "repetitive_avalanche_energy"
+        },
+        "single_pulse_avalanche_energy": {
+          "value": 200,
+          "unit": "mJ",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "single_pulse_avalanche_energy"
+        },
+        "total_gate_charge_max": {
+          "value": 16,
+          "unit": "nC",
+          "condition": null,
+          "source_file": "irf520_module.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "total_gate_charge_max"
+        }
+      }
+    },
+    {
+      "id": "relay_1ch_5v",
+      "name": "1-channel 5 V relay module",
+      "category": "relay_module",
+      "category_label": "Power switch",
+      "manufacturer": "Songle (relay; module vendor unknown)",
+      "part_number": "SRD series, 5 V coil option (exact suffix unconfirmed)",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "relay_1ch_5v.pdf",
+      "wokwi_part": null,
+      "pins": [],
+      "specs": {
+        "ambient_temperature_max_variant_1": {
+          "value": 85,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "ambient_temperature_max_variant_1"
+        },
+        "ambient_temperature_max_variant_2": {
+          "value": 105,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "ambient_temperature_max_variant_2"
+        },
+        "ambient_temperature_min": {
+          "value": -40,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "ambient_temperature_min"
+        },
+        "coil_current_ma": {
+          "value": 71.4,
+          "unit": "mA",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "coil_current_5v_l_type"
+        },
+        "coil_power_l_type": {
+          "value": 0.36,
+          "unit": "W",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "coil_power_l_type"
+        },
+        "coil_resistance_5v_l_type": {
+          "value": 70,
+          "unit": "Ω",
+          "condition": "±10%",
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "coil_resistance_5v_l_type"
+        },
+        "contact_form_options": {
+          "value": "A / B / C",
+          "unit": null,
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "contact_form_options"
+        },
+        "contact_load_options": {
+          "value": "7 A / 10 A / 15 A at 250 VAC (variant-dependent)",
+          "unit": null,
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "contact_load_options"
+        },
+        "contact_resistance": {
+          "value": 100,
+          "unit": "mΩ",
+          "condition": "1 A, 6 VDC",
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "contact_resistance"
+        },
+        "dielectric_strength_coil_to_contact": {
+          "value": 1500,
+          "unit": "VAC",
+          "condition": "1 min",
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "dielectric_strength_coil_to_contact"
+        },
+        "dielectric_strength_open_contacts": {
+          "value": 1000,
+          "unit": "VAC",
+          "condition": "1 min",
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "dielectric_strength_open_contacts"
+        },
+        "insulation_resistance": {
+          "value": 100,
+          "unit": "MΩ",
+          "condition": "500 VDC",
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "insulation_resistance"
+        },
+        "maximum_switching_current": {
+          "value": 15,
+          "unit": "A",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "maximum_switching_current"
+        },
+        "maximum_switching_power": {
+          "value": 3750,
+          "unit": "VA",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "maximum_switching_power"
+        },
+        "maximum_switching_voltage": {
+          "value": 250,
+          "unit": "VAC",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "maximum_switching_voltage"
+        },
+        "operate_time_max": {
+          "value": 10,
+          "unit": "ms",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "operate_time_max"
+        },
+        "overload_voltage": {
+          "value": 130,
+          "unit": "%",
+          "condition": "of rated coil voltage",
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "overload_voltage"
+        },
+        "pickup_voltage_max": {
+          "value": 75,
+          "unit": "%",
+          "condition": "of rated coil voltage",
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "pickup_voltage_max"
+        },
+        "coil_voltage": {
+          "value": 5,
+          "unit": "V",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "rated_coil_voltage"
+        },
+        "release_time_max": {
+          "value": 10,
+          "unit": "ms",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "release_time_max"
+        },
+        "release_voltage_min": {
+          "value": 10,
+          "unit": "%",
+          "condition": "of rated coil voltage",
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "release_voltage_min"
+        },
+        "weight_approx": {
+          "value": 9,
+          "unit": "g",
+          "condition": null,
+          "source_file": "relay_1ch_5v.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "weight_approx"
+        }
+      }
+    },
+    {
+      "id": "diode_1n4007",
+      "name": "1N4007 rectifier diode",
+      "category": "diode",
+      "category_label": "Protection component",
+      "manufacturer": null,
+      "part_number": "1N4007",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "diode_1n4007.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "Anode",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Anode terminal",
+          "voltage_note": null
+        },
+        {
+          "name": "Cathode",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Cathode terminal (banded)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "if_a": {
+          "value": 1,
+          "unit": "A",
+          "condition": null,
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "average_rectified_forward_current"
+        },
+        "full_cycle_average_forward_voltage_drop_max": {
+          "value": 0.8,
+          "unit": "V",
+          "condition": "IO=1 A, TL=75 °C",
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "full_cycle_average_forward_voltage_drop_max"
+        },
+        "instantaneous_forward_voltage_drop_max": {
+          "value": 1.1,
+          "unit": "V",
+          "condition": "IF=1 A, TJ=25 °C",
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "instantaneous_forward_voltage_drop_max"
+        },
+        "junction_temperature_max": {
+          "value": 150,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "junction_temperature_max"
+        },
+        "junction_temperature_min": {
+          "value": -65,
+          "unit": "°C",
+          "condition": null,
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "junction_temperature_min"
+        },
+        "nonrepetitive_peak_reverse_voltage": {
+          "value": 1200,
+          "unit": "V",
+          "condition": null,
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "nonrepetitive_peak_reverse_voltage"
+        },
+        "nonrepetitive_peak_surge_current": {
+          "value": 30,
+          "unit": "A",
+          "condition": "1 cycle",
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "nonrepetitive_peak_surge_current"
+        },
+        "package": {
+          "value": "Case 59-10, axial-lead plastic",
+          "unit": null,
+          "condition": null,
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "package"
+        },
+        "vrrm_v": {
+          "value": 1000,
+          "unit": "V",
+          "condition": null,
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "peak_repetitive_reverse_voltage"
+        },
+        "rectifier_type": {
+          "value": "Axial-lead glass-passivated standard-recovery rectifier",
+          "unit": null,
+          "condition": null,
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "rectifier_type"
+        },
+        "reverse_current_max_at_100c": {
+          "value": 50,
+          "unit": "µA",
+          "condition": null,
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "reverse_current_max_at_100c"
+        },
+        "reverse_current_max_at_25c": {
+          "value": 10,
+          "unit": "µA",
+          "condition": null,
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "reverse_current_max_at_25c"
+        },
+        "rms_reverse_voltage": {
+          "value": 700,
+          "unit": "V",
+          "condition": null,
+          "source_file": "diode_1n4007.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "rms_reverse_voltage"
+        }
+      }
+    },
+    {
+      "id": "psu_5v_2a",
+      "name": "5 V 2 A adapter / USB power supply",
+      "category": "power_supply",
+      "category_label": "Power supply",
+      "manufacturer": null,
+      "part_number": "5 V 2 A",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "V+",
+          "kind": "power_out",
+          "voltage": 5.0,
+          "description": "Supply positive output",
+          "voltage_note": "5 V"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": 0.0,
+          "description": "Supply negative / ground",
+          "voltage_note": "0 V reference"
+        }
+      ],
+      "specs": {}
+    },
+    {
+      "id": "batt_4aa",
+      "name": "4 × AA battery holder (6 V nominal)",
+      "category": "battery",
+      "category_label": "Power accessory",
+      "manufacturer": null,
+      "part_number": "4 × AA holder",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [],
+      "specs": {}
+    },
+    {
+      "id": "breadboard_830",
+      "name": "830-point breadboard",
+      "category": "breadboard",
+      "category_label": "Prototyping accessory",
+      "manufacturer": null,
+      "part_number": "830 tie-point",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [],
+      "specs": {}
+    },
+    {
+      "id": "jumper_set",
+      "name": "Jumper wire set",
+      "category": "jumper_set",
+      "category_label": "Prototyping accessory",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [],
+      "specs": {}
+    }
+  ]
+}

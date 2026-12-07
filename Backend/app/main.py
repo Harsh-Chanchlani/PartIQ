@@ -12,9 +12,10 @@ import json
 import logging
 import re
 import zipfile
+from contextlib import asynccontextmanager
 from typing import Any, Literal
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -23,17 +24,39 @@ from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException
 
 from Backend.app.bom import export_csv
-from Backend.app.catalogue import default_catalogue
+from Backend.app.catalogue import default_catalogue, overlay_path
 from Backend.app.config import get_settings
+from Backend.app.design.decompose import clarification, design_from_chat
 from Backend.app.inventory import InventoryError, suggest_from_inventory
 from Backend.app.llm import LLMClient, LLMError, get_llm
 from Backend.app.pipeline import PipelineError, generate
+from Backend.app.project.api import get_service
+from Backend.app.project.api import router as projects_router
+from Backend.app.project.service import ServiceError
+from Backend.app.uploads.api import get_datasheet_service
+from Backend.app.uploads.service import DatasheetService
+from Backend.app.uploads.api import router as datasheets_router
 from Backend.app.requirements import extract_requirements
-from Backend.app.schemas import BomLine, Component, GenerateResponse, ProjectSuggestion, ProjectType, Requirements
+from Backend.app.schemas import (
+    BomLine,
+    Component,
+    ComponentSummary,
+    GenerateResponse,
+    ProjectSuggestion,
+    ProjectType,
+    Requirements,
+)
 
 log = logging.getLogger(__name__)
 
-app = FastAPI(title="ProtoPilot API", version="0.2.0")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    get_service()  # opens DATABASE_URL and creates the tables (metadata.create_all) at startup
+    get_datasheet_service()  # marks uploads left in progress by a previous run as FAILED / INTERRUPTED
+    yield
+
+
+app = FastAPI(title="ProtoPilot API", version="0.3.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origins,
@@ -55,6 +78,13 @@ def _error(status: int, code: str, message: str) -> JSONResponse:
 @app.exception_handler(APIError)
 async def _api_error(_: Request, exc: APIError):
     return _error(exc.status_code, exc.error_code, exc.message)
+
+
+@app.exception_handler(ServiceError)
+async def _service_error(_: Request, exc: ServiceError):
+    extra = getattr(exc, "extra", None) or {}
+    return JSONResponse(status_code=exc.status_code,
+                        content={"error_code": exc.error_code, "message": exc.message, **extra})
 
 
 @app.exception_handler(PipelineError)
@@ -149,11 +179,54 @@ async def generate_from_chat(request: ChatRequest, llm: LLMClient = Depends(get_
     return result.model_dump()
 
 
+@app.post("/api/design/from-chat")
+async def design_chat(request: ChatRequest, llm: LLMClient = Depends(get_llm)) -> dict[str, Any]:
+    """NextGen chat: decompose into capabilities, then a verified template (Mode A) or a dynamic design (Mode B).
+
+    While questions are open: {status: NEEDS_CLARIFICATION, questions, decomposition}. Otherwise the full
+    result with `mode`, `design`, `unsupported` and (Mode B) `firmware_note`.
+    """
+    history = [turn.model_dump() for turn in request.history]
+    try:
+        dec, result = await run_in_threadpool(design_from_chat, request.message, history, llm)
+    except LLMError as exc:
+        log.warning("decomposition failed: %s", exc)
+        raise llm_unavailable() from exc
+    return clarification(dec) if result is None else result.model_dump(mode="json")
+
+
 # ── catalogue ────────────────────────────────────────────────────────────────
 @app.get("/api/components", response_model=list[Component])
 def components() -> list[Component]:
     """The curated catalogue, for the frontend's parts picker."""
     return default_catalogue().all()
+
+
+@app.get("/api/catalogue/status")
+def catalogue_status() -> dict:
+    """Catalogue size and whether the DEMO overlay (test parts, CATALOGUE_OVERLAY) is active."""
+    parts = default_catalogue().all()
+    return {"components": len(parts), "with_capabilities": sum(bool(c.capabilities) for c in parts),
+            "demo_overlay": overlay_path() is not None}
+
+
+@app.get("/api/components/tree", response_model=dict[str, dict[str, dict[str, list[ComponentSummary]]]])
+def components_tree(uploads: DatasheetService = Depends(get_datasheet_service)) -> dict:
+    """category → subcategory → family → parts (Tier A and B; Tier B flagged partial_data).
+
+    Parts created from uploaded datasheets are merged in as Tier B, labelled "uploaded — unreviewed".
+    """
+    return default_catalogue().tree(extra=uploads.uploaded_components())
+
+
+@app.get("/api/components/search", response_model=list[ComponentSummary])
+def components_search(q: str = Query(min_length=1, max_length=100),
+                      uploads: DatasheetService = Depends(get_datasheet_service)) -> list[ComponentSummary]:
+    """Parts whose name, part number or family contain every word of `q` (Tier A first, then Tier B).
+
+    Uploaded parts are included as Tier B, labelled "uploaded — unreviewed".
+    """
+    return default_catalogue().search(q, extra=uploads.uploaded_components())
 
 
 class InventoryRequest(BaseModel):
@@ -210,3 +283,7 @@ def export_firmware(request: FirmwareExportRequest) -> Response:
             zf.writestr(f"{folder}/diagram.json", json.dumps(request.wokwi_diagram, indent=2))
     return Response(buffer.getvalue(), media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{folder}.zip"'})
+
+
+app.include_router(projects_router)  # /api/projects…, /api/artifacts/{id}/download
+app.include_router(datasheets_router)  # /api/datasheets… (uploads into the RAG pipeline)

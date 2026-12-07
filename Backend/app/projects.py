@@ -6,7 +6,13 @@ roles are wired. Connection endpoints are "role.PIN" where PIN is a Pin.name in
 components.json, or a controller token:
 
     @ADC / @DIN / @DOUT   signal pins chosen by pins.assign_pins (one per net)
+    @PWM                  a PWM-capable pin (catalogue pin kind or pwm_pins spec)
+    @SDA / @SCL           the controller's I2C pins (specs i2c_sda_pin / i2c_scl_pin)
     @VLOGIC / @5V / @GND  controller rails, looked up in the controller's pins
+
+`CircuitTemplate` (roles + connections) is shared with Mode B, which expands
+interface recipes (data/recipes/*.yaml) into one; `ProjectTemplate` adds the
+project id, firmware and the capabilities the template covers.
 
 A role or connection with `when: logic_3v3 | logic_5v` is used only if the
 selected controller's `logic_voltage` spec matches.
@@ -21,9 +27,10 @@ import yaml
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
 from Backend.app.config import get_settings
+from Backend.app.pins import SIGNAL_NEED_TOKENS
 from Backend.app.schemas import ProjectType
 
-SIGNAL_TOKENS = {"@ADC": "adc", "@DIN": "din", "@DOUT": "dout"}
+SIGNAL_TOKENS = SIGNAL_NEED_TOKENS  # token → pin need kind
 RAIL_TOKENS = {"@VLOGIC", "@5V", "@GND"}
 CONTROLLER_ROLE = "controller"
 Condition = Literal["logic_3v3", "logic_5v"]
@@ -86,13 +93,12 @@ def _endpoint(text: Any) -> dict:
     return {"role": role, "pin": pin}
 
 
-class ProjectTemplate(BaseModel):
+class CircuitTemplate(BaseModel):
+    """Roles and their wiring: what circuit.py resolves into concrete connections."""
+
     name: str
-    project_type: ProjectType
     roles: dict[str, RoleSpec]
     connections: list[ConnectionSpec]
-    firmware_template: str
-    firmware_params: dict[str, int | float | str | bool] = Field(default_factory=dict)
 
     @field_validator("roles")
     @classmethod
@@ -128,6 +134,15 @@ class ProjectTemplate(BaseModel):
                 if end.is_signal_token and kinds.setdefault(conn.net, end.pin) != end.pin:
                     raise ValueError(f"net {conn.net} uses two different signal tokens")
         return self
+
+
+class ProjectTemplate(CircuitTemplate):
+    """A verified Mode A project (data/projects/<type>.yaml)."""
+
+    project_type: ProjectType
+    firmware_template: str
+    firmware_params: dict[str, int | float | str | bool] = Field(default_factory=dict)
+    capabilities: list[str] = Field(default_factory=list)  # what it covers, for Mode A/B routing
 
 
 def parse_optional_if(text: str) -> tuple[str, str]:

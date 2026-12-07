@@ -46,12 +46,20 @@ export interface Component {
   specs: Record<string, Spec>;
   pins: Pin[];
   wokwi_part: string | null;
+  // NextGen catalogue columns (absent from older catalogues → defaults)
+  subcategory?: string | null;
+  family_id?: string | null;
+  form_factor?: string | null;
+  tier?: "A" | "B" | "C";
+  capabilities?: string[];
+  interface?: string | null;
 }
 
 export interface Citation {
   file: string;
   page: number;
   text_snippet: string;
+  source?: "curated" | "upload"; // "upload": user-uploaded datasheet, not reviewed
 }
 
 export interface SelectedPart {
@@ -71,6 +79,8 @@ export interface Connection {
   to_ref: string;
   to_pin: string;
   net: string;
+  unresolved?: boolean; // catalogue data could not build this wire: a human must check it
+  reason?: string | null;
 }
 
 export interface CheckResult {
@@ -106,6 +116,197 @@ export interface GenerateResponse {
   questions: string[];
   notes: string[];
   timings_ms: Record<string, number>;
+  mode?: "template" | "dynamic";
+  design?: HardwareDesign | null;
+  firmware_note?: string | null;
+  unsupported?: string[];
+}
+
+// ── design IR (Backend/app/design/models.py) ──────────────────────────────────
+export type DesignStatus =
+  | "DRAFT" | "NEEDS_CLARIFICATION" | "NEEDS_HUMAN_REVIEW" | "VALIDATED_WITH_WARNINGS"
+  | "GENERATION_READY" | "COMPLETED" | "FAILED";
+
+export interface FunctionalBlock {
+  id: string;
+  label: string;
+  capability: string;
+  role_id: string | null;
+  notes: string[];
+}
+
+export interface ComponentRole {
+  role_id: string;
+  ref: string | null;
+  capability: string | null;
+  interface: string | null;
+  category: string | null;
+  selected_component_id: string | null;
+  candidates: string[];
+  suggestions: string[]; // Tier B ids (partial data), never auto-selected
+  selection_status: "SELECTED" | "NO_TIER_A_MATCH" | "NEEDS_INPUT";
+  evidence: Citation[];
+}
+
+export interface HardwareDesign {
+  schema_version: number;
+  project_name: string;
+  description: string;
+  mode: "template" | "dynamic";
+  template_id: ProjectType | null;
+  controller_role: string;
+  blocks: FunctionalBlock[];
+  roles: ComponentRole[];
+  connections: Connection[];
+  pin_map: Record<string, string>;
+  unsupported_requirements: string[];
+  assumptions: string[];
+  open_questions: string[];
+  status: DesignStatus;
+}
+
+// ── projects (Backend/app/project/api.py) ─────────────────────────────────────
+export interface ProjectOut {
+  id: string;
+  name: string;
+  description: string;
+  mode: "template" | "dynamic" | null;
+  current_version_id: string | null;
+  current_version_number: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ArtifactOut {
+  id: string;
+  artifact_type: string;
+  status: "CURRENT" | "FAILED";
+  reused: boolean;
+  input_hash: string | null;
+  content_hash: string | null;
+  generator_version: string;
+  error: string | null;
+  created_at: string;
+  download_url: string | null;
+}
+
+export interface VersionOut {
+  id: string;
+  version_number: number;
+  parent_version_id: string | null;
+  change_summary: string;
+  status: "CURRENT" | "SUPERSEDED" | "FAILED";
+  created_at: string;
+  requirements: Record<string, unknown> | null;
+  design: HardwareDesign | null;
+  artifacts: ArtifactOut[];
+  result: GenerateResponse | null;
+}
+
+export interface ProjectDetail {
+  project: ProjectOut;
+  version: VersionOut | null;
+}
+
+export interface ChangeRequest {
+  kind: string;
+  target: string | null;
+  value: boolean | number | string | null;
+  clarification_question: string | null;
+}
+
+export interface ChangeImpact {
+  requested: ChangeRequest;
+  changed_requirements: string[];
+  changed_components: { role: string; old: string | null; new: string | null }[];
+  rebuilt_artifacts: string[];
+  reused_artifacts: string[];
+  new_warnings: CheckResult[];
+  new_failures: CheckResult[];
+}
+
+export interface Outcome {
+  status: "UPDATED" | "NEEDS_CLARIFICATION" | "FAILED";
+  project: ProjectOut;
+  version: VersionOut | null;
+  question: string | null;
+  impact: ChangeImpact | null;
+  error: { error_code: string; message: string; artifact_type?: string } | null;
+}
+
+export interface MessageOut {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  structured_data: {
+    status?: Outcome["status"];
+    impact?: ChangeImpact;
+    questions?: string[];
+    error?: Outcome["error"];
+  } | null;
+  created_at: string;
+}
+
+export interface ComponentSummary {
+  id: string;
+  name: string;
+  category: string;
+  category_label: string | null;
+  part_number: string | null;
+  tier: "A" | "B" | "C";
+  partial_data: boolean;
+  origin: "catalogue" | "upload";
+  label: string | null; // e.g. "uploaded — unreviewed"
+}
+
+export type DatasheetStatus = "QUEUED" | "EXTRACTING" | "EMBEDDING" | "DONE" | "FAILED";
+
+export interface Datasheet {
+  id: string;
+  datasheet_id: string;
+  component_id: string;
+  original_filename: string;
+  display_name: string;
+  doc_hash: string;
+  size_bytes: number;
+  page_count: number | null;
+  chunk_count: number | null;
+  status: DatasheetStatus;
+  progress: number;
+  error_code: string | null;
+  error_message: string | null;
+  created_at: string;
+  completed_at: string | null;
+  duplicate: boolean;
+}
+
+export interface NewPartIn {
+  name: string;
+  manufacturer: string;
+  part_number: string;
+  category: string;
+}
+
+export interface AskSource {
+  id: string;
+  file: string;
+  page: number;
+  section: string | null;
+  text: string;
+  source: "curated" | "upload";
+  cited: boolean;
+}
+
+export interface AskResult {
+  answer: string;
+  status: "answered" | "partial" | "insufficient";
+  sources: AskSource[];
+}
+
+export interface CatalogueStatus {
+  components: number;
+  with_capabilities: number;
+  demo_overlay: boolean;
 }
 
 /** /api/generate/from-chat returns this when requirements are still incomplete. */

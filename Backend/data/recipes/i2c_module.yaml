@@ -1,0 +1,12 @@
+# I2C module: every I2C part shares one bus (nets SDA / SCL). The controller pins come from its
+# i2c_sda_pin / i2c_scl_pin specs; if they are missing the bus wires are UNRESOLVED.
+# R11 checks that no two parts on the bus share an address.
+interface: i2c_module
+ref_prefix: M
+controller_pins: [i2c_bus]
+supply_rails: [vlogic, 5v]
+connections:
+  - [self.VCC, controller.@VSUPPLY, "{VCC}"]
+  - [self.GND, controller.@GND, GND]
+  - [self.SDA, controller.@SDA, SDA]
+  - [self.SCL, controller.@SCL, SCL]

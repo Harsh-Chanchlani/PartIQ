@@ -10,3 +10,6 @@
 | ✅ PASS | R08_forbidden_pins | U1 | no forbidden or strapping pins used |  |
 | ❔ UNKNOWN | R09_power_budget | PIR1, U1 | U1.VIN (VCC_5V): missing spec: max_current_a on U1 (esp32_devkit_v1); missing spec: rated_current_ma on PIR1 (pir_hc_sr501) |  |
 | ❔ UNKNOWN | R10_unconnected_pins | LED1, PIR1, R1, U1 | missing spec: required_pins on LED1 (led_5mm_red), PIR1 (pir_hc_sr501), R1 (res_220), U1 (esp32_devkit_v1) |  |
+| ✅ PASS | R11_i2c_address_conflict |  | no I2C devices |  |
+| ✅ PASS | R12_signal_level | PIR1, U1 | PIR1.OUT → U1.GPIO4: 3.3 V signal ≤ 3.3 V logic |  |
+| ✅ PASS | R13_unresolved_connections |  | all connections come from catalogue data |  |

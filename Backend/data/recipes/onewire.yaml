@@ -1,0 +1,15 @@
+# 1-Wire sensor: DQ needs a 4.7 kohm pull-up to the logic rail. The line is bidirectional,
+# so it needs an output-capable pin (@DOUT). res_4k7 must exist in the catalogue; until it
+# does, the pull-up role has no Tier A part and its wires are UNRESOLVED.
+interface: onewire
+ref_prefix: S
+controller_pins: [gpio_out]
+supply_rails: [vlogic, 5v]
+parts:
+  pullup: {component: res_4k7, ref_prefix: R}
+connections:
+  - [self.VCC, controller.@VSUPPLY, "{VCC}"]
+  - [self.GND, controller.@GND, GND]
+  - [self.DQ, controller.@DOUT, "{ID}"]
+  - [pullup.1, self.DQ, "{ID}"]
+  - [pullup.2, controller.@VLOGIC, VCC_LOGIC]

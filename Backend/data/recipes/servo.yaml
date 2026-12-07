@@ -1,0 +1,9 @@
+# Hobby servo: 5 V supply, control on a PWM-capable pin. PWM pins come from the controller's
+# catalogue data (pin kind pwm or the pwm_pins spec); without it the control wire is UNRESOLVED.
+interface: servo
+ref_prefix: SV
+controller_pins: [pwm]
+connections:
+  - [self.V+, controller.@5V, VCC_5V]
+  - [self.GND, controller.@GND, GND]
+  - [self.PWM, controller.@PWM, "{ID}"]

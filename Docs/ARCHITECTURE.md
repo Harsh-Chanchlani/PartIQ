@@ -10,7 +10,7 @@ flowchart TD
     R -->|complete| S["2 · Part selection<br/>selector.py · catalogue + Qdrant citations"]
     S --> P["3 · Pin assignment<br/>pins.py"]
     P --> C["4 · Circuit<br/>circuit.py · template connections → pin-level wiring"]
-    C --> K["5 · Rule checks<br/>rules.py · R01–R10"]
+    C --> K["5 · Rule checks<br/>rules.py · R01–R13"]
     K --> G["6 · Generators<br/>firmware.py (Jinja) · wokwi.py · bom.py"]
     G --> E["7 · Explanation<br/>explain.py · LLM, from structured facts only"]
     E --> O["GenerateResponse"]
@@ -31,6 +31,68 @@ flowchart TD
 `pipeline.generate()` runs steps 2–7. `POST /api/generate/from-chat` runs step 1 first, then stops with
 questions if anything is missing. Errors map to `{error_code, message}`: impossible requirements give
 `no_matching_parts` (422), impossible pin needs give `pin_assignment_failed` (422), and anything else gives a generic 500.
+
+## NextGen: Mode A vs Mode B (`Backend/app/design/`)
+
+`POST /api/design/from-chat` decomposes the chat first. The older routes (`/api/chat`, `/api/generate`, `/api/generate/from-chat`) are unchanged.
+
+```mermaid
+flowchart TD
+    M["Chat"] --> D["decompose.py · LLM → Decomposition<br/>capability enum = what Tier A parts offer"]
+    D -->|questions| Q["NEEDS_CLARIFICATION"]
+    D -->|"template matches and covers every capability"| A["Mode A: pipeline.generate (unchanged)"]
+    D -->|otherwise| B["Mode B: dynamic.py"]
+    B --> B1["roles per capability · catalogue.by_capability(tier A)"]
+    B1 --> B2["recipe parts · data/recipes/&lt;interface&gt;.yaml"]
+    B2 --> B3["one CircuitTemplate → pins.assign_pins_detailed → circuit.build_circuit(allow_unresolved)"]
+    B3 --> B4["rules R01–R13 · BOM · explanation (no firmware / Wokwi)"]
+```
+
+- **Decomposition (`decompose.py`).**
+  - The LLM picks only from enums built at runtime: the capabilities that some Tier A part provides, and the 3 template ids.
+  - The JSON schema goes to vLLM structured output (`response_format: json_schema`).
+  - Pydantic validates the reply in both modes, with one retry.
+  - Wishes that no capability covers go to `unsupported`, and the response states them plainly.
+- **Routing.** Mode A runs when `matches_template` is set and the requested capabilities ⊆ the template's `capabilities:` (in its YAML). Everything else runs Mode B.
+- **Roles (`dynamic.py`).** One role per block. A part that also covers later blocks covers them too (one temperature/humidity sensor, not two). Candidates are ranked:
+  1. compatible first: the part has a recipe, a recipe rail is inside its supply range, and its signal level suits the controller;
+  2. then the most requested capabilities covered;
+  3. then the cheapest known price, the most verified specs, and catalogue order.
+- **Recipes.** These expand into the same `RoleSpec`/`ConnectionSpec` objects as the project YAMLs, so there is one circuit engine.
+  - I2C parts share the nets `SDA`/`SCL`, on the controller's `i2c_sda_pin`/`i2c_scl_pin` specs.
+  - PWM uses pin kind `pwm` or the `pwm_pins` spec.
+  - If the data is missing, the wire is UNRESOLVED. It is never guessed.
+- **Never guessed.**
+  - A role with no Tier A part is `NO_TIER_A_MATCH`, with Tier B parts listed as `suggestions`.
+  - A wire that the catalogue cannot build is `Connection(unresolved=True, reason=…)`. The rules ignore it, and R13 reports it.
+  - Running out of pins of a supported kind is a clear `pin_assignment_failed` (422).
+- **Design IR (`models.py`).** `HardwareDesign` (schema_version 1) is attached to every result, Mode A included. Status comes from facts:
+  - `NEEDS_HUMAN_REVIEW` (a missing part or an unresolved wire) beats `FAILED` (a rule FAIL);
+  - `FAILED` beats `VALIDATED_WITH_WARNINGS` (WARN or UNKNOWN);
+  - only all-PASS designs are `COMPLETED` (Mode A, with firmware) or `GENERATION_READY` (Mode B).
+- **Tests.** The workbook has no capability data yet, so the Mode B tests and `scripts/generate_dynamic.py` use a fixture overlay (`Backend/tests/modeb_catalogue.py`). Mode A is guarded by byte-for-byte snapshots of `generated_projects/` (`test_template_snapshots.py`).
+
+## NextGen: projects, versions and selective regeneration (`Backend/app/project/`)
+
+- **Storage (`db.py`).**
+  - SQLite through SQLAlchemy 2.x, at `DATABASE_URL` (default `sqlite:///data/runtime/protopilot.db`; relative paths are under `Backend/`).
+  - `metadata.create_all` runs at startup. There is no Alembic and no auth; every project belongs to one default user.
+  - Tables: `projects` (soft delete), `messages`, `project_versions` and `artifacts`.
+  - `project_versions` rows are immutable: a SQLAlchemy `before_update` hook raises.
+  - Artifact files live in `RUNTIME_DIR/projects/<project_uuid>/<version_uuid>/<type>.<ext>`. Paths are built only from UUIDs and the fixed artifact types, and are checked to stay inside the runtime folder.
+- **Artifact chain (`artifacts.py`).** `requirements → design → parts → pin_map → circuit → {checks, bom, wokwi, firmware}`; `explanation ← (requirements, parts, checks)`.
+  - `input_hash` = sha256 of the canonical JSON of the artifact's direct inputs plus its generator version.
+  - Electrical artifacts also hash a fingerprint of the catalogue and data files.
+  - Inputs are what each generator reads. `parts` never sees the project name, and the steps after it see only which part fills which role. So a rename rebuilds nothing electrical, and removing Wi-Fi keeps the BOM.
+  - Deterministic steps are recomputed (milliseconds) and compared. A matching hash copies the previous record and shares its file (`reused=true`).
+  - The LLM explanation is genuinely skipped when the facts it would see are unchanged.
+- **Change by chat (`modify.py`).**
+  - Qwen sees the current requirements and a design summary (not the chat) and returns one `ChangeRequest`. The kinds are: `replace_controller`, `add_block`, `remove_block`, `set_wifi`, `set_power`, `set_budget`, `rename`, `set_parameter`, `unclear`.
+  - Values are checked against the catalogue. An unclear or impossible change, such as an Uno while Wi-Fi is on, becomes a question and no version is created.
+  - Routing runs again on the new requirements. A controller swap keeps a template project in Mode A; a block the template lacks moves it to Mode B.
+- **Failures.**
+  - A failed generation inserts a version with a FAILED artifact for the failing step. The previous version stays current with its files untouched, and a failed version cannot be restored.
+  - If Qwen is down, the API returns `503 llm_unavailable` and stores nothing.
 
 ### Pin assignment rules (`pins.py`)
 
@@ -57,7 +119,7 @@ questions if anything is missing. Errors map to `{error_code, message}`: impossi
 The LLM is good at what remains: turning "my plants keep dying when I travel" into
 `{project_type: irrigation, wifi: true}`, and explaining the result in plain language.
 
-## The 10 rules (`rules.py`)
+## The 13 rules (`rules.py`)
 
 Every rule returns **UNKNOWN, never PASS, when a spec it needs is missing**. The message names the missing field.
 A rule that crashes is reported as UNKNOWN instead of stopping the pipeline.
@@ -74,6 +136,12 @@ A rule that crashes is reported as UNKNOWN instead of stopping the pipeline.
 | R08 forbidden pins | no connections to flash or reserved pins | FAIL: forbidden pin. WARN: strapping pin | `forbidden_pins`, `strapping_pins` |
 | R09 power budget | summed known load currents per supply stay within its rating | FAIL: over budget | `rated_current_ma` (…), `max_current_a` (…) |
 | R10 unconnected pins | every pin in a part's `required_pins` is wired | WARN: required pin loose | `required_pins` |
+| R11 I2C address conflict | devices whose SDA pins share a net have different addresses | FAIL: two devices on one address. UNKNOWN: an address missing (with 2+ devices) | `i2c_address` |
+| R12 signal level | a module output wired straight to a controller input (no divider or level shifter between) is within logic level | FAIL: e.g. a 5 V module into 3.3 V logic | `signal_voltage`, else `output_high_v` / `output_max_v`, `logic_voltage` |
+| R13 unresolved connections | every wire was built from catalogue pin/interface data | WARN: a wire is marked `unresolved`. The design becomes NEEDS_HUMAN_REVIEW (`rules.design_status`) | `Connection.unresolved` |
+
+Unresolved wires are left out of the netlist, so a guessed wire can never make another rule pass.
+R11–R13 are covered in `Backend/tests/test_rules_nextgen.py`.
 
 The generated circuits for all three projects have **0 FAIL** (`test_generated_circuits_have_no_fail`).
 FAIL cases are covered by hand-built circuits in `Backend/tests/test_rules.py`: a pump on a GPIO, a sensor on ADC2
@@ -166,3 +234,12 @@ firmware_params: {DRY_THRESHOLD: 2500, WET_THRESHOLD: 1800, PUMP_MAX_ON_MS: 1000
 | `projects.py` | template loading and validation |
 | `inventory.py` | "use what I have": which templates the owned parts cover, missing parts, extra cost |
 | `pipeline.py`, `main.py` | orchestration with timings; FastAPI routes and error handling |
+| `capabilities.py` | the controlled capability list (`data/capabilities.yaml`) |
+| `design/models.py` | design IR: `HardwareDesign`, roles, blocks, `DesignStatus`, `compute_status`, `Decomposition` |
+| `design/recipes.py` | interface recipes (`data/recipes/*.yaml`) → template roles and connections |
+| `design/decompose.py` | enum-restricted decomposition, Mode A/B routing, `design_from_chat` |
+| `design/dynamic.py` | Mode B pipeline |
+| `project/db.py`, `project/service.py`, `project/api.py` | SQLite models, project service (versions, restore, files), `/api/projects` routes |
+| `project/artifacts.py` | artifact chain, input hashes, reuse decisions |
+| `project/modify.py` | change-by-chat: `ChangeRequest`, validation, `ChangeImpact` |
+| `uploads/service.py`, `uploads/api.py`, `uploads/qa.py` | datasheet uploads into the RAG pipeline (reusing `ingest.py`), status tracking, "Ask this datasheet" with untrusted-evidence prompting |

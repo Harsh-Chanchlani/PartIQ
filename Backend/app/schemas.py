@@ -17,6 +17,13 @@ PinKind = Literal[
 # bool before int so True stays a bool; lists hold pin names (e.g. strapping_pins)
 SpecValue = bool | int | float | str | list[str] | None
 CheckStatus = Literal["PASS", "WARN", "FAIL", "UNKNOWN"]
+# Optional catalogue columns (schema v3, kept in sync with scripts/sheet_to_catalogue.py)
+Tier = Literal["A", "B", "C"]  # A: complete data, auto-selectable; B: partial data, search only
+FormFactor = Literal["dev_board", "module", "bare_ic", "passive", "mechanical", "power_module"]
+Interface = Literal[
+    "analog_sensor", "digital_sensor", "digital_output", "led", "i2c_module", "onewire", "ultrasonic",
+    "switched_load", "servo", "power", "passive", "controller", "none",
+]
 
 SNIPPET_MAX_CHARS = 300
 
@@ -77,6 +84,18 @@ class Component(BaseModel):
     specs: dict[str, Spec] = Field(default_factory=dict)
     pins: list[Pin] = Field(default_factory=list)
     wokwi_part: str | None = None
+    # optional workbook columns; absent in older catalogues
+    subcategory: str | None = None
+    family_id: str | None = None
+    form_factor: FormFactor | None = None
+    tier: Tier = "A"
+    capabilities: list[str] = Field(default_factory=list)  # ids from data/capabilities.yaml
+    interface: Interface | None = None
+    datasheet_url: str | None = None
+    i2c_address: str | None = Field(default=None, pattern=r"^0x[0-9a-fA-F]{2}$")
+    signal_voltage: float | None = Field(default=None, gt=0)  # logic output level if it differs from supply
+    # "upload": created from an uploaded datasheet (Tier B, unreviewed); never selectable for circuits
+    origin: Literal["catalogue", "upload"] = "catalogue"
 
     @model_validator(mode="after")
     def _check(self) -> "Component":
@@ -95,10 +114,39 @@ class Component(BaseModel):
         raise KeyError(f"{self.id} has no pin {name!r}")
 
 
+class ComponentSummary(BaseModel):
+    """A catalogue entry as listed by search and the parts tree (no pins or specs)."""
+
+    id: str
+    name: str
+    category: str
+    category_label: str | None = None
+    subcategory: str | None = None
+    family_id: str | None = None
+    part_number: str | None = None
+    tier: Tier
+    partial_data: bool  # Tier B: shown for reference, never auto-selected
+    origin: Literal["catalogue", "upload"] = "catalogue"
+    label: str | None = None  # e.g. "uploaded — unreviewed"
+    price_inr: float | None = None
+    capabilities: list[str] = Field(default_factory=list)
+    interface: Interface | None = None
+    form_factor: FormFactor | None = None
+
+    @classmethod
+    def of(cls, c: "Component") -> "ComponentSummary":
+        return cls(id=c.id, name=c.name, category=c.category, category_label=c.category_label,
+                   subcategory=c.subcategory, family_id=c.family_id, part_number=c.part_number,
+                   tier=c.tier, partial_data=c.tier == "B", price_inr=c.price_inr,
+                   capabilities=c.capabilities, interface=c.interface, form_factor=c.form_factor,
+                   origin=c.origin, label="uploaded — unreviewed" if c.origin == "upload" else None)
+
+
 class Citation(BaseModel):
     file: str
     page: int = Field(ge=1)
     text_snippet: str = Field(max_length=SNIPPET_MAX_CHARS)
+    source: Literal["curated", "upload"] = "curated"  # "upload": user-uploaded datasheet, unreviewed
 
     @field_validator("text_snippet", mode="before")
     @classmethod
@@ -125,6 +173,8 @@ class Connection(BaseModel):
     to_ref: str
     to_pin: str
     net: str
+    unresolved: bool = False  # True: catalogue data could not resolve this wire; a human must check it
+    reason: str | None = None  # why it is unresolved (None for normal wires)
 
 
 class CheckResult(BaseModel):
@@ -162,6 +212,11 @@ class GenerateResponse(BaseModel):
     questions: list[str] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)  # budget and catalogue notes
     timings_ms: dict[str, float] = Field(default_factory=dict)
+    # NextGen (all optional, so template responses keep every old field unchanged)
+    mode: Literal["template", "dynamic"] = "template"
+    design: "HardwareDesign | None" = None  # the design IR (Backend/app/design/models.py)
+    firmware_note: str | None = None  # why firmware / Wokwi are empty (dynamic mode)
+    unsupported: list[str] = Field(default_factory=list)  # requests no catalogue capability covers
 
 
 class CoveredRole(BaseModel):
@@ -189,3 +244,7 @@ class ProjectSuggestion(BaseModel):
     extra_cost_inr: float | None = None  # sum of known missing-part prices; None if none is known
     extra_cost_partial: bool = False  # True when a missing part has no price
     requirements: Requirements  # ready to send to POST /api/generate
+
+
+# Registers HardwareDesign and rebuilds GenerateResponse (imported last: design.models imports this module).
+import Backend.app.design.models  # noqa: E402,F401

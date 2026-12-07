@@ -1,0 +1,16 @@
+# Ultrasonic distance sensor (HC-SR04 style), same wiring as the water_level_alarm template:
+# 5 V supply; on a 3.3 V controller ECHO goes through the 1k/2k divider (TOP, MID, BOT).
+interface: ultrasonic
+ref_prefix: US
+controller_pins: [gpio_in, gpio_out]
+level_shifted: [logic_3v3]
+parts:
+  echo_divider: {component: res_1k_2k, ref_prefix: RD, when: logic_3v3}
+connections:
+  - [self.VCC, controller.@5V, VCC_5V]
+  - [self.GND, controller.@GND, GND]
+  - [self.TRIG, controller.@DOUT, "{ID}_TRIG"]
+  - [self.ECHO, controller.@DIN, "{ID}_ECHO", logic_5v]
+  - [self.ECHO, echo_divider.TOP, "{ID}_ECHO_5V", logic_3v3]
+  - [echo_divider.MID, controller.@DIN, "{ID}_ECHO", logic_3v3]
+  - [echo_divider.BOT, controller.@GND, GND, logic_3v3]

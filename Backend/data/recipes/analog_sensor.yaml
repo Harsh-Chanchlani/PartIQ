@@ -1,0 +1,10 @@
+# Analog sensor module: supply from a rail inside its range, analog output to an ADC pin
+# (ADC1 only while Wi-Fi is on — pins.py handles that).
+interface: analog_sensor
+ref_prefix: S
+controller_pins: [adc]
+supply_rails: [vlogic, 5v]
+connections:
+  - [self.VCC, controller.@VSUPPLY, "{VCC}"]
+  - [self.GND, controller.@GND, GND]
+  - [self.AOUT, controller.@ADC, "{ID}"]

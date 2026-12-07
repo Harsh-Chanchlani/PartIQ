@@ -1,0 +1,9 @@
+# Digital sensor module (e.g. PIR): supply from a rail inside its range, OUT to a digital input.
+interface: digital_sensor
+ref_prefix: S
+controller_pins: [gpio_in]
+supply_rails: [vlogic, 5v]
+connections:
+  - [self.VCC, controller.@VSUPPLY, "{VCC}"]
+  - [self.GND, controller.@GND, GND]
+  - [self.OUT, controller.@DIN, "{ID}"]

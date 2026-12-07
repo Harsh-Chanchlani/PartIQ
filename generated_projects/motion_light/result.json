@@ -114,42 +114,54 @@
       "from_pin": "VCC",
       "to_ref": "U1",
       "to_pin": "VIN",
-      "net": "VCC_5V"
+      "net": "VCC_5V",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "PIR1",
       "from_pin": "GND",
       "to_ref": "U1",
       "to_pin": "GND",
-      "net": "GND"
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "PIR1",
       "from_pin": "OUT",
       "to_ref": "U1",
       "to_pin": "GPIO4",
-      "net": "MOTION"
+      "net": "MOTION",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "R1",
       "from_pin": "1",
       "to_ref": "U1",
       "to_pin": "GPIO13",
-      "net": "LIGHT"
+      "net": "LIGHT",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "R1",
       "from_pin": "2",
       "to_ref": "LED1",
       "to_pin": "A",
-      "net": "LED_ANODE"
+      "net": "LED_ANODE",
+      "unresolved": false,
+      "reason": null
     },
     {
       "from_ref": "LED1",
       "from_pin": "C",
       "to_ref": "U1",
       "to_pin": "GND",
-      "net": "GND"
+      "net": "GND",
+      "unresolved": false,
+      "reason": null
     }
   ],
   "checks": [
@@ -239,6 +251,30 @@
         "U1"
       ],
       "message": "missing spec: required_pins on LED1 (led_5mm_red), PIR1 (pir_hc_sr501), R1 (res_220), U1 (esp32_devkit_v1)",
+      "fix": null
+    },
+    {
+      "rule_id": "R11_i2c_address_conflict",
+      "status": "PASS",
+      "components": [],
+      "message": "no I2C devices",
+      "fix": null
+    },
+    {
+      "rule_id": "R12_signal_level",
+      "status": "PASS",
+      "components": [
+        "PIR1",
+        "U1"
+      ],
+      "message": "PIR1.OUT → U1.GPIO4: 3.3 V signal ≤ 3.3 V logic",
+      "fix": null
+    },
+    {
+      "rule_id": "R13_unresolved_connections",
+      "status": "PASS",
+      "components": [],
+      "message": "all connections come from catalogue data",
       "fix": null
     }
   ],
@@ -349,10 +385,10 @@
     "pins": 0.1,
     "circuit": 0.0,
     "checks": 0.2,
-    "firmware": 1.2,
+    "firmware": 1.5,
     "wokwi": 0.0,
     "bom": 0.0,
-    "explain": 0.2,
-    "total": 3.0
+    "explain": 0.5,
+    "total": 3.6
   }
 }

@@ -1,86 +1,81 @@
-# ProtoPilot: 5-minute demo script
+# ProtoPilot NextGen: demo script (≈8 min)
+
+Flow: irrigation template → plant monitor (dynamic) → swap to an Uno (it asks about Wi-Fi first) → remove Wi-Fi (v2) → Uno (v3) → restore v1 (v4) → reload the page → versions.
 
 ## Before the demo (10 min earlier)
 
-- [ ] vLLM running on the HPC and the tunnel open: `ssh -N -L 8000:<compute-node>:<vllm-port> <user>@<login-node>`
-- [ ] Qdrant running: `docker start qdrant`
-- [ ] API: `.venv/bin/uvicorn Backend.app.main:app --port 8002`
-- [ ] Frontend: `cd Frontend && npm run dev`, then open http://localhost:5173. **The header dot is green ("AI: live").**
-- [ ] Do one warm-up irrigation request so the model and embedder are loaded and the demo request is fast.
-- [ ] Have a Wokwi tab ready (https://wokwi.com/projects/new/esp32) and a terminal at the project root.
-- [ ] Backup plan: if the HPC is down, restart the API with `LLM_MODE=mock`. Every step below still works,
-      except that the chat always produces the irrigation project.
+The real catalogue has **no capability data yet** (0 of 20 parts), so the dynamic plant monitor needs the **demo overlay**. The overlay is `Backend/tests/fixtures/modeb_overlay.json`: test parts and capabilities on top of `components.json`. While it's on, the app shows an amber "Demo catalogue" banner.
+
+**Option A: offline (recommended, verified end to end)**
+
+```bash
+# terminal 1, project root (a separate demo database keeps your real projects untouched)
+LLM_MODE=mock CATALOGUE_OVERLAY=tests/fixtures/modeb_overlay.json \
+DATABASE_URL=sqlite:///data/runtime/demo.db RUNTIME_DIR=data/runtime/demo \
+.venv/bin/uvicorn Backend.app.main:app --port 8002
+# terminal 2
+cd Frontend && npm run dev        # http://localhost:5173
+```
+
+- [ ] The header says **"AI: mock mode"** (grey dot), and the amber demo-catalogue banner is visible.
+- [ ] In mock mode the reply is picked by **keywords** in your message (`Backend/app/project/mock_routing.py`). **Type the phrases below exactly** (or click the example and follow-up buttons, which use the same phrases).
+- [ ] To start clean, delete `Backend/data/runtime/demo.db` and the folder `Backend/data/runtime/demo/` (your real projects live elsewhere and are untouched).
+
+**Option B: live Qwen**
+- Open the SSH tunnel to vLLM, then start the API with `LLM_MODE=live` (plus `CATALOGUE_OVERLAY=…` for step 2). The header dot should be green.
+- Step 1 works on the real catalogue.
+- Step 2 needs the overlay until the workbook has capability columns. Without it, Qwen can only list the plant-monitor wishes as *unsupported*.
+- The decomposition and change prompts have only been tested with mock fixtures in this iteration. Do a full rehearsal live before showing it.
 
 ---
 
-## 1 · Irrigation with Wi-Fi (≈2 min)
+## 1 · Irrigation: a verified template (≈1.5 min)
 
-**Type:** `I travel a lot and my balcony plants dry out. Water them automatically and let me check on my phone.`
+**Type:** `Water my balcony plant automatically when the soil is dry, with Wi-Fi.`
 
-- **Questions (≈20 s).** If the assistant asks follow-ups (at most 3), answer: `ESP32, USB power, budget 1500 rupees`.
-  *Say:* "The LLM only turns my words into a small JSON of requirements, and it asks when something is missing.
-  It never picks parts or pins."
-  *(If it doesn't ask, it already had enough. The questions path is covered by `test_api_from_chat_returns_questions`.)*
-- **Parts & BOM (≈30 s).** Point at a card's reason and **hover a "datasheet p.N" chip** to show the real snippet
-  from the ingested PDF.
-  *Say:* "Every spec comes from our curated catalogue with its datasheet page. Unknown values stay blank, and
-  prices aren't filled in yet, so the BOM total is honestly marked *partial*."
-- **Checks: R07 (≈20 s).** Open *Checks* and find `R07_adc_pin … GPIO32: ADC-capable`.
-  *Say:* "On an ESP32, ADC2 pins stop working while Wi-Fi is on. The pin assigner skips ADC2 when Wi-Fi is
-  needed, so the sensor lands on GPIO32, an ADC1 pin, and rule R07 checks it again. Many checks say UNKNOWN
-  because a spec is missing. A rule never reports PASS without data."
-  Point at the banner: *"Checks are automated and limited."*
-- **Wiring (≈10 s).** Show the React Flow diagram (red power, black ground, blue signals) and the table below it.
-- **Wokwi (≈40 s).** Open *Code*, click **Copy**, paste into Wokwi's `sketch.ino`. Click **Copy diagram.json**
-  and paste it into the `diagram.json` tab. Press ▶.
-  - Tip: in the sketch, set `WIFI_SSID` to `"Wokwi-GUEST"` and the password to `""` so Wi-Fi connects at once.
-    Otherwise it gives up after 15 s and keeps watering offline.
-  - **Turn the potentiometer right (the "dry" end).** The red LED, standing in for the pump, lights. Turn it left
-    (wet) and the LED goes off. The Serial Monitor prints `moisture=… pump=ON/OFF`.
-  - If the pot stays dry for 10 s, the pump stops and rests for 60 s. That is the safety limit, not a bug.
-  - *Say:* "The simulation notes list every substitute: a pot for the sensor, an LED for the pump. The MOSFET,
-    diode and supply aren't simulated. This tests the firmware logic, not the real hardware."
+- **Sidebar:** a new project, "Automatic plant watering", with a **Template** badge and **v1**. The URL now ends in `?project=<id>`.
+- **Parts & BOM:** the explanation at the top. Each card has an **A · verified** tier badge, a category path ("Microcontroller board"…) and its reason.
+  - *Say:* "Specs come from the catalogue with their datasheet source. Unknown prices keep the BOM total marked *partial*."
+- **Checks:** `R07_adc_pin … GPIO32: ADC-capable`.
+  - *Say:* "ADC2 doesn't work while Wi-Fi is on, so the pin assigner used an ADC1 pin. Rules say UNKNOWN when a spec is missing, never PASS."
+- **Code:** the generated sketch plus the Wokwi box. Optional: paste it into Wokwi as in the original demo. Set `WIFI_SSID` to `"Wokwi-GUEST"`, then turn the potentiometer to "dry".
+- **Architecture:** status banner *VALIDATED WITH WARNINGS · Template*, with blocks → roles → parts.
 
-## 2 · "Use what I have" (≈1 min)
+## 2 · Plant monitor: a dynamic design (≈1.5 min)
 
-- Switch the header toggle to **Use what I have**. Tick **ESP32 DevKit V1** and **HC-SR501 PIR sensor**.
-  Click **What can I build?**
-- **Motion-activated light** comes first: 2 parts missing (LED, 220 Ω resistor), shown with the cheapest catalogue
-  options and the extra cost. Ticking LED and 220 Ω changes the card to "You have everything".
-  *Say:* "This is pure Python, no LLM. It checks which template roles the owned parts fill, and it follows
-  the board: with an Uno, the water level alarm doesn't need the echo divider."
-- Click **Build this**. All four tabs fill in for the motion light: GPIO4 (PIR) and GPIO13 (LED).
+Click **+ New project**, then **type:** `Monitor my plant: soil moisture, temperature, humidity and light level over Wi-Fi.`
 
-## 3 · A FAIL (≈1 min)
+- **Sidebar:** "Plant monitor", with a **Dynamic** badge.
+- **Architecture:** 5 functional blocks → 4 roles → 4 parts.
+  - *Say:* "No template covers this. The model only picked capabilities from a list the catalogue supports. The code chose the parts. One temperature/humidity sensor covers two blocks, and Wi-Fi is a controller feature."
+- **Wiring:** both I2C modules share SDA/SCL (GPIO21/22), and the soil sensor is on GPIO32 (ADC1).
+- **Checks:** R11 says the two I2C addresses differ, and there is no FAIL.
+- **Code:** *"No firmware for this design"*: firmware and Wokwi are only generated for verified templates.
+  - *Say:* "We'd rather give no code than unverified code."
 
-ProtoPilot's templates always put a MOSFET between a GPIO and the pump, so the app never generates the unsafe
-version. Asking for "an Arduino Uno driving the pump directly" still gets a MOSFET in the design.
-*Say that.* Then show the rule engine on hand-wired bad circuits in the terminal:
+## 3 · Change by chat (≈2 min)
 
-```bash
-.venv/bin/python scripts/demo_fail.py
-```
+1. **Type:** `Use an Arduino Uno instead`. ProtoPilot **asks** "No arduino_uno in the catalogue has Wi-Fi. Should I turn Wi-Fi off first?" (amber bubble). **No version is created.**
+   - *Say:* "It never silently drops a requirement."
+2. **Type:** `Remove Wi-Fi`. **v2.** The impact card shows *set wifi → off*, the changed requirements (blocks, wifi), and the artifacts:
+   - rebuilt, in amber: everything else, because the Wi-Fi flag feeds parts, pins, circuit, checks and firmware;
+   - reused, in grey: **bom**, because the same parts fill the same roles.
+3. **Type:** `Use an Arduino Uno instead`. **v3.** The card shows `controller: esp32_devkit_v1 → arduino_uno_r3`, the rebuilt pin map, circuit, checks and BOM, and *No new warnings or failures*.
+   - *Say:* "Each artifact has an input hash. Only what changed is rebuilt, and the explanation reuses the stored text when its facts are unchanged."
 
-```
-== Arduino Uno drives the pump directly from D7 (wifi=False)
-  FAIL R03_gpio_current: M1 on U1.D7: a pump must never be driven directly by a GPIO  → fix: add a MOSFET/transistor driver
-  WARN R05_flyback: M1 (pump) has no flyback diode  → fix: add a 1N4007 across the load, cathode (band) to +
-== ESP32 with Wi-Fi reads the soil sensor on GPIO4 (ADC2) (wifi=True)
-  FAIL R07_adc_pin: S1.AOUT → U1.GPIO4: GPIO4 is ADC2, which does not work while Wi-Fi is on  → fix: move it to an ADC1 pin (GPIO32–39)
-```
+## 4 · Versions, restore, reload (≈1.5 min)
 
-Optional: `.venv/bin/python -m pytest Backend/tests/test_rules.py -q` runs all 10 rules' FAIL/WARN/UNKNOWN cases.
+- **Versions tab:** a timeline v3 (current) · v2 · v1, with summaries and timestamps.
+- On **v1**, click **View**. An amber banner shows *"Viewing version 1 (read-only)"*. Every tab shows v1 (ESP32 + Wi-Fi), and the chat is disabled.
+- Click **Restore** in the banner. **v4** "Restored version 1" becomes current. v2 and v3 are still listed, because restore never deletes.
+- **Reload the browser (⌘R).** The same project reopens from the URL with v4, and the chat history comes back from the database.
+  - *Say:* "Projects, messages, versions and every artifact are in SQLite plus files on disk. Versions are immutable."
+- Optional: in the sidebar's **…** menu, **Rename** the project, or **Delete** it (a soft delete: hidden but kept).
 
-## 4 · Mock-mode fallback (≈30 s)
+## 5 · Optional extras
 
-- **The LLM goes away:** stop the SSH tunnel (Ctrl-C) and reload the page. The dot turns **red** with the reason.
-  Send a chat message: it shows *"Could not understand the request right now"* with a **Retry** button, and no
-  made-up result appears.
-- **The pipeline still works without it:** *Use what I have → Build this* still generates the full project. Only
-  the explanation falls back to a deterministic template built from the same facts.
-- **Offline mode:** restart the API with `LLM_MODE=mock .venv/bin/uvicorn Backend.app.main:app --port 8002`.
-  The dot turns **grey ("AI: mock mode")** and every LLM call returns a fixture. This is how all ~290 backend tests
-  run without the HPC (`.venv/bin/python -m pytest -q`).
+- **Use what I have:** the header toggle → tick *ESP32 DevKit V1* + *HC-SR501 PIR sensor* → **What can I build?** → **Build this**. The result is not saved; a banner says so.
+- **A FAIL on hand-wired circuits:** run `.venv/bin/python scripts/demo_fail.py`. It shows the R03 pump-on-GPIO and R07 ADC2-with-Wi-Fi FAILs.
+- **LLM down:** stop the tunnel (live mode) and send a message. You get *"The AI service is unavailable right now. Nothing was changed"*, with **Retry**, and no version is created.
 
-**Closing line:** "The LLM understands and explains. Everything that could damage hardware is decided by code we
-can test."
+**Closing line:** "The LLM only picks from lists we give it and explains. Parts, pins, wires and safety checks are code we can test. Anything the catalogue can't back up is flagged, not guessed."

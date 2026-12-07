@@ -13,15 +13,17 @@ import time
 from contextlib import contextmanager
 
 from Backend.app.bom import build_bom
+from Backend.app.capabilities import load_capabilities
 from Backend.app.catalogue import Catalogue, default_catalogue
 from Backend.app.circuit import CircuitError, build_circuit, pin_needs, unknown_pins
-from Backend.app.explain import explain
+from Backend.app.design.models import ComponentRole, FunctionalBlock, HardwareDesign, compute_status
+from Backend.app.explain import ExplanationCache, explain
 from Backend.app.firmware import FirmwareError, render_firmware
 from Backend.app.llm import LLMClient
 from Backend.app.pins import PinAssignmentError, assign_pins
-from Backend.app.projects import TemplateError, get_template
+from Backend.app.projects import ProjectTemplate, TemplateError, get_template
 from Backend.app.rules import run_checks
-from Backend.app.schemas import GenerateResponse, Requirements
+from Backend.app.schemas import CheckResult, Connection, GenerateResponse, Requirements, SelectedPart
 from Backend.app.selector import SelectionError, budget_note, select_parts
 from Backend.app.wokwi import WokwiError, build_wokwi_diagram
 
@@ -61,9 +63,32 @@ def _step(name: str, timings: dict[str, float]):
         log.info("step %-10s %8.1f ms", name, timings[name])
 
 
+def template_design(req: Requirements, template: ProjectTemplate, parts: list[SelectedPart], wiring: list[Connection],
+                    pin_map: dict[str, str], checks: list[CheckResult], catalogue: Catalogue,
+                    firmware_generated: bool) -> HardwareDesign:
+    """The design IR for a Mode A result (built from the outputs; changes none of them)."""
+    roles = [ComponentRole(role_id=p.role, ref=p.ref, interface=catalogue.get(p.component_id).interface,
+                           category=catalogue.get(p.component_id).category, selected_component_id=p.component_id,
+                           candidates=[p.component_id, *p.alternatives], selection_status="SELECTED",
+                           evidence=p.citations) for p in parts]
+    labels = {c.id: c.label for c in load_capabilities()}
+    caps = [c for c in template.capabilities if req.wifi or c != "comm.wifi"]
+    blocks = [FunctionalBlock(id=c.split(".", 1)[1], label=labels.get(c, c), capability=c) for c in caps]
+    return HardwareDesign(
+        project_name=template.name, description="; ".join(req.notes), mode="template", template_id=req.project_type,
+        blocks=blocks, roles=roles, connections=wiring, pin_map=pin_map, open_questions=list(req.missing_questions),
+        status=compute_status(roles, wiring, checks, firmware_generated),
+    )
+
+
 def generate(req: Requirements, llm: LLMClient | None = None, catalogue: Catalogue | None = None,
-             cite: bool = True) -> GenerateResponse:
-    """Run the whole pipeline for `req` and return everything the UI shows."""
+             cite: bool = True, firmware_params: dict | None = None,
+             explanation_cache: ExplanationCache | None = None) -> GenerateResponse:
+    """Run the whole pipeline for `req` and return everything the UI shows.
+
+    `firmware_params` overrides the template's firmware parameters (keys it already has);
+    `explanation_cache` lets a stored project reuse an explanation for identical facts.
+    """
     catalogue = catalogue or default_catalogue()
     t: dict[str, float] = {}
     with _step("template", t):
@@ -80,14 +105,17 @@ def generate(req: Requirements, llm: LLMClient | None = None, catalogue: Catalog
         by_ref = {p.ref: catalogue.get(p.component_id) for p in parts}
         checks = run_checks(wiring, by_ref, {"wifi": req.wifi, "controller_ref": controller_part.ref})
     with _step("firmware", t):
-        firmware = render_firmware(template.firmware_template, pin_map, template.firmware_params, req.wifi, controller.id)
+        params = {**template.firmware_params,
+                  **{k: v for k, v in (firmware_params or {}).items() if k in template.firmware_params}}
+        firmware = render_firmware(template.firmware_template, pin_map, params, req.wifi, controller.id)
     with _step("wokwi", t):
         diagram, simulation_notes = build_wokwi_diagram(parts, wiring, controller.id, catalogue)
     with _step("bom", t):
         bom, total, partial = build_bom(parts, catalogue)
     with _step("explain", t):
-        explanation = explain(req, parts, checks, llm=llm, catalogue=catalogue)
+        explanation = explain(req, parts, checks, llm=llm, catalogue=catalogue, cached=explanation_cache)
 
+    design = template_design(req, template, parts, wiring, pin_map, checks, catalogue, bool(firmware))
     notes = [n for n in [budget_note(req, parts, catalogue)] if n]
     notes += [f"Catalogue gap: {gap}" for gap in unknown_pins(wiring, parts, catalogue)]
     t["total"] = round(sum(v for k, v in t.items()), 1)
@@ -96,5 +124,5 @@ def generate(req: Requirements, llm: LLMClient | None = None, catalogue: Catalog
         project_type=req.project_type, parts=parts, bom=bom, bom_total_inr=total, bom_partial=partial,
         pin_map=pin_map, wiring=wiring, checks=checks, firmware=firmware, wokwi_diagram=diagram,
         simulation_notes=simulation_notes, explanation=explanation, questions=req.missing_questions,
-        notes=notes, timings_ms=t,
+        notes=notes, timings_ms=t, mode="template", design=design,
     )

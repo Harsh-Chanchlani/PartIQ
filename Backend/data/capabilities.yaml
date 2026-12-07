@@ -1,0 +1,20 @@
+# Controlled list of component capabilities.
+# The workbook's parts.capabilities column may only use these ids
+# (checked by scripts/sheet_to_catalogue.py). In Mode B the LLM may only pick from this list.
+- {id: sense.temperature,   label: Temperature,        description: Measures air or surface temperature.}
+- {id: sense.humidity,      label: Humidity,           description: Measures relative humidity of the air.}
+- {id: sense.pressure,      label: Air pressure,       description: Measures barometric air pressure.}
+- {id: sense.soil_moisture, label: Soil moisture,      description: Measures how wet the soil is.}
+- {id: sense.light,         label: Light level,        description: Measures ambient light intensity.}
+- {id: sense.distance,      label: Distance,           description: Measures distance to an object.}
+- {id: sense.motion,        label: Motion,             description: Detects movement of people or animals.}
+- {id: sense.water_level,   label: Water level,        description: Detects or measures the water level in a tank.}
+- {id: sense.touch,         label: Touch,              description: Detects a finger touch.}
+- {id: sense.button,        label: Button press,       description: Detects a push-button or switch press.}
+- {id: act.pump_water,      label: Pump water,         description: Moves water with a small DC pump.}
+- {id: act.rotate_servo,    label: Rotate (servo),     description: Turns a servo horn to a set angle.}
+- {id: act.sound_alert,     label: Sound alert,        description: Makes a beep or alarm sound.}
+- {id: act.light,           label: Light output,       description: Turns on an LED or lamp.}
+- {id: act.display_text,    label: Display text,       description: Shows text or numbers on a display.}
+- {id: comm.wifi,           label: Wi-Fi,              description: Connects to a Wi-Fi network.}
+- {id: comm.bluetooth,      label: Bluetooth,          description: Connects over Bluetooth.}

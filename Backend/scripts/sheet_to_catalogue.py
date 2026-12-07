@@ -10,9 +10,14 @@ Output matches the app's catalogue format:
 Raw field names stay unchanged in the workbook; FIELD_MAP renames them for the rules
 and the original name is kept in `source_field`.
 
-Dependency-free (standard library only). Run from Backend/:
+Optional parts-tab columns (subcategory, family_id, form_factor, tier,
+capabilities, interface, datasheet_url, i2c_address, signal_voltage) are
+validated and copied only when the column exists, so an older workbook converts
+exactly as before. Capability ids must be listed in data/capabilities.yaml.
+
+Standard library plus PyYAML (for capabilities.yaml). Run from Backend/:
     python scripts/sheet_to_catalogue.py
-Exits with status 1 and a list of problems if any row is invalid.
+Exits with status 1 and a list of problems if any row is invalid; nothing is written.
 """
 from __future__ import annotations
 
@@ -60,6 +65,29 @@ PIN_KINDS = {
     "power_in", "power_out", "gnd", "analog_out", "digital_out", "digital_in",
     "gpio", "adc", "pwm", "terminal", "reserved",
 }
+
+# optional parts-tab columns, in output order (keep in sync with app/schemas.py)
+OPTIONAL_PART_COLUMNS = (
+    "subcategory", "family_id", "form_factor", "tier", "capabilities",
+    "interface", "datasheet_url", "i2c_address", "signal_voltage",
+)
+FORM_FACTORS = {"dev_board", "module", "bare_ic", "passive", "mechanical", "power_module"}
+TIERS = {"A", "B", "C"}
+INTERFACES = {
+    "analog_sensor", "digital_sensor", "digital_output", "led", "i2c_module", "onewire", "ultrasonic",
+    "switched_load", "servo", "power", "passive", "controller", "none",
+}
+CAPABILITIES_FILE = Path(__file__).resolve().parents[1] / "data" / "capabilities.yaml"
+
+
+def load_capability_ids(path: Path = CAPABILITIES_FILE) -> set[str]:
+    """Capability ids from capabilities.yaml (a list of {id, label, description})."""
+    import yaml  # only needed here; keeps the xlsx reader standard-library only
+
+    entries = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(entries, list) or not all(isinstance(e, dict) and e.get("id") for e in entries):
+        raise ValueError(f"{Path(path).name} must be a list of entries with an 'id'")
+    return {str(e["id"]) for e in entries}
 
 
 # ---------- xlsx reading (standard library) ----------
@@ -194,15 +222,66 @@ def to_bool_cell(value, default=False):
     return to_bool(value)
 
 
+def _text(value) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def parse_optional_columns(row: dict, columns: list[str], capability_ids: set[str]) -> tuple[dict, list[str]]:
+    """Validated values for the optional parts-tab columns present in the sheet → (fields, problems)."""
+    fields, problems = {}, []
+    for column in columns:
+        raw = row.get(column)
+        text = _text(raw)
+        value = text
+        if column == "tier":
+            value = (text or "A").upper()
+            if value not in TIERS:
+                problems.append(f"tier {text!r} not in {sorted(TIERS)}")
+        elif column == "form_factor" and text is not None and text not in FORM_FACTORS:
+            problems.append(f"form_factor {text!r} not in {sorted(FORM_FACTORS)}")
+        elif column == "interface" and text is not None and text not in INTERFACES:
+            problems.append(f"interface {text!r} not in {sorted(INTERFACES)}")
+        elif column == "capabilities":
+            value = list(dict.fromkeys(c.strip() for c in (text or "").split(",") if c.strip()))
+            unknown = [c for c in value if c not in capability_ids]
+            if unknown:
+                problems.append(f"capabilities {unknown} not in data/capabilities.yaml")
+        elif column == "datasheet_url" and text is not None and not re.match(r"https?://\S+$", text):
+            problems.append(f"datasheet_url {text!r} must start with http:// or https://")
+        elif column == "i2c_address" and text is not None:
+            m = re.fullmatch(r"0[xX]([0-9a-fA-F]{1,2})", text) if isinstance(raw, str) else None
+            if m is None or int(m.group(1), 16) > 0x7F:
+                problems.append(f"i2c_address {raw!r} must be a 7-bit hex text value such as 0x76")
+            else:
+                value = f"0x{int(m.group(1), 16):02x}"
+        elif column == "signal_voltage" and text is not None:
+            value = parse_voltage(raw)
+            if value is None or value <= 0:
+                problems.append(f"signal_voltage {raw!r} must be a positive voltage such as 3.3")
+        fields[column] = value
+    return fields, problems
+
+
 # ---------- build ----------
 
-def build_catalogue(sheets) -> tuple[dict, list[str]]:
+def build_catalogue(sheets, capability_ids: set[str] | None = None) -> tuple[dict, list[str]]:
+    """Workbook tabs → (catalogue dict, problems). `capability_ids` defaults to data/capabilities.yaml."""
     errors: list[str] = []
     missing = {"specs", "parts", "pins"} - set(sheets)
     if missing:
         return {}, [f"workbook is missing tabs: {sorted(missing)}"]
 
     parts = sheets["parts"]
+    present = {key for row in parts for key in row}
+    optional_columns = [c for c in OPTIONAL_PART_COLUMNS if c in present]
+    if "capabilities" in optional_columns and capability_ids is None:
+        try:
+            capability_ids = load_capability_ids()
+        except (OSError, ValueError) as exc:
+            return {}, [f"cannot read capabilities list: {exc}"]
     ids = [str(r.get("component_id")).strip() for r in parts if r.get("component_id")]
     dupes = {i for i in ids if ids.count(i) > 1}
     if dupes:
@@ -276,6 +355,8 @@ def build_catalogue(sheets) -> tuple[dict, list[str]]:
         if price is not None and not isinstance(price, (int, float)):
             errors.append(f"parts row {n} ({cid}): price_inr {price!r} is not a number")
             price = None
+        extra, problems = parse_optional_columns(row, optional_columns, capability_ids or set())
+        errors.extend(f"parts row {n} ({cid}): {p}" for p in problems)
         components.append({
             "id": cid,
             "name": row.get("name") or cid,
@@ -289,6 +370,7 @@ def build_catalogue(sheets) -> tuple[dict, list[str]]:
             "wokwi_part": row.get("wokwi_part") or None,
             "pins": pins_by_id.get(cid, []),
             "specs": specs_by_id.get(cid, {}),
+            **extra,
         })
 
     return {"schema_version": 3, "generated_from": "data/raw/component_specs.xlsx", "components": components}, errors

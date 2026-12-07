@@ -25,3 +25,7 @@ Testing/eval/eval_results.csv
 
 # Sketches written by scripts/demo_day3.py --firmware
 generated_firmware/
+
+# ProtoPilot projects database and artifact files
+Backend/data/runtime/
+data/runtime/

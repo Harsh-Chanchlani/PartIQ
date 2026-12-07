@@ -22,7 +22,30 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
+function NoFirmware({ result }: { result: GenerateResponse }) {
+  return (
+    <div className="space-y-4">
+      <section className="rounded-lg border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900">
+        <h2 className="mb-1 font-medium">No firmware for this design</h2>
+        <p>{result.firmware_note ?? "Firmware is only generated for verified template projects."}</p>
+        <p className="mt-2 text-violet-800">Use the Wiring tab's pin map to write the sketch yourself.</p>
+      </section>
+      <section className="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700">
+        <h2 className="mb-1 font-medium">Wokwi</h2>
+        {result.simulation_notes.length > 0
+          ? <ul className="list-disc space-y-1 pl-4">{result.simulation_notes.map((n) => <li key={n}>{n}</li>)}</ul>
+          : <p>No Wokwi diagram for this design.</p>}
+      </section>
+    </div>
+  );
+}
+
 export default function CodeTab({ result }: { result: GenerateResponse }) {
+  if (result.mode === "dynamic" || !result.firmware["sketch.ino"]) return <NoFirmware result={result} />;
+  return <TemplateCode result={result} />;
+}
+
+function TemplateCode({ result }: { result: GenerateResponse }) {
   const [error, setError] = useState<string | null>(null);
   const [zipping, setZipping] = useState(false);
   const sketch = result.firmware["sketch.ino"] ?? "";

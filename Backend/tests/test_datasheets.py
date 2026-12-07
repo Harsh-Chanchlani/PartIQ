@@ -5,7 +5,7 @@ import pytest
 
 from Backend.app.catalogue import Catalogue, load_catalogue
 from Backend.app.config import get_settings
-from Backend.app.datasheets import check_datasheet_map, load_datasheet_map, resolve_page
+from Backend.app.datasheets import check_datasheet_map, load_datasheet_map, pending_components, resolve_page
 from Backend.app.schemas import Component, Spec
 
 
@@ -25,11 +25,30 @@ def _component(cid, datasheet_file=None, cited_page=None):
 
 
 # ── shipped data ─────────────────────────────────────────────────────────────
+# Expanded-catalogue parts whose datasheets are in the map before their workbook rows.
+PLANNED_EXPANSION = {
+    "bme280_module", "bmp280_module", "sht31_module", "bh1750_module", "vl53l0x_module", "ds18b20_probe",
+    "ttp223_touch", "ssd1306_oled", "lcd1602_i2c", "sg90_servo", "res_4k7", "res_330", "res_1k", "cap_100uf",
+    "cap_100nf", "level_shifter_4ch", "ams1117_3v3", "lm2596_buck", "led_5mm_green", "buzzer_passive", "dht22",
+    "ldr_module", "rain_water_sensor", "ws2812b_strip", "push_button_6mm", "nodemcu_esp8266", "arduino_nano",
+}
+
+
 def test_shipped_map_is_consistent():
-    """Every mapped PDF exists, every key is in the catalogue, every cited page exists."""
+    """Every mapped PDF exists, every cited page exists, and every key is in the catalogue
+    or a planned expansion part still waiting for its workbook rows (catches typos)."""
     settings = get_settings()
-    problems = check_datasheet_map(load_datasheet_map(), settings.data_dir / "datasheets", load_catalogue())
-    assert problems == []
+    mapping, catalogue = load_datasheet_map(), load_catalogue()
+    assert check_datasheet_map(mapping, settings.data_dir / "datasheets", catalogue, allow_pending=True) == []
+    assert set(pending_components(mapping, catalogue)) <= PLANNED_EXPANSION
+
+
+def test_unknown_id_is_still_a_problem_without_allow_pending(tmp_path):
+    cat = Catalogue([_component("led_a")])
+    (tmp_path / "x.pdf").write_bytes(b"")
+    assert check_datasheet_map({"typo_id": ["x.pdf"]}, tmp_path, cat) == ["typo_id: not in components.json"]
+    assert check_datasheet_map({"typo_id": ["x.pdf"]}, tmp_path, cat, allow_pending=True) == []
+    assert pending_components({"typo_id": ["x.pdf"], "led_a": ["x.pdf"]}, cat) == ["typo_id"]
 
 
 def test_esp32_combined_page_resolves_to_soc_datasheet():

@@ -20,17 +20,33 @@ const KEY_SPECS = [
 ];
 
 function CitationChip({ citation }: { citation: Citation }) {
+  const uploaded = citation.source === "upload";
   return (
     <span className="group relative inline-block">
-      <span tabIndex={0} className="cursor-help rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs text-slate-600 focus:outline-none focus:ring-1 focus:ring-slate-400">
-        datasheet p.{citation.page}
+      <span tabIndex={0} className={`cursor-help rounded-full border px-2 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-slate-400 ${uploaded
+        ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-300 bg-slate-50 text-slate-600"}`}>
+        {uploaded ? "uploaded " : "datasheet "}p.{citation.page}
       </span>
       <span role="tooltip" className="pointer-events-none invisible absolute bottom-full left-0 z-10 mb-1 w-72 rounded-md bg-slate-900 p-2 text-xs text-slate-100 shadow-lg group-hover:visible group-focus-within:visible">
         <span className="mb-1 block font-medium text-slate-300">{citation.file}, page {citation.page}</span>
+        {uploaded && <span className="mb-1 block text-amber-300">Uploaded datasheet, not reviewed</span>}
         {citation.text_snippet}
       </span>
     </span>
   );
+}
+
+function TierBadge({ tier }: { tier?: Component["tier"] }) {
+  if (tier === "B") return <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800" title="Some specs are missing: shown for reference only">B · partial data</span>;
+  if (tier === "C") return <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">C · listed only</span>;
+  return <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800" title="Tier A: complete catalogue data">A · verified</span>;
+}
+
+/** category > subcategory > family, skipping what the catalogue does not have. */
+function categoryPath(c?: Component): string | null {
+  if (!c) return null;
+  return [c.category_label ?? label(c.category), c.subcategory && label(c.subcategory), c.family_id && label(c.family_id)]
+    .filter(Boolean).join(" › ");
 }
 
 function PartCard({ part, component, names }: { part: SelectedPart; component?: Component; names: Map<string, string> }) {
@@ -42,7 +58,11 @@ function PartCard({ part, component, names }: { part: SelectedPart; component?: 
         <h3 className="font-medium">{component?.name ?? part.component_id}</h3>
         <span className="font-mono text-xs text-slate-400">{part.ref}{part.quantity > 1 ? ` ×${part.quantity}` : ""}</span>
       </header>
-      <p className="mb-2 text-xs uppercase tracking-wide text-slate-500">{label(part.role)}</p>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <span className="text-xs uppercase tracking-wide text-slate-500">{label(part.role)}</span>
+        {component && <TierBadge tier={component.tier} />}
+      </div>
+      {categoryPath(component) && <p className="mb-2 text-xs text-slate-500">{categoryPath(component)}</p>}
       <p className="mb-3 text-sm text-slate-700">{part.reason}</p>
       {specs.length === 0 && <p className="mb-3 text-xs text-slate-400">No key specs in the catalogue yet.</p>}
       {specs.length > 0 && (
@@ -94,6 +114,12 @@ export default function PartsTab({ result, catalogue }: Props) {
 
   return (
     <div className="space-y-6">
+      {result.explanation && (
+        <details className="rounded-md border border-slate-200 bg-white p-3 text-sm" open>
+          <summary className="cursor-pointer font-medium">Explanation</summary>
+          <p className="mt-2 whitespace-pre-wrap text-slate-700">{result.explanation}</p>
+        </details>
+      )}
       {result.notes.length > 0 && (
         <ul className="space-y-1 rounded-md border border-slate-200 bg-white p-3 text-sm text-slate-600">
           {result.notes.map((n) => <li key={n}>{n}</li>)}

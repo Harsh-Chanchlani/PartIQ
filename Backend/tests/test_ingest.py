@@ -10,7 +10,7 @@ from qdrant_client import QdrantClient, models
 from Backend.app import citations
 from Backend.app.catalogue import Catalogue
 from Backend.app.citations import find_citation
-from Backend.app.ingest import file_to_component, ingest_datasheets
+from Backend.app.ingest import file_owners, file_to_component, ingest_datasheets
 from Backend.app.schemas import Component
 
 COLLECTION = "test_datasheets"
@@ -59,6 +59,31 @@ def _payloads(client):
 
 def test_file_to_component():
     assert file_to_component({"a": ["a1.pdf", "a2.pdf"], "b": ["b.pdf"]}) == {"a1.pdf": "a", "a2.pdf": "a", "b.pdf": "b"}
+
+
+def test_file_owners_keeps_every_owner_of_a_shared_pdf():
+    assert file_owners({"r1": ["cfr.pdf"], "r2": ["cfr.pdf", "x.pdf"]}) == {"cfr.pdf": ["r1", "r2"], "x.pdf": ["r2"]}
+
+
+def test_shared_pdf_is_ingested_once_per_component(env):
+    """One resistor-family datasheet mapped to two parts: both get their own points, neither wipes the other."""
+    folder, mapping, catalogue, client = env
+    mapping["pump_mini_5v"] = ["relay.pdf"]  # second owner of relay.pdf (pump.pdf now unmapped)
+    report = ingest_datasheets(folder, mapping, catalogue, client, FakeEmbedder(), COLLECTION)
+    rows = [r for r in report if r["file"] == "relay.pdf"]
+    assert [(r["component_id"], r["status"]) for r in rows] == [("relay_1ch_5v", "ingested"), ("pump_mini_5v", "ingested")]
+    by_owner = {cid: [p for p in _payloads(client) if p["component_id"] == cid] for cid in ("relay_1ch_5v", "pump_mini_5v")}
+    assert by_owner["relay_1ch_5v"] and len(by_owner["relay_1ch_5v"]) == len(by_owner["pump_mini_5v"])
+    again = [r for r in ingest_datasheets(folder, mapping, catalogue, client, FakeEmbedder(), COLLECTION)
+             if r["file"] == "relay.pdf"]
+    assert {r["status"] for r in again} == {"skipped: already ingested"}
+
+
+def test_component_without_catalogue_row_is_still_ingested(env):
+    folder, mapping, catalogue, client = env
+    mapping["bme280_module"] = mapping.pop("pump_mini_5v")  # mapped ahead of its workbook rows
+    report = {r["file"]: r for r in ingest_datasheets(folder, mapping, catalogue, client, FakeEmbedder(), COLLECTION)}
+    assert report["pump.pdf"]["status"] == "ingested" and report["pump.pdf"]["component_id"] == "bme280_module"
 
 
 def test_ingest_tags_points_and_skips_unmapped(env):

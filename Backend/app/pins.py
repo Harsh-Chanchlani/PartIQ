@@ -1,10 +1,14 @@
 """
 Controller pin assignment: deterministic, catalogue-driven, no LLM.
 
-Signal needs are (net, kind) with kind "adc" (analog in), "din" (digital in) or
-"dout" (digital out). Capabilities come from the controller's catalogue entry:
-pin kinds plus the specs forbidden_pins, strapping_pins, input_only_pins and
-adc_pins / adc1_pins / adc2_pins.
+Signal needs are (net, kind) with kind "adc" (analog in), "din" (digital in),
+"dout" (digital out), "pwm" (PWM out) or "i2c_sda" / "i2c_scl" (the I2C bus).
+Capabilities come from the controller's catalogue entry: pin kinds plus the
+specs forbidden_pins, strapping_pins, input_only_pins, adc_pins / adc1_pins /
+adc2_pins, pwm_pins and i2c_sda_pin / i2c_scl_pin.
+
+PWM and I2C capability is never assumed: a controller without that catalogue
+data leaves the net unresolved (`assign_pins_detailed`) instead of guessing.
 
 Rules: forbidden and reserved pins are never used; strapping pins only when
 nothing else is free; ADC2 pins are never used for analog input when Wi-Fi is
@@ -17,9 +21,13 @@ from typing import Literal
 
 from Backend.app.schemas import Component
 
-NeedKind = Literal["adc", "din", "dout"]
-NEED_ORDER = {"adc": 0, "din": 1, "dout": 2}  # most constrained first
-SIGNAL_NEED_TOKENS = {"@ADC": "adc", "@DIN": "din", "@DOUT": "dout"}  # template token → need kind
+NeedKind = Literal["adc", "din", "dout", "pwm", "i2c_sda", "i2c_scl"]
+# most constrained first; adc → din → dout keeps its original relative order
+NEED_ORDER = {"adc": 0, "pwm": 1, "din": 2, "dout": 3}
+FIXED_NEEDS = {"i2c_sda": "i2c_sda_pin", "i2c_scl": "i2c_scl_pin"}  # need kind → controller spec naming the pin
+SIGNAL_NEED_TOKENS = {  # template token → need kind
+    "@ADC": "adc", "@DIN": "din", "@DOUT": "dout", "@PWM": "pwm", "@SDA": "i2c_sda", "@SCL": "i2c_scl",
+}
 
 DIGITAL_KINDS = {"gpio", "digital_in", "digital_out", "pwm"}
 INPUT_KINDS = DIGITAL_KINDS | {"adc"}
@@ -59,6 +67,13 @@ class PinCapabilities:
         # signal pins: listed with a signal kind, or named in an ADC spec list (ESP32 ADC pins are GPIOs)
         listed = {name for name, kind in self.kinds.items() if kind in INPUT_KINDS}
         self.signal_pins = (listed | self.adc) - self.forbidden
+        self.pwm = (_spec_list(controller, "pwm_pins") | {n for n, k in self.kinds.items() if k == "pwm"}) - self.input_only
+
+    def fixed_pin(self, need: str) -> str | None:
+        """The pin a fixed need (I2C) must use, from the controller's spec; None if unknown or unusable."""
+        spec = self.controller.specs.get(FIXED_NEEDS[need])
+        value = spec.value if spec else None
+        return value if isinstance(value, str) and value in self.signal_pins else None
 
     def kind(self, name: str) -> str:
         return self.kinds.get(name, "gpio")
@@ -70,6 +85,8 @@ class PinCapabilities:
             return name in self.adc and not (wifi and name in self.adc2)
         if need == "din":
             return self.kind(name) in INPUT_KINDS
+        if need == "pwm":
+            return name in self.pwm
         return self.kind(name) in OUTPUT_KINDS and name not in self.input_only
 
     def preference(self, name: str, need: NeedKind) -> tuple:
@@ -79,16 +96,35 @@ class PinCapabilities:
         return (name in self.strapping, analog_only_kind, _number(name), name)
 
 
-def assign_pins(controller: Component, needs: list[tuple[str, NeedKind]], wifi: bool) -> dict[str, str]:
-    """Map each net to a controller pin name; raise PinAssignmentError if impossible."""
-    bad = [(net, kind) for net, kind in needs if kind not in NEED_ORDER]
+def assign_pins_detailed(controller: Component, needs: list[tuple[str, NeedKind]],
+                         wifi: bool) -> tuple[dict[str, str], dict[str, str]]:
+    """Map each net to a controller pin → (assigned, unresolved net → reason).
+
+    I2C nets take the pins named by the controller's i2c_sda_pin / i2c_scl_pin specs
+    (reserved first, shared by every device on the bus). A need the catalogue cannot
+    support (I2C pin spec missing, no PWM-capable pin listed) is unresolved, never
+    guessed. Running out of free pins for a supported kind raises PinAssignmentError.
+    """
+    bad = [(net, kind) for net, kind in needs if kind not in NEED_ORDER and kind not in FIXED_NEEDS]
     if bad:
-        raise PinAssignmentError(f"unknown pin need(s) {bad}; expected one of {sorted(NEED_ORDER)}")
+        raise PinAssignmentError(f"unknown pin need(s) {bad}; expected one of {sorted([*NEED_ORDER, *FIXED_NEEDS])}")
     caps = PinCapabilities(controller)
-    order = sorted(enumerate(needs), key=lambda item: (NEED_ORDER[item[1][1]], item[0]))
     assigned: dict[str, str] = {}
+    unresolved: dict[str, str] = {}
+    for net, kind in needs:
+        if kind in FIXED_NEEDS and net not in assigned and net not in unresolved:
+            pin = caps.fixed_pin(kind)
+            if pin is None:
+                unresolved[net] = f"missing spec: {FIXED_NEEDS[kind]} on {controller.id}"
+            else:
+                assigned[net] = pin
+    order = sorted(((i, n) for i, n in enumerate(needs) if n[1] in NEED_ORDER),
+                   key=lambda item: (NEED_ORDER[item[1][1]], item[0]))
     for _, (net, kind) in order:
-        if net in assigned:
+        if net in assigned or net in unresolved:
+            continue
+        if kind == "pwm" and not caps.pwm:
+            unresolved[net] = f"no PWM-capable pins listed for {controller.id} (pin kind pwm or pwm_pins spec)"
             continue
         used = set(assigned.values())
         candidates = [p for p in caps.signal_pins if p not in used and caps.can(p, kind, wifi)]
@@ -98,6 +134,14 @@ def assign_pins(controller: Component, needs: list[tuple[str, NeedKind]], wifi: 
                 f"already used: {sorted(used) or 'none'}"
             )
         assigned[net] = min(candidates, key=lambda p: caps.preference(p, kind))
+    return assigned, unresolved
+
+
+def assign_pins(controller: Component, needs: list[tuple[str, NeedKind]], wifi: bool) -> dict[str, str]:
+    """Map each net to a controller pin name; raise PinAssignmentError if any need is impossible."""
+    assigned, unresolved = assign_pins_detailed(controller, needs, wifi)
+    if unresolved:
+        raise PinAssignmentError("; ".join(f"net {net}: {why}" for net, why in unresolved.items()))
     return assigned
 
 

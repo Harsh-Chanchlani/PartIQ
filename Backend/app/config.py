@@ -49,10 +49,29 @@ class Settings(BaseSettings):
 
     # Data
     data_dir: Path = BACKEND_DIR / "data"
+    # DEMO ONLY: JSON overlay (capabilities, interfaces, test parts) applied on top of components.json,
+    # e.g. tests/fixtures/modeb_overlay.json, until the workbook has those columns. Unset = real catalogue only.
+    catalogue_overlay: Path | None = None
     fixtures_dir: Path = BACKEND_DIR / "tests" / "fixtures"
 
     # API
     cors_origins: list[str] = ["http://localhost:5173"]
+
+    # Persistence (projects, versions, artifacts). Relative paths are resolved against Backend/.
+    database_url: str = "sqlite:///data/runtime/protopilot.db"
+    runtime_dir: Path = Path("data/runtime")  # artifact files: <runtime_dir>/projects/<project>/<version>/
+    datasheet_max_mb: int = 25  # uploaded datasheet PDFs (stored in <runtime_dir>/datasheets/)
+
+    def resolved_database_url(self) -> str:
+        """DATABASE_URL with a relative SQLite path made absolute under Backend/."""
+        prefix = "sqlite:///"
+        if self.database_url.startswith(prefix) and not self.database_url.startswith(prefix + "/") \
+                and self.database_url != prefix + ":memory:":
+            return prefix + str(BACKEND_DIR / self.database_url[len(prefix):])
+        return self.database_url
+
+    def resolved_runtime_dir(self) -> Path:
+        return self.runtime_dir if self.runtime_dir.is_absolute() else BACKEND_DIR / self.runtime_dir
 
 
 @lru_cache

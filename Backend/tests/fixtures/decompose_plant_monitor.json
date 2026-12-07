@@ -1,0 +1,17 @@
+{
+  "project_name": "Plant monitor",
+  "matches_template": null,
+  "blocks": [
+    {"label": "Measure soil moisture", "capability": "sense.soil_moisture"},
+    {"label": "Measure air temperature", "capability": "sense.temperature"},
+    {"label": "Measure air humidity", "capability": "sense.humidity"},
+    {"label": "Measure light level", "capability": "sense.light"},
+    {"label": "Send readings over Wi-Fi", "capability": "comm.wifi"}
+  ],
+  "controller_preference": null,
+  "wifi": true,
+  "power": "usb",
+  "budget_inr": null,
+  "unsupported": [],
+  "questions": []
+}

@@ -1,0 +1,14 @@
+{
+  "project_name": "Hallway motion light",
+  "matches_template": "motion_light",
+  "blocks": [
+    {"label": "Detect motion", "capability": "sense.motion"},
+    {"label": "Turn on a light", "capability": "act.light"}
+  ],
+  "controller_preference": null,
+  "wifi": false,
+  "power": "usb",
+  "budget_inr": null,
+  "unsupported": [],
+  "questions": []
+}

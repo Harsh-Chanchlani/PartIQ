@@ -1,0 +1,8 @@
+component_id,name,quantity,unit_price_inr,line_total_inr,price_source
+esp32_devkit_v1,ESP32 DevKit V1 (ESP32-WROOM-32 module reference),1,,,
+soil_cap_v12,Capacitive soil moisture sensor v1.2,1,,,
+test_th_i2c,Test I2C temperature/humidity sensor,1,,,
+test_light_i2c,Test I2C light sensor,1,,,
+breadboard_830,830-point breadboard,1,,,
+jumper_set,Jumper wire set,1,,,
+TOTAL,partial: some prices unknown,,,,

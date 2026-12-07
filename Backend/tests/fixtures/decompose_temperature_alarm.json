@@ -1,0 +1,15 @@
+{
+  "project_name": "Temperature alarm",
+  "matches_template": null,
+  "blocks": [
+    {"label": "Measure room temperature", "capability": "sense.temperature"},
+    {"label": "Show the temperature", "capability": "act.display_text"},
+    {"label": "Beep when it is too hot", "capability": "act.sound_alert"}
+  ],
+  "controller_preference": null,
+  "wifi": false,
+  "power": "usb",
+  "budget_inr": null,
+  "unsupported": [],
+  "questions": []
+}

@@ -1,0 +1,13 @@
+{
+  "project_name": "Gas alarm",
+  "matches_template": null,
+  "blocks": [
+    {"label": "Sound an alarm", "capability": "act.sound_alert"}
+  ],
+  "controller_preference": null,
+  "wifi": false,
+  "power": null,
+  "budget_inr": null,
+  "unsupported": ["detect gas"],
+  "questions": []
+}
