@@ -122,3 +122,14 @@ The IRLZ44N datasheet identifies logic-level gate drive, so its value is true. T
 ## Test status
 
 `Backend/tests/test_catalogue.py` was not present in the supplied workspace, and no `Component` schema/example entry was included with this update. The converter runs and emits valid JSON, but compatibility with the application's exact `Component` schema remains unverified until that test/schema is available.
+
+## Expanded catalogue datasheets (supplied ahead of workbook rows)
+
+The PDFs for the planned expansion parts are in `data/datasheets/` and mapped in
+`data/datasheet_map.json` before their `specs`/`parts`/`pins` rows exist. Those ids are
+"pending": `python -m Backend.app.datasheets` lists them and does not count them as errors.
+Where each PDF came from, its SHA-256 and its known limits are in
+`data/raw/datasheet_sources.csv`; read the `note` column before extracting specs (e.g. the SG90
+sheet mixes in a different servo, the BSS138/LM2596/AMS1117/ESP8266 files cover the chip, not
+the module). One file may serve several parts: the Yageo CFR datasheet is mapped to
+`res_330`, `res_1k` and `res_4k7`.

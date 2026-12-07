@@ -7,6 +7,11 @@ supplied as several PDFs, the list order is the order they were joined in,
 so a cited page maps to (file, page-in-file) by counting pages through the list.
 Example: ESP32 module (46 pages) + SoC → cited page 98 = SoC page 52.
 
+A datasheet may be mapped before its component has workbook rows ("pending":
+the expanded catalogue arrives PDF-first). `check_datasheet_map(..., allow_pending=True)`
+accepts those ids and `pending_components` lists them. One PDF may serve several
+components (e.g. one resistor-family datasheet for three values).
+
 Check everything from the project root:
     python -m Backend.app.datasheets
 """
@@ -54,13 +59,21 @@ def resolve_page(files: list[str], page: int, datasheet_dir: Path) -> tuple[str,
     raise ValueError(f"page {page} is beyond the {page - remaining} pages of {files}")
 
 
-def check_datasheet_map(mapping: dict[str, list[str]], datasheet_dir: Path, catalogue: Catalogue) -> list[str]:
-    """Return every problem: unknown ids, missing PDFs, unmapped datasheets, cited pages out of range."""
+def pending_components(mapping: dict[str, list[str]], catalogue: Catalogue) -> list[str]:
+    """Mapped ids that have no catalogue row yet (datasheet supplied, workbook rows still to come)."""
+    ids = {c.id for c in catalogue.all()}
+    return sorted(cid for cid in mapping if cid not in ids)
+
+
+def check_datasheet_map(mapping: dict[str, list[str]], datasheet_dir: Path, catalogue: Catalogue,
+                        allow_pending: bool = False) -> list[str]:
+    """Return every problem: unknown ids (unless `allow_pending`), missing PDFs, unmapped datasheets,
+    cited pages out of range."""
     datasheet_dir = Path(datasheet_dir)
     problems = []
     ids = {c.id for c in catalogue.all()}
     for component_id, files in mapping.items():
-        if component_id not in ids:
+        if component_id not in ids and not allow_pending:
             problems.append(f"{component_id}: not in components.json")
         missing = [f for f in files if not (datasheet_dir / f).is_file()]
         problems += [f"{component_id}: {f} not found in {datasheet_dir.name}/" for f in missing]
@@ -81,7 +94,11 @@ def check_datasheet_map(mapping: dict[str, list[str]], datasheet_dir: Path, cata
 def main() -> int:
     settings = get_settings()
     mapping = load_datasheet_map()
-    problems = check_datasheet_map(mapping, settings.data_dir / "datasheets", load_catalogue())
+    catalogue = load_catalogue()
+    problems = check_datasheet_map(mapping, settings.data_dir / "datasheets", catalogue, allow_pending=True)
+    pending = pending_components(mapping, catalogue)
+    if pending:
+        print(f"{len(pending)} mapped component(s) awaiting workbook rows: {', '.join(pending)}")
     if problems:
         print(f"{len(problems)} problem(s) in datasheet_map.json:", file=sys.stderr)
         for p in problems:
