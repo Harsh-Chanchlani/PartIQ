@@ -2,7 +2,8 @@
 Datasheet citations: semantic search over ingested datasheets, filtered by component.
 
 Citations only *support* choices made from components.json; they never supply
-specs. Any failure (Qdrant down, model missing, nothing indexed) returns [] so
+specs. Passages from user-uploaded datasheets come back with source="upload"
+(unreviewed) so the UI can label them. Any failure (Qdrant down, model missing, nothing indexed) returns [] so
 the pipeline keeps going without citations.
 """
 
@@ -90,7 +91,8 @@ def find_citation(component_id: str, query: str, top_k: int = 3) -> list[Citatio
             if not all(key) or key in seen or not payload.get("text"):
                 continue
             seen.add(key)
-            citations.append(Citation(file=key[0], page=int(key[1]), text_snippet=_snippet(payload["text"])))
+            source = "upload" if payload.get("source") == "upload" else "curated"
+            citations.append(Citation(file=key[0], page=int(key[1]), text_snippet=_snippet(payload["text"]), source=source))
             if len(citations) == top_k:
                 break
         return citations

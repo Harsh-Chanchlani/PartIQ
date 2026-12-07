@@ -19,7 +19,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from Backend.app.capabilities import load_capabilities
-from Backend.app.catalogue import Catalogue, default_catalogue
+from Backend.app.catalogue import Catalogue, default_catalogue, selectable
 from Backend.app.design.decompose import offered_capabilities, route
 from Backend.app.design.models import DecomposedBlock
 from Backend.app.llm import LLMClient, get_llm
@@ -72,7 +72,7 @@ class ChangeContext:
 
 def change_context(stored: StoredRequirements, catalogue: Catalogue | None = None) -> ChangeContext:
     catalogue = catalogue or default_catalogue()
-    tier_a = [c for c in catalogue.by_category("microcontroller") if c.tier == "A"]
+    tier_a = [c for c in catalogue.by_category("microcontroller") if selectable(c)]
     controllers = [k for k in CONTROLLER_KEYS if any(c.id.startswith(k) for c in tier_a)]
     template_id = route(stored.decomposition)
     params = dict(get_template(template_id).firmware_params) if template_id else {}
@@ -141,7 +141,7 @@ def apply_change(stored: StoredRequirements, change: ChangeRequest, ctx: ChangeC
         if value not in ctx.controllers:
             raise NeedsClarification(f"Which controller should I use? I can use: {', '.join(ctx.controllers)}.")
         bluetooth = any(b.capability == "comm.bluetooth" for b in blocks)
-        ok = [c for c in ctx.catalogue.by_category("microcontroller") if c.tier == "A"
+        ok = [c for c in ctx.catalogue.by_category("microcontroller") if selectable(c)
               and controller_ok(c, value, stored.wifi) and (not bluetooth or "comm.bluetooth" in c.capabilities)]
         if not ok:
             needs = " and ".join(filter(None, ["Wi-Fi" if stored.wifi else None, "Bluetooth" if bluetooth else None]))

@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from Backend.app import citations
 from Backend.app.bom import build_bom
 from Backend.app.capabilities import capability_ids, is_controller_feature, load_capabilities
-from Backend.app.catalogue import Catalogue, default_catalogue
+from Backend.app.catalogue import Catalogue, default_catalogue, selectable
 from Backend.app.circuit import build_circuit, pin_needs
 from Backend.app.design.models import (
     ComponentRole,
@@ -156,7 +156,7 @@ class _Builder:
     def select_controller(self, bluetooth: bool) -> None:
         pref = self.dec.controller_preference
         everything = self.catalogue.by_category("microcontroller")
-        valid = [c for c in everything if c.tier == "A" and controller_ok(c, pref, self.wifi)
+        valid = [c for c in everything if selectable(c) and controller_ok(c, pref, self.wifi)
                  and (not bluetooth or "comm.bluetooth" in c.capabilities)]
         ranked = self._rank(valid)
         role = _Role(role_id=CONTROLLER_ROLE, ref=self._ref("U"), category="microcontroller",
@@ -220,7 +220,7 @@ class _Builder:
             ok, _, supply_known = self._compatible(c)
             return (not ok, -len(set(c.capabilities) & wanted), not supply_known)
 
-        ranked = self._rank(self.catalogue.by_capability(capability, tier="A"), key)
+        ranked = self._rank([c for c in self.catalogue.by_capability(capability, tier="A") if selectable(c)], key)
         suggestions = [c.id for c in self.catalogue.by_capability(capability, tier="B")]
         if not ranked:
             role = _Role(role_id=role_id, ref=self._ref("X"), category=None, component=None,
@@ -258,14 +258,14 @@ class _Builder:
             except KeyError:
                 return _Role(role_id=name, ref=self._ref(part.ref_prefix), category=None, component=None,
                              parent=parent.role_id, unmatched_reason=f"{part.component} is not in the catalogue")
-            if component.tier != "A":
+            if not selectable(component):
                 return _Role(role_id=name, ref=self._ref(part.ref_prefix), category=component.category,
                              component=None, suggestions=[component.id], parent=parent.role_id,
                              unmatched_reason=f"{component.id} is Tier {component.tier} (partial data)")
             pool = [component]
         else:
             everything = self.catalogue.by_category(part.category)
-            pool = [c for c in everything if c.tier == "A"
+            pool = [c for c in everything if selectable(c)
                     and all(c.specs.get(k) is not None and c.specs[k].value == v for k, v in part.require.items())]
             if not pool:
                 need = f" with {', '.join(f'{k}={v}' for k, v in part.require.items())}" if part.require else ""

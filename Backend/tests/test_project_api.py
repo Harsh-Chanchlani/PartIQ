@@ -153,8 +153,11 @@ def test_startup_creates_tables_at_database_url(tmp_path, monkeypatch):
     assert project_api._service.runtime_dir == (tmp_path / "runtime").resolve()
 
 
-def test_relative_sqlite_path_is_under_backend():
+def test_relative_sqlite_path_is_under_backend(monkeypatch):
     from Backend.app.config import BACKEND_DIR, Settings
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)  # conftest points tests at a temp database
+    monkeypatch.delenv("RUNTIME_DIR", raising=False)
 
     assert Settings(_env_file=None).resolved_database_url() == f"sqlite:///{BACKEND_DIR}/data/runtime/protopilot.db"
     assert Settings(_env_file=None, database_url="sqlite:////abs/x.db").resolved_database_url() == "sqlite:////abs/x.db"

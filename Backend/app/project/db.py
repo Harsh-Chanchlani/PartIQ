@@ -100,6 +100,42 @@ class Artifact(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
 
 
+class UploadedComponent(Base):
+    """A part created from an uploaded datasheet: Tier B, unreviewed, never selectable for circuits."""
+
+    __tablename__ = "uploaded_components"
+
+    component_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    manufacturer: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    part_number: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    category: Mapped[str] = mapped_column(String(64))
+    tier: Mapped[str] = mapped_column(String(1), default="B")  # fixed: uploads are never Tier A
+    review_status: Mapped[str] = mapped_column(String(16), default="unreviewed")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+
+
+class UploadedDatasheet(Base):
+    """One uploaded PDF and its indexing status (QUEUED → EXTRACTING → EMBEDDING → DONE | FAILED)."""
+
+    __tablename__ = "uploaded_datasheets"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    component_id: Mapped[str] = mapped_column(String(64), index=True)
+    original_filename: Mapped[str] = mapped_column(String(255))
+    display_name: Mapped[str] = mapped_column(String(255))  # <component>__<manufacturer>__<part>__datasheet.pdf
+    doc_hash: Mapped[str] = mapped_column(String(64), unique=True)  # sha256 of the file
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    chunk_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="QUEUED")
+    progress: Mapped[int] = mapped_column(Integer, default=0)  # 0–100
+    error_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+    completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
 class ImmutableVersionError(RuntimeError):
     """A project_versions row was modified after insert."""
 

@@ -11,6 +11,8 @@ interface Props {
   onSelect: (id: string) => void;
   onRename: (id: string, name: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  datasheetsOpen: boolean;
+  onDatasheets: () => void;
 }
 
 export function ModeBadge({ mode }: { mode: ProjectOut["mode"] }) {
@@ -96,13 +98,18 @@ function ProjectRow({ project, selected, onSelect, onRename, onDelete }: {
   );
 }
 
-export default function ProjectSidebar({ projects, selectedId, error, onRetry, onNew, onSelect, onRename, onDelete }: Props) {
+export default function ProjectSidebar({ projects, selectedId, error, onRetry, onNew, onSelect, onRename, onDelete,
+                                         datasheetsOpen, onDatasheets }: Props) {
   return (
     <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
       <div className="p-3">
         <button onClick={onNew}
           className="w-full rounded-md bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700">
           + New project
+        </button>
+        <button onClick={onDatasheets} aria-current={datasheetsOpen}
+          className={`mt-2 w-full rounded-md px-3 py-1.5 text-left text-sm ${datasheetsOpen ? "bg-slate-100 font-medium text-slate-900" : "text-slate-600 hover:bg-slate-50"}`}>
+          Datasheets
         </button>
       </div>
       <h2 className="px-4 pb-1 text-xs font-medium uppercase tracking-wide text-slate-500">Projects</h2>
@@ -111,7 +118,7 @@ export default function ProjectSidebar({ projects, selectedId, error, onRetry, o
         {!error && projects.length === 0 && <p className="px-2 py-2 text-xs text-slate-400">No saved projects yet.</p>}
         <ul className="space-y-0.5">
           {projects.map((p) => (
-            <ProjectRow key={p.id} project={p} selected={p.id === selectedId} onSelect={() => onSelect(p.id)}
+            <ProjectRow key={p.id} project={p} selected={!datasheetsOpen && p.id === selectedId} onSelect={() => onSelect(p.id)}
               onRename={(name) => onRename(p.id, name)} onDelete={() => onDelete(p.id)} />
           ))}
         </ul>

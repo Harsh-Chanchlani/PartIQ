@@ -6,6 +6,7 @@ import ArchitectureTab from "./components/ArchitectureTab";
 import Chat from "./components/Chat";
 import ChecksTab from "./components/ChecksTab";
 import CodeTab from "./components/CodeTab";
+import DatasheetsView from "./components/DatasheetsView";
 import ErrorBox from "./components/ErrorBox";
 import InventoryView from "./components/InventoryView";
 import PartsTab from "./components/PartsTab";
@@ -25,12 +26,16 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "versions", label: "Versions" },
 ];
 
-// The selected project lives in the URL (?project=<id>) so a reload reopens it.
+// The selected project (?project=<id>) and the Datasheets view (?view=datasheets) live in the URL,
+// so a reload reopens them.
 const readProjectId = () => new URLSearchParams(window.location.search).get("project");
-function writeProjectId(id: string | null) {
+const readDatasheetsOpen = () => new URLSearchParams(window.location.search).get("view") === "datasheets";
+function writeUrl(id: string | null, datasheets = false) {
   const url = new URL(window.location.href);
   if (id) url.searchParams.set("project", id);
   else url.searchParams.delete("project");
+  if (datasheets) url.searchParams.set("view", "datasheets");
+  else url.searchParams.delete("view");
   if (url.href !== window.location.href) window.history.pushState({}, "", url);
 }
 
@@ -71,6 +76,7 @@ export default function App() {
   const [demoOverlay, setDemoOverlay] = useState(false);
 
   const [projectId, setProjectId] = useState<string | null>(readProjectId);
+  const [datasheetsOpen, setDatasheetsOpen] = useState(readDatasheetsOpen);
   const [projects, setProjects] = useState<ProjectOut[]>([]);
   const [projectsError, setProjectsError] = useState<string | null>(null);
   const [detail, setDetail] = useState<ProjectDetail | null>(null);
@@ -96,7 +102,7 @@ export default function App() {
   useEffect(loadProjects, [loadProjects]);
   useEffect(() => { getCatalogueStatus().then((s) => setDemoOverlay(s.demo_overlay)).catch(() => undefined); }, []);
   useEffect(() => {
-    const onPop = () => setProjectId(readProjectId());
+    const onPop = () => { setProjectId(readProjectId()); setDatasheetsOpen(readDatasheetsOpen()); };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -107,8 +113,9 @@ export default function App() {
   }, [projectId, loadDetail]);
 
   function selectProject(id: string | null) {
-    writeProjectId(id);
+    writeUrl(id);
     setProjectId(id);
+    setDatasheetsOpen(false);
     setScratch(null);
     setMode("describe");
     if (tab === "versions" && !id) setTab("parts");
@@ -151,6 +158,11 @@ export default function App() {
     }
   }
 
+  function openDatasheets() {
+    writeUrl(projectId, true);
+    setDatasheetsOpen(true);
+  }
+
   const showScratch = (r: GenerateResponse) => { selectProject(null); setMode("inventory"); setScratch(r); setTab("parts"); };
 
   const current = detail?.version ?? null;
@@ -181,9 +193,16 @@ export default function App() {
 
       <main className="flex min-h-0 flex-1">
         <ProjectSidebar projects={projects} selectedId={projectId} error={projectsError} onRetry={loadProjects}
-          onNew={() => { selectProject(null); setTab("parts"); }} onSelect={selectProject} onRename={onRename} onDelete={onDelete} />
+          onNew={() => { selectProject(null); setTab("parts"); }} onSelect={selectProject} onRename={onRename} onDelete={onDelete}
+          datasheetsOpen={datasheetsOpen} onDatasheets={openDatasheets} />
 
-        <section className="flex w-[34%] min-w-0 flex-col border-r border-slate-200 bg-white">
+        {datasheetsOpen && (
+          <section className="min-w-0 flex-1 overflow-auto bg-slate-50">
+            <DatasheetsView catalogue={catalogue} />
+          </section>
+        )}
+
+        <section className={`w-[34%] min-w-0 flex-col border-r border-slate-200 bg-white ${datasheetsOpen ? "hidden" : "flex"}`}>
           {project && mode === "describe" && (
             <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-2 text-sm">
               <span className="truncate font-medium" title={project.name}>{project.name}</span>
@@ -202,7 +221,7 @@ export default function App() {
           )}
         </section>
 
-        <section className="flex min-w-0 flex-1 flex-col">
+        <section className={`min-w-0 flex-1 flex-col ${datasheetsOpen ? "hidden" : "flex"}`}>
           <nav className="flex gap-1 border-b border-slate-200 bg-white px-4" role="tablist">
             {TABS.map((t) => (
               <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}

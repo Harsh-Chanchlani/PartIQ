@@ -59,6 +59,7 @@ export interface Citation {
   file: string;
   page: number;
   text_snippet: string;
+  source?: "curated" | "upload"; // "upload": user-uploaded datasheet, not reviewed
 }
 
 export interface SelectedPart {
@@ -244,6 +245,62 @@ export interface MessageOut {
     error?: Outcome["error"];
   } | null;
   created_at: string;
+}
+
+export interface ComponentSummary {
+  id: string;
+  name: string;
+  category: string;
+  category_label: string | null;
+  part_number: string | null;
+  tier: "A" | "B" | "C";
+  partial_data: boolean;
+  origin: "catalogue" | "upload";
+  label: string | null; // e.g. "uploaded — unreviewed"
+}
+
+export type DatasheetStatus = "QUEUED" | "EXTRACTING" | "EMBEDDING" | "DONE" | "FAILED";
+
+export interface Datasheet {
+  id: string;
+  datasheet_id: string;
+  component_id: string;
+  original_filename: string;
+  display_name: string;
+  doc_hash: string;
+  size_bytes: number;
+  page_count: number | null;
+  chunk_count: number | null;
+  status: DatasheetStatus;
+  progress: number;
+  error_code: string | null;
+  error_message: string | null;
+  created_at: string;
+  completed_at: string | null;
+  duplicate: boolean;
+}
+
+export interface NewPartIn {
+  name: string;
+  manufacturer: string;
+  part_number: string;
+  category: string;
+}
+
+export interface AskSource {
+  id: string;
+  file: string;
+  page: number;
+  section: string | null;
+  text: string;
+  source: "curated" | "upload";
+  cited: boolean;
+}
+
+export interface AskResult {
+  answer: string;
+  status: "answered" | "partial" | "insufficient";
+  sources: AskSource[];
 }
 
 export interface CatalogueStatus {

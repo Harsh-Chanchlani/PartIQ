@@ -94,6 +94,8 @@ class Component(BaseModel):
     datasheet_url: str | None = None
     i2c_address: str | None = Field(default=None, pattern=r"^0x[0-9a-fA-F]{2}$")
     signal_voltage: float | None = Field(default=None, gt=0)  # logic output level if it differs from supply
+    # "upload": created from an uploaded datasheet (Tier B, unreviewed); never selectable for circuits
+    origin: Literal["catalogue", "upload"] = "catalogue"
 
     @model_validator(mode="after")
     def _check(self) -> "Component":
@@ -124,6 +126,8 @@ class ComponentSummary(BaseModel):
     part_number: str | None = None
     tier: Tier
     partial_data: bool  # Tier B: shown for reference, never auto-selected
+    origin: Literal["catalogue", "upload"] = "catalogue"
+    label: str | None = None  # e.g. "uploaded — unreviewed"
     price_inr: float | None = None
     capabilities: list[str] = Field(default_factory=list)
     interface: Interface | None = None
@@ -134,13 +138,15 @@ class ComponentSummary(BaseModel):
         return cls(id=c.id, name=c.name, category=c.category, category_label=c.category_label,
                    subcategory=c.subcategory, family_id=c.family_id, part_number=c.part_number,
                    tier=c.tier, partial_data=c.tier == "B", price_inr=c.price_inr,
-                   capabilities=c.capabilities, interface=c.interface, form_factor=c.form_factor)
+                   capabilities=c.capabilities, interface=c.interface, form_factor=c.form_factor,
+                   origin=c.origin, label="uploaded — unreviewed" if c.origin == "upload" else None)
 
 
 class Citation(BaseModel):
     file: str
     page: int = Field(ge=1)
     text_snippet: str = Field(max_length=SNIPPET_MAX_CHARS)
+    source: Literal["curated", "upload"] = "curated"  # "upload": user-uploaded datasheet, unreviewed
 
     @field_validator("text_snippet", mode="before")
     @classmethod

@@ -33,6 +33,9 @@ from Backend.app.pipeline import PipelineError, generate
 from Backend.app.project.api import get_service
 from Backend.app.project.api import router as projects_router
 from Backend.app.project.service import ServiceError
+from Backend.app.uploads.api import get_datasheet_service
+from Backend.app.uploads.service import DatasheetService
+from Backend.app.uploads.api import router as datasheets_router
 from Backend.app.requirements import extract_requirements
 from Backend.app.schemas import (
     BomLine,
@@ -49,6 +52,7 @@ log = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     get_service()  # opens DATABASE_URL and creates the tables (metadata.create_all) at startup
+    get_datasheet_service()  # marks uploads left in progress by a previous run as FAILED / INTERRUPTED
     yield
 
 
@@ -78,7 +82,9 @@ async def _api_error(_: Request, exc: APIError):
 
 @app.exception_handler(ServiceError)
 async def _service_error(_: Request, exc: ServiceError):
-    return _error(exc.status_code, exc.error_code, exc.message)
+    extra = getattr(exc, "extra", None) or {}
+    return JSONResponse(status_code=exc.status_code,
+                        content={"error_code": exc.error_code, "message": exc.message, **extra})
 
 
 @app.exception_handler(PipelineError)
@@ -205,15 +211,22 @@ def catalogue_status() -> dict:
 
 
 @app.get("/api/components/tree", response_model=dict[str, dict[str, dict[str, list[ComponentSummary]]]])
-def components_tree() -> dict:
-    """category → subcategory → family → parts (Tier A and B; Tier B flagged partial_data)."""
-    return default_catalogue().tree()
+def components_tree(uploads: DatasheetService = Depends(get_datasheet_service)) -> dict:
+    """category → subcategory → family → parts (Tier A and B; Tier B flagged partial_data).
+
+    Parts created from uploaded datasheets are merged in as Tier B, labelled "uploaded — unreviewed".
+    """
+    return default_catalogue().tree(extra=uploads.uploaded_components())
 
 
 @app.get("/api/components/search", response_model=list[ComponentSummary])
-def components_search(q: str = Query(min_length=1, max_length=100)) -> list[ComponentSummary]:
-    """Parts whose name, part number or family contain every word of `q` (Tier A first, then Tier B)."""
-    return default_catalogue().search(q)
+def components_search(q: str = Query(min_length=1, max_length=100),
+                      uploads: DatasheetService = Depends(get_datasheet_service)) -> list[ComponentSummary]:
+    """Parts whose name, part number or family contain every word of `q` (Tier A first, then Tier B).
+
+    Uploaded parts are included as Tier B, labelled "uploaded — unreviewed".
+    """
+    return default_catalogue().search(q, extra=uploads.uploaded_components())
 
 
 class InventoryRequest(BaseModel):
@@ -273,3 +286,4 @@ def export_firmware(request: FirmwareExportRequest) -> Response:
 
 
 app.include_router(projects_router)  # /api/projects…, /api/artifacts/{id}/download
+app.include_router(datasheets_router)  # /api/datasheets… (uploads into the RAG pipeline)

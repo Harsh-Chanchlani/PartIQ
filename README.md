@@ -110,6 +110,8 @@ Tests that need Qdrant replace it with a stub.
 | `POST /api/design/from-chat` | NextGen: chat → capabilities → a verified template (Mode A) or a dynamic design (Mode B) |
 | `GET /api/components/tree`, `GET /api/components/search?q=` | catalogue tree; search (Tier B parts flagged "partial data") |
 | `GET /api/catalogue/status` | catalogue size, parts with capabilities, whether the demo overlay is active |
+| `POST /api/datasheets` (multipart), `GET /api/datasheets[?component_id=]`, `GET/DELETE /api/datasheets/{id}`, `POST …/{id}/retry` | upload a datasheet PDF: indexed into Qdrant for search and citations; uploaded parts are Tier B and never used in circuits (see `Docs/DATASHEET_UPLOAD.md`) |
+| `POST /api/datasheets/ask` | answer a question from one component's indexed datasheets, with page citations |
 | `POST /api/projects`, `GET /api/projects`, `GET/PATCH/DELETE /api/projects/{id}` | saved projects (SQLite); PATCH renames, DELETE is a soft delete |
 | `POST /api/projects/{id}/messages`, `GET /api/projects/{id}/messages` | change the design by chat (returns the change impact and the new version) |
 | `GET /api/projects/{id}/versions[/{vid}]`, `POST …/versions/{vid}/restore` | immutable version history; a restore creates a new version |

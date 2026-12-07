@@ -9,7 +9,7 @@ become warnings on the part instead of silently passing.
 """
 
 from Backend.app import citations
-from Backend.app.catalogue import Catalogue, default_catalogue
+from Backend.app.catalogue import Catalogue, default_catalogue, selectable
 from Backend.app.pins import logic_condition
 from Backend.app.projects import CONTROLLER_ROLE, ProjectTemplate, RoleSpec, parse_optional_if
 from Backend.app.schemas import Component, Requirements, SelectedPart
@@ -54,10 +54,10 @@ def role_candidates(role: RoleSpec, catalogue: Catalogue) -> list[Component]:
         component = catalogue.get(role.component)
         if component.category != role.category:
             raise SelectionError(f"{role.component} is {component.category}, not {role.category}")
-        if component.tier != "A":
-            raise SelectionError(f"{role.component} is Tier {component.tier} (partial data) and cannot be auto-selected")
+        if not selectable(component):
+            raise SelectionError(f"{role.component} is Tier {component.tier} ({component.origin}) and cannot be auto-selected")
         return [component]
-    return [c for c in catalogue.by_category(role.category) if c.tier == "A"]
+    return [c for c in catalogue.by_category(role.category) if selectable(c)]
 
 
 def controller_ok(component: Component, controller: str | None, wifi: bool) -> bool:

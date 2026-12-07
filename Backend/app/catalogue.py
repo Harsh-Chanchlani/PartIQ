@@ -25,6 +25,14 @@ from Backend.app.schemas import Component, ComponentSummary, Spec
 log = logging.getLogger(__name__)
 
 LISTED_TIERS = ("A", "B")  # tiers shown in search and the parts tree
+
+
+def selectable(component: Component) -> bool:
+    """THE guard for automatic selection (selector, Mode A, Mode B): Tier A catalogue parts only.
+
+    Parts created from uploaded datasheets (origin "upload") are never selectable, whatever their tier.
+    """
+    return component.tier == "A" and component.origin == "catalogue"
 NO_SUBCATEGORY = "general"
 
 
@@ -55,18 +63,20 @@ class Catalogue:
     def by_capability(self, capability: str, tier: str | None = "A") -> list[Component]:
         """Components offering `capability` (e.g. "sense.temperature") in `tier` (None = any tier), file order."""
         return [c for c in self._by_id.values()
-                if capability in c.capabilities and (tier is None or c.tier == tier)]
+                if capability in c.capabilities and (tier is None or c.tier == tier)
+                and (tier != "A" or selectable(c))]
 
-    def search(self, text: str, limit: int = 50) -> list[ComponentSummary]:
+    def search(self, text: str, limit: int = 50, extra: list[Component] | None = None) -> list[ComponentSummary]:
         """Tier A and B parts whose name, part number or family contain every word of `text`.
 
         Case-insensitive; Tier A first, then file order. Tier B results carry `partial_data=True`.
+        `extra` (uploaded parts, Tier B) is searched after the catalogue.
         """
         words = text.lower().split()
         if not words:
             return []
         hits = []
-        for index, c in enumerate(self._by_id.values()):
+        for index, c in enumerate([*self._by_id.values(), *(extra or [])]):
             if c.tier not in LISTED_TIERS:
                 continue
             haystack = " ".join(filter(None, (c.name, c.part_number, c.family_id))).lower()
@@ -74,13 +84,13 @@ class Catalogue:
                 hits.append((c.tier, index, c))
         return [ComponentSummary.of(c) for _, _, c in sorted(hits, key=lambda h: h[:2])[:limit]]
 
-    def tree(self) -> dict[str, dict[str, dict[str, list[ComponentSummary]]]]:
-        """category → subcategory → family → components (Tier A and B, file order).
+    def tree(self, extra: list[Component] | None = None) -> dict[str, dict[str, dict[str, list[ComponentSummary]]]]:
+        """category → subcategory → family → components (Tier A and B, file order; `extra` last).
 
         A part without a subcategory goes under "general"; without a family_id it is its own family.
         """
         tree: dict[str, dict[str, dict[str, list[ComponentSummary]]]] = {}
-        for c in self._by_id.values():
+        for c in [*self._by_id.values(), *(extra or [])]:
             if c.tier not in LISTED_TIERS:
                 continue
             families = tree.setdefault(c.category, {}).setdefault(c.subcategory or NO_SUBCATEGORY, {})

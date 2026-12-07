@@ -60,6 +60,7 @@ class Settings(BaseSettings):
     # Persistence (projects, versions, artifacts). Relative paths are resolved against Backend/.
     database_url: str = "sqlite:///data/runtime/protopilot.db"
     runtime_dir: Path = Path("data/runtime")  # artifact files: <runtime_dir>/projects/<project>/<version>/
+    datasheet_max_mb: int = 25  # uploaded datasheet PDFs (stored in <runtime_dir>/datasheets/)
 
     def resolved_database_url(self) -> str:
         """DATABASE_URL with a relative SQLite path made absolute under Backend/."""

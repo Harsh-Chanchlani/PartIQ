@@ -242,3 +242,4 @@ firmware_params: {DRY_THRESHOLD: 2500, WET_THRESHOLD: 1800, PUMP_MAX_ON_MS: 1000
 | `project/db.py`, `project/service.py`, `project/api.py` | SQLite models, project service (versions, restore, files), `/api/projects` routes |
 | `project/artifacts.py` | artifact chain, input hashes, reuse decisions |
 | `project/modify.py` | change-by-chat: `ChangeRequest`, validation, `ChangeImpact` |
+| `uploads/service.py`, `uploads/api.py`, `uploads/qa.py` | datasheet uploads into the RAG pipeline (reusing `ingest.py`), status tracking, "Ask this datasheet" with untrusted-evidence prompting |
