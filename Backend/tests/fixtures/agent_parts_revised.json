@@ -1,0 +1,42 @@
+{
+  "controller_id": "arduino_uno_r3",
+  "controller_reason": "The Uno runs from a 6 V battery pack on VIN and has 5 V logic for the PIR and buzzer; no Wi-Fi is needed.",
+  "power_id": "batt_4aa",
+  "power_reason": "The user asked for battery power; 4 x AA cells feed the Uno's VIN.",
+  "picks": [
+    {
+      "function": "Detect motion",
+      "choice": "catalogue",
+      "component_id": "pir_hc_sr501",
+      "quantity": 1,
+      "reason": "A PIR sensor notices warm moving bodies such as birds and animals.",
+      "alternatives": [
+        "hc_sr04"
+      ]
+    },
+    {
+      "function": "Scare sound",
+      "choice": "catalogue",
+      "component_id": "buzzer_active_5v",
+      "quantity": 1,
+      "reason": "An active buzzer beeps loudly when its pin is switched on.",
+      "alternatives": []
+    },
+    {
+      "function": "Flash light",
+      "choice": "catalogue",
+      "component_id": "led_5mm_red",
+      "quantity": 1,
+      "reason": "A red LED gives a visual deterrent.",
+      "alternatives": []
+    },
+    {
+      "function": "LED current limit",
+      "choice": "catalogue",
+      "component_id": "res_220",
+      "quantity": 1,
+      "reason": "Limits the current through the LED so it does not burn out.",
+      "alternatives": []
+    }
+  ]
+}

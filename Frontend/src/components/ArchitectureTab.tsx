@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import ReactFlow, { Background, Controls, Handle, Position, type Edge, type Node, type NodeProps } from "reactflow";
 import "reactflow/dist/style.css";
 import { label } from "../format";
-import type { Component, DesignStatus, GenerateResponse, HardwareDesign } from "../types";
+import type { Component, DesignStatus, GenerateResponse, HardwareDesign, OffCatalogueItem, Provenance, SelectedPart } from "../types";
+import { ProvenanceBadge } from "./Provenance";
 
 type Tone = "block" | "role" | "helper" | "part" | "missing";
 interface BoxData {
@@ -60,7 +61,7 @@ function layout(design: HardwareDesign, names: Map<string, string>): { nodes: No
       title: `${r.ref ? r.ref + " · " : ""}${label(r.role_id)}`,
       subtitle: [r.interface && label(r.interface), r.category && label(r.category)].filter(Boolean).join(" · ") || undefined,
       tone: missing ? "missing" : helper ? "helper" : "role",
-      lines: missing ? ["No Tier A part", ...(r.suggestions.length ? [`Tier B (partial data): ${r.suggestions.join(", ")}`] : [])] : undefined,
+      lines: missing && design.mode === "agent" ? ["Not in catalogue: see Parts"] : missing ? ["No Tier A part", ...(r.suggestions.length ? [`Tier B (partial data): ${r.suggestions.join(", ")}`] : [])] : undefined,
     });
     const parent = main.find((m) => m.role_id !== design.controller_role && r.role_id.startsWith(`${m.role_id}_`));
     if (helpers.includes(r) && parent) {
@@ -95,20 +96,93 @@ const STATUS_TEXT: Record<DesignStatus, string> = {
   DRAFT: "Not generated yet.",
 };
 
+const AGENT_STATUS_TEXT: Partial<Record<DesignStatus, string>> = {
+  COMPLETED: "Every part comes from the catalogue, every wire was validated and no rule check fails. Firmware is not generated for AI-designed projects yet.",
+  NEEDS_HUMAN_REVIEW: "Saved, but some parts or wires are AI-suggested, unresolved or fail a check. A person must check them before building.",
+};
+const MODE_TEXT = { template: "Template", dynamic: "Dynamic", agent: "AI agent" } as const;
+
 export function DesignBanner({ design }: { design: HardwareDesign }) {
   const unresolved = design.connections.filter((c) => c.unresolved).length;
+  const text = (design.mode === "agent" && AGENT_STATUS_TEXT[design.status]) || STATUS_TEXT[design.status];
   return (
     <div className={`space-y-1 rounded-md border p-3 text-sm ${STATUS_STYLE[design.status]}`}>
       <div>
         <span className="font-semibold">{label(design.status)}</span>
-        <span className="ml-2 rounded bg-white/70 px-1.5 py-0.5 text-xs">{design.mode === "dynamic" ? "Dynamic" : "Template"}</span>
-        <span className="ml-2">{STATUS_TEXT[design.status]}</span>
+        <span className="ml-2 rounded bg-white/70 px-1.5 py-0.5 text-xs">{MODE_TEXT[design.mode] ?? design.mode}</span>
+        <span className="ml-2">{text}</span>
       </div>
       {unresolved > 0 && <div>{unresolved} wire(s) unresolved: see the Wiring tab.</div>}
       {design.unsupported_requirements.length > 0 && (
         <div><span className="font-medium">Not supported (left out):</span> {design.unsupported_requirements.join("; ")}</div>
       )}
     </div>
+  );
+}
+
+const same = (a?: string | null, b?: string | null) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+
+function PartChip({ refName, name, provenance }: { refName: string | null; name: string; provenance?: Provenance | null }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs">
+      {refName && <span className="font-mono text-slate-400">{refName}</span>}
+      <span>{name}</span>
+      <ProvenanceBadge value={provenance} />
+    </span>
+  );
+}
+
+/** Design agent: what the user asked for (plan functions) → the parts chosen for each, with trust labels. */
+function PlanView({ result, names }: { result: GenerateResponse; names: Map<string, string> }) {
+  const plan = result.plan!;
+  const off = result.off_catalogue ?? [];
+  const matched = new Set<SelectedPart | OffCatalogueItem>();
+  const rows = plan.functions.map((fn) => {
+    const parts = result.parts.filter((p) => same(p.function, fn.name));
+    const items = off.filter((o) => same(o.function, fn.name));
+    [...parts, ...items].forEach((x) => matched.add(x));
+    return { fn, parts, items };
+  });
+  const supporting = result.parts.filter((p) => !matched.has(p));
+  const strayOff = off.filter((o) => !matched.has(o));
+  const chip = (p: SelectedPart) => (
+    <PartChip key={p.ref ?? p.role} refName={p.ref} name={names.get(p.component_id) ?? p.component_id} provenance={p.provenance} />
+  );
+  const offChip = (o: OffCatalogueItem) => <PartChip key={o.ref} refName={o.ref} name={`${o.generic_name} (not in catalogue)`} provenance={o.provenance} />;
+  return (
+    <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+      <div>
+        <h2 className="font-medium">What the AI understood</h2>
+        <p className="mt-1 text-slate-700">{plan.plain_language_restatement || plan.goal_summary}</p>
+        {plan.behaviour && <p className="mt-1 text-slate-600"><span className="text-slate-500">Behaviour:</span> {plan.behaviour}</p>}
+        <p className="mt-1 text-xs text-slate-500">
+          {[plan.power && `Power: ${plan.power}`, plan.environment && `Environment: ${plan.environment}`, plan.needs_wifi && "Wi-Fi"]
+            .filter(Boolean).join(" · ")}
+        </p>
+        {plan.safety_note && <p className="mt-2 rounded border border-red-200 bg-red-50 p-2 text-xs text-red-800">{plan.safety_note}</p>}
+      </div>
+      <ul className="divide-y divide-slate-100">
+        {rows.map(({ fn, parts, items }) => (
+          <li key={fn.name} className="grid gap-2 py-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+            <div>
+              <div className="font-medium">{fn.name}</div>
+              {fn.description && <div className="text-xs text-slate-500">{fn.description}</div>}
+            </div>
+            <div className="flex flex-wrap items-start gap-1.5">
+              {parts.map(chip)}
+              {items.map(offChip)}
+              {parts.length + items.length === 0 && <span className="text-xs text-amber-700">No part chosen for this function</span>}
+            </div>
+          </li>
+        ))}
+        {supporting.length + strayOff.length > 0 && (
+          <li className="grid gap-2 py-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+            <div><div className="font-medium">Controller, power and supporting parts</div></div>
+            <div className="flex flex-wrap items-start gap-1.5">{supporting.map(chip)}{strayOff.map(offChip)}</div>
+          </li>
+        )}
+      </ul>
+    </section>
   );
 }
 
@@ -121,6 +195,7 @@ export default function ArchitectureTab({ result, catalogue }: { result: Generat
   return (
     <div className="space-y-4">
       <DesignBanner design={design} />
+      {result.plan && <PlanView result={result} names={names} />}
       <div className="flex gap-4 text-xs text-slate-500">
         {([["block", "Functional block"], ["role", "Role"], ["part", "Selected part"], ["missing", "No Tier A part"], ["helper", "Supporting part"]] as const)
           .map(([tone, text]) => (

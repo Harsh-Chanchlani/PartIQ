@@ -1,0 +1,35 @@
+{
+  "project_name": "Bird scarer",
+  "goal_summary": "Scare birds away from crops when motion is detected, running on batteries.",
+  "plain_language_restatement": "A battery-powered box for the field that sounds a buzzer and flashes a light whenever it detects movement nearby.",
+  "functions": [
+    {
+      "name": "Detect motion",
+      "description": "Notice birds or animals moving near the crop.",
+      "capability_hint": "sense.motion"
+    },
+    {
+      "name": "Scare sound",
+      "description": "Make a loud sound to scare birds away.",
+      "capability_hint": "output.sound"
+    },
+    {
+      "name": "Flash light",
+      "description": "Flash a bright LED as a visual deterrent.",
+      "capability_hint": "output.light"
+    }
+  ],
+  "behaviour": "When motion is detected, sound the buzzer for about 5 seconds and flash the LED, then wait for the next motion.",
+  "power": "battery (4 x AA)",
+  "environment": "outdoor field: needs a weatherproof box",
+  "needs_wifi": false,
+  "controller_preference": null,
+  "matches_template": null,
+  "mains_requested": false,
+  "safety_note": null,
+  "assumptions": [
+    "Battery power from 4 x AA cells, as requested.",
+    "A buzzer and an LED are enough as deterrents."
+  ],
+  "blocking_questions": []
+}

@@ -1,0 +1,12 @@
+{
+  "text": "The user wants a motion-triggered, battery-powered deterrent: motion sensor, buzzer, LED.",
+  "reasoning": "mock",
+  "tool_calls": [
+    {
+      "name": "search_parts",
+      "args": {
+        "query": "motion sensor"
+      }
+    }
+  ]
+}

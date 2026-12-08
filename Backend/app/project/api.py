@@ -8,15 +8,16 @@ when Qwen is down (nothing is stored). Server file paths are never returned.
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Header, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from Backend.app import cancel
 from Backend.app.config import get_settings
 from Backend.app.llm import LLMClient, get_llm
 from Backend.app.project.db import Artifact, Message, Project, ProjectVersion, make_engine, session_factory
 from Backend.app.project.modify import ChangeImpact
-from Backend.app.project.service import Outcome, ProjectService
+from Backend.app.project.service import Outcome, ProjectService, ServiceError
 from Backend.app.schemas import GenerateResponse
 
 router = APIRouter(prefix="/api", tags=["projects"])
@@ -112,12 +113,16 @@ class MessageOut(BaseModel):
 class OutcomeOut(BaseModel):
     """Result of POST /api/projects and POST /api/projects/{id}/messages."""
 
-    status: str  # UPDATED | NEEDS_CLARIFICATION | FAILED
+    status: str  # UPDATED | NEEDS_CLARIFICATION | FAILED | ANSWERED (no new version)
     project: ProjectOut
     version: VersionOut | None = None
     question: str | None = None
     impact: ChangeImpact | None = None
     error: dict | None = None
+    reply: str | None = None  # the assistant's reply text (design agent)
+    next_actions: list[dict] = Field(default_factory=list)  # follow-up buttons {label, message, kind}
+    intent: str | None = None
+    trace: list[dict] = Field(default_factory=list)  # lookups the model made ("How I decided"), with citations
 
     @classmethod
     def of(cls, o: Outcome, service: ProjectService) -> "OutcomeOut":
@@ -127,7 +132,8 @@ class OutcomeOut(BaseModel):
             project, _, _ = service.get(o.project.id)
             version = VersionOut.of(v, artifacts, project.current_version_id, detail=True, service=service)
         return cls(status=o.status, project=ProjectOut.of(service.get(o.project.id)[0], service), version=version,
-                   question=o.question, impact=o.impact, error=o.error)
+                   question=o.question, impact=o.impact, error=o.error, reply=o.reply,
+                   next_actions=o.next_actions, intent=o.intent, trace=o.trace)
 
 
 class ProjectDetail(BaseModel):
@@ -143,12 +149,35 @@ class RenameIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
 
 
+class RequestCancelled(ServiceError):
+    status_code, error_code = 409, "cancelled"
+
+
+def _run(request_id: str | None, work):
+    """Run a long request under its X-Request-Id so POST /api/requests/{id}/cancel can stop it."""
+    with cancel.scope(request_id):
+        try:
+            return work()
+        except cancel.Cancelled:
+            raise RequestCancelled("Stopped. Nothing was saved.") from None
+
+
 # ── routes ───────────────────────────────────────────────────────────────────
+@router.post("/requests/{request_id}/cancel", status_code=202)
+def cancel_request(request_id: str) -> dict:
+    """Stop a running create / message request (sent by the UI's Stop button). Takes effect at its next step."""
+    if not cancel.valid(request_id):
+        raise RequestCancelled("Invalid request id.") from None
+    cancel.cancel(request_id)
+    return {"cancelled": True}
+
+
 @router.post("/projects", response_model=OutcomeOut, status_code=201)
 def create_project(body: MessageIn, llm: LLMClient = Depends(get_llm),
-                   service: ProjectService = Depends(get_service)) -> OutcomeOut:
+                   service: ProjectService = Depends(get_service),
+                   x_request_id: str | None = Header(default=None)) -> OutcomeOut:
     """Create a project from a description and store version 1 (or ask questions first)."""
-    return OutcomeOut.of(service.create(body.message, llm), service)
+    return _run(x_request_id, lambda: OutcomeOut.of(service.create(body.message, llm), service))
 
 
 @router.get("/projects", response_model=list[ProjectOut])
@@ -182,9 +211,10 @@ def delete_project(project_id: str, service: ProjectService = Depends(get_servic
 
 @router.post("/projects/{project_id}/messages", response_model=OutcomeOut)
 def post_message(project_id: str, body: MessageIn, llm: LLMClient = Depends(get_llm),
-                 service: ProjectService = Depends(get_service)) -> OutcomeOut:
+                 service: ProjectService = Depends(get_service),
+                 x_request_id: str | None = Header(default=None)) -> OutcomeOut:
     """Change the design by chat: returns the ChangeImpact and the new version, or a question."""
-    return OutcomeOut.of(service.post_message(project_id, body.message, llm), service)
+    return _run(x_request_id, lambda: OutcomeOut.of(service.post_message(project_id, body.message, llm), service))
 
 
 @router.get("/projects/{project_id}/messages", response_model=list[MessageOut])

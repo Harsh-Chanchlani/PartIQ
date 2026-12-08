@@ -49,7 +49,8 @@ class ComponentChange(BaseModel):
 
 
 class ChangeImpact(BaseModel):
-    requested: ChangeRequest
+    requested: ChangeRequest | None = None  # legacy structured change (None for design-agent changes)
+    summary: str = ""  # the change in plain English
     changed_requirements: list[str]
     changed_components: list[ComponentChange]
     rebuilt_artifacts: list[str]

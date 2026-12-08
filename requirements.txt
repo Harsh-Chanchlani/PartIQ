@@ -35,3 +35,4 @@ pyyaml>=6.0
 pytest
 httpx
 reportlab
+openpyxl>=3.1  # Backend/scripts/merge_catalogue_additions.py (workbook merge)

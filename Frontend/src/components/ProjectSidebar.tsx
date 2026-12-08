@@ -17,6 +17,12 @@ interface Props {
 
 export function ModeBadge({ mode }: { mode: ProjectOut["mode"] }) {
   if (!mode) return <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">draft</span>;
+  if (mode === "agent") {
+    return (
+      <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-800"
+        title="Planned, chosen and wired by the AI design agent; every part and wire carries a trust label">AI agent</span>
+    );
+  }
   const dynamic = mode === "dynamic";
   return (
     <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${dynamic ? "bg-violet-100 text-violet-800" : "bg-sky-100 text-sky-800"}`}

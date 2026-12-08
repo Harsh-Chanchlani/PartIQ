@@ -1,0 +1,7 @@
+{
+  "apply": true,
+  "instruction": "Re-propose the wiring for every part and fix unresolved wires.",
+  "rewire": true,
+  "rationale": "Some wires were unresolved, so I re-did the wiring.",
+  "options": []
+}

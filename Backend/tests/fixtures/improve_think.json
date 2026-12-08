@@ -1,0 +1,12 @@
+{
+  "text": "Re-check the wiring and fix unresolved wires.",
+  "reasoning": "mock",
+  "tool_calls": [
+    {
+      "name": "get_part",
+      "args": {
+        "component_id": "batt_4aa"
+      }
+    }
+  ]
+}

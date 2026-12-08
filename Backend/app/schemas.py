@@ -5,9 +5,9 @@ Specs, pins and prices come only from the curated catalogue. A value without a
 datasheet source must be `verified=False`; unknown values stay `None`.
 """
 
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_serializer, model_validator
 
 ProjectType = Literal["irrigation", "water_level_alarm", "motion_light"]
 PinKind = Literal[
@@ -22,10 +22,15 @@ Tier = Literal["A", "B", "C"]  # A: complete data, auto-selectable; B: partial d
 FormFactor = Literal["dev_board", "module", "bare_ic", "passive", "mechanical", "power_module"]
 Interface = Literal[
     "analog_sensor", "digital_sensor", "digital_output", "led", "i2c_module", "onewire", "ultrasonic",
-    "switched_load", "servo", "power", "passive", "controller", "none",
+    "switched_load", "servo", "power", "passive", "controller", "uart_module", "none",
 ]
 
 SNIPPET_MAX_CHARS = 300
+# How far a part or wire can be trusted (design agent):
+#   VERIFIED     Tier A part placed by a verified template or interface recipe
+#   AI_PROPOSED  catalogue part chosen by the AI; pin names checked against the catalogue and rules run
+#   AI_SUGGESTED off-catalogue or partial-data part, or a wire the catalogue cannot check: the user must verify
+Provenance = Literal["VERIFIED", "AI_PROPOSED", "AI_SUGGESTED"]
 
 
 class Requirements(BaseModel):
@@ -156,7 +161,25 @@ class Citation(BaseModel):
         return v
 
 
-class SelectedPart(BaseModel):
+class _AgentFields(BaseModel):
+    """Leaves the design agent's additive fields out of the output while they are unset, so earlier results
+    (Mode A snapshots, stored artifacts and their content hashes) serialise exactly as before."""
+
+    agent_fields: ClassVar[tuple[str, ...]] = ()
+
+    @model_serializer(mode="wrap")
+    def _omit_unset_agent_fields(self, handler):
+        data = handler(self)
+        if isinstance(data, dict):
+            for key in self.agent_fields:
+                if data.get(key, 0) in (None, []):
+                    data.pop(key)
+        return data
+
+
+class SelectedPart(_AgentFields):
+    agent_fields: ClassVar[tuple[str, ...]] = ("provenance", "function")
+
     role: str
     component_id: str
     ref: str | None = None  # schematic reference from the project template, e.g. "U1"
@@ -165,9 +188,13 @@ class SelectedPart(BaseModel):
     citations: list[Citation] = Field(default_factory=list)
     alternatives: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)  # e.g. supply range unknown, no price
+    provenance: Provenance | None = None  # set by the design agent (None for earlier results)
+    function: str | None = None  # the plan function this part serves (design agent)
 
 
-class Connection(BaseModel):
+class Connection(_AgentFields):
+    agent_fields: ClassVar[tuple[str, ...]] = ("provenance",)
+
     from_ref: str
     from_pin: str
     to_ref: str
@@ -175,6 +202,7 @@ class Connection(BaseModel):
     net: str
     unresolved: bool = False  # True: catalogue data could not resolve this wire; a human must check it
     reason: str | None = None  # why it is unresolved (None for normal wires)
+    provenance: Provenance | None = None  # set by the design agent (None for earlier results)
 
 
 class CheckResult(BaseModel):
@@ -194,7 +222,48 @@ class BomLine(BaseModel):
     price_source: str | None = None
 
 
-class GenerateResponse(BaseModel):
+class OffCatalogueItem(BaseModel):
+    """A part the design needs that the catalogue does not have (always AI_SUGGESTED, price unknown)."""
+
+    ref: str
+    function: str
+    generic_name: str = Field(max_length=120)
+    why_needed: str = Field(max_length=400)
+    typical_interface: str | None = Field(default=None, max_length=120)
+    buy_search_keywords: list[str] = Field(default_factory=list)
+    cautions: list[str] = Field(default_factory=list)
+    quantity: int = Field(default=1, ge=1)
+    provenance: Provenance = "AI_SUGGESTED"
+
+
+class PlanFunction(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    description: str = Field(default="", max_length=300)
+    capability_hint: str | None = Field(default=None, max_length=60)
+
+
+class DesignPlan(BaseModel):
+    """What the design agent understood (Step A)."""
+
+    project_name: str = Field(default="Custom design", max_length=80)
+    goal_summary: str = Field(default="", max_length=300)
+    plain_language_restatement: str = Field(default="", max_length=600)
+    functions: list[PlanFunction] = Field(default_factory=list, max_length=10)
+    behaviour: str = Field(default="", max_length=600)
+    power: str = Field(default="", max_length=200)
+    environment: str = Field(default="", max_length=120)
+    needs_wifi: bool = False
+    controller_preference: Literal["esp32", "arduino_uno"] | None = None
+    matches_template: ProjectType | None = None
+    mains_requested: bool = False  # the user asked for mains wiring: designed as low-voltage DC instead
+    safety_note: str | None = Field(default=None, max_length=300)
+    assumptions: list[str] = Field(default_factory=list, max_length=12)
+    blocking_questions: list[str] = Field(default_factory=list, max_length=2)
+
+
+class GenerateResponse(_AgentFields):
+    agent_fields: ClassVar[tuple[str, ...]] = ("plan", "off_catalogue")
+
     """Everything the UI shows for one generated project."""
 
     project_type: ProjectType | None = None
@@ -213,10 +282,13 @@ class GenerateResponse(BaseModel):
     notes: list[str] = Field(default_factory=list)  # budget and catalogue notes
     timings_ms: dict[str, float] = Field(default_factory=dict)
     # NextGen (all optional, so template responses keep every old field unchanged)
-    mode: Literal["template", "dynamic"] = "template"
+    mode: Literal["template", "dynamic", "agent"] = "template"
     design: "HardwareDesign | None" = None  # the design IR (Backend/app/design/models.py)
     firmware_note: str | None = None  # why firmware / Wokwi are empty (dynamic mode)
     unsupported: list[str] = Field(default_factory=list)  # requests no catalogue capability covers
+    # design agent (all optional)
+    plan: DesignPlan | None = None
+    off_catalogue: list[OffCatalogueItem] = Field(default_factory=list)
 
 
 class CoveredRole(BaseModel):

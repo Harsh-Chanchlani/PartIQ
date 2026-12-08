@@ -1,0 +1,3 @@
+{
+  "text": "This device watches for movement and, when it sees some, beeps the buzzer and flashes the LED to scare birds away.\n\nWhy each part is needed:\n- The controller reads the motion sensor and switches the buzzer and LED.\n- The motion sensor notices movement.\n- The buzzer makes the scaring sound.\n- The LED flashes; its resistor limits the current.\n- The battery pack powers everything.\n\nA person must check any item marked for review before building. Firmware is not generated for this kind of design yet."
+}

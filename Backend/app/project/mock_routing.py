@@ -24,11 +24,17 @@ MODIFY_RULES: list[tuple[str, str]] = [
     (r"soil sensor", "modify_add_soil_sensor"),
     (r"hold|seconds", "modify_set_parameter"),
 ]
-DEFAULTS = {"decompose": "decompose_plant_monitor", "modify": "modify_unclear"}
+INTENT_RULES: list[tuple[str, str]] = [
+    (r"\b(better|improve|accha|behtar)\b", "intent_improve"),
+    (r"no wiring|not working|doesn'?t work|nahi (chal|jal|kaam)|broken|problem|issue", "intent_problem"),
+    (r"\b(new project|ab ek|instead build)\b", "intent_new_project"),
+    (r"\?\s*$|^(why|how|what|which|kitna|kya)\b", "intent_question"),
+]
+DEFAULTS = {"decompose": "decompose_plant_monitor", "modify": "modify_unclear", "intent": "intent"}
 
 
 def pick_fixture(kind: str, message: str) -> str:
-    """Fixture for a "decompose" or "modify" call, chosen from keywords (default if none match)."""
-    rules = DECOMPOSE_RULES if kind == "decompose" else MODIFY_RULES
+    """Fixture for a "decompose", "modify" or "intent" call, chosen from keywords (default if none match)."""
+    rules = {"decompose": DECOMPOSE_RULES, "modify": MODIFY_RULES, "intent": INTENT_RULES}[kind]
     text = message.lower()
     return next((fixture for pattern, fixture in rules if re.search(pattern, text)), DEFAULTS[kind])

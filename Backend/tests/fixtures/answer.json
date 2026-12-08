@@ -1,0 +1,3 @@
+{
+  "text": "The PIR sensor's OUT pin goes to the controller's input pin; the controller then switches the buzzer and the LED. Check the Wiring tab for the exact pins."
+}

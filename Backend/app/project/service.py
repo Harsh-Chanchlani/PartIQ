@@ -24,7 +24,21 @@ from typing import Any
 from sqlalchemy import func, literal_column, select
 from sqlalchemy.orm import Session, sessionmaker
 
+from Backend.app import cancel
 from Backend.app.catalogue import Catalogue, default_catalogue
+from Backend.app.config import get_settings
+from Backend.app.design.agent import (
+    AgentState,
+    Budget,
+    build,
+    decomposition_of,
+    review_items,
+    revise_plan,
+    run_agent,
+    state_summary,
+)
+from Backend.app.design.catalogue_pack import agent_catalogue
+from Backend.app.design.tools import ToolBox
 from Backend.app.design.decompose import decompose
 from Backend.app.design.models import Decomposition
 from Backend.app.llm import LLMClient, LLMError
@@ -38,6 +52,7 @@ from Backend.app.project.artifacts import (
     regenerate,
 )
 from Backend.app.project.db import Artifact, Message, Project, ProjectVersion, new_id, now
+from Backend.app.project.intent import answer_question, classify, decide_improvement
 from Backend.app.project.mock_routing import pick_fixture
 from Backend.app.project.modify import (
     ChangeImpact,
@@ -50,8 +65,9 @@ from Backend.app.project.modify import (
     interpret,
     new_checks,
 )
+from Backend.app.project.respond import LabelledPart, NextAction, TurnResult, default_actions, write_reply
 from Backend.app.requirements import wants_defaults
-from Backend.app.schemas import CheckResult, GenerateResponse, SelectedPart
+from Backend.app.schemas import CheckResult, DesignPlan, GenerateResponse, SelectedPart
 
 log = logging.getLogger(__name__)
 UNTITLED = "Untitled project"
@@ -81,7 +97,7 @@ class LLMUnavailable(ServiceError):
 class Outcome:
     """Result of creating a project or posting a message."""
 
-    status: str  # UPDATED | NEEDS_CLARIFICATION | FAILED
+    status: str  # UPDATED | NEEDS_CLARIFICATION | FAILED | ANSWERED (no new version)
     project: Project
     version: ProjectVersion | None = None
     question: str | None = None
@@ -89,6 +105,10 @@ class Outcome:
     error: dict | None = None
     result: GenerateResponse | None = None
     extra: dict = field(default_factory=dict)
+    reply: str | None = None  # the assistant's chat reply (design agent)
+    next_actions: list[dict] = field(default_factory=list)  # follow-up buttons
+    intent: str | None = None
+    trace: list[dict] = field(default_factory=list)  # lookups the model made this turn ("How I decided")
 
 
 def _uuid(value: str) -> str:
@@ -179,8 +199,12 @@ class ProjectService:
         number = (session.scalar(select(func.max(ProjectVersion.version_number))
                                  .where(ProjectVersion.project_id == project.id)) or 0) + 1
         version_id = new_id()
+        catalogue = agent_catalogue(self.catalogue) if stored.agent is not None else self.catalogue
         try:
-            regen = regenerate(stored, self._previous(session, parent), llm, self.catalogue, cite=self.cite)
+            regen = regenerate(stored, self._previous(session, parent), llm, catalogue, cite=self.cite)
+            cancel.check()  # stopped while generating: nothing is written (the transaction rolls back)
+        except cancel.Cancelled:
+            raise
         except RegenerationError as exc:
             log.warning("regeneration failed for project %s: %s", project.id, exc.message)
             return self._store_failure(session, project, stored, summary, parent, number, version_id,
@@ -277,8 +301,23 @@ class ProjectService:
         return Outcome("UPDATED", project, version, result=regen.result)
 
     def create(self, message: str, llm: LLMClient | None = None) -> Outcome:
-        """Decompose the request (503 if the LLM is down: nothing is stored), then store v1."""
+        """Plan and build v1 with the design agent (or, with DESIGN_AGENT=false, the decomposition flow).
+        503 if the LLM is down: nothing is stored."""
+        if get_settings().design_agent:
+            tools = self._tools()
+            plan, state = self._run_agent(message, [], llm, no_questions=False, tools=tools)
+            cancel.check()
+            with self.sessions.begin() as session:
+                project = Project(name=plan.project_name or UNTITLED, description=message)
+                session.add(project)
+                session.flush()
+                self._say(session, project, "user", message)
+                if state is None:
+                    return self._ask(session, project, plan.blocking_questions, plan, tools)
+                return self._agent_version(session, project, state, message, "Initial design", None, llm,
+                                           intent="create", lead=self._lead(plan), tools=tools)
         dec = self._decompose(message, [], llm)
+        cancel.check()
         with self.sessions.begin() as session:
             project = Project(name=dec.project_name or UNTITLED, description=message)
             session.add(project)
@@ -297,6 +336,13 @@ class ProjectService:
         with self.sessions() as session:
             project = self._project(session, project_id)
             current = self._current(session, project)
+            stored = StoredRequirements.model_validate(current.requirements) if current else None
+        if (stored.agent is not None) if stored else get_settings().design_agent:
+            return self._agent_message(project_id, message, current, stored, llm)
+
+        with self.sessions() as session:
+            project = self._project(session, project_id)
+            current = self._current(session, project)
             history = [{"role": m.role, "content": m.content} for m in self.messages(project_id)]
             if current is None:
                 dec = self._decompose(message, history, llm)
@@ -311,6 +357,7 @@ class ProjectService:
                     raise LLMUnavailable("The AI service is unavailable right now. Nothing was changed; "
                                          "please try again.") from exc
 
+        cancel.check()
         with self.sessions.begin() as session:
             project = self._project(session, project_id)
             self._say(session, project, "user", message)
@@ -348,6 +395,221 @@ class ProjectService:
             self._say(session, project, "assistant", f"{summary}: saved as version {version.version_number}.",
                       {"status": "UPDATED", "version_id": version.id, "impact": impact.model_dump(mode="json")})
             return Outcome("UPDATED", project, version, impact=impact, result=regen.result)
+
+    # ── design agent ─────────────────────────────────────────────────────────
+    @staticmethod
+    def _llm_down(exc: Exception) -> LLMUnavailable:
+        log.warning("design agent LLM call failed: %s", exc)
+        return LLMUnavailable("The AI service is unavailable right now. Nothing was changed; please try again.")
+
+    def _tools(self) -> ToolBox:
+        """Lookup tools for one user message (catalogue incl. uploads; datasheets only when citations are on)."""
+        return ToolBox(agent_catalogue(self.catalogue), datasheets=self.cite)
+
+    def _run_agent(self, message: str, history: list[dict], llm: LLMClient | None,
+                   no_questions: bool, tools: ToolBox | None = None) -> tuple[DesignPlan, AgentState | None]:
+        try:
+            return run_agent(message, history, llm, agent_catalogue(self.catalogue), no_questions=no_questions,
+                             tools=tools)
+        except LLMError as exc:
+            raise self._llm_down(exc) from exc
+
+    @staticmethod
+    def _with_trace(turn: TurnResult, tools: ToolBox | None) -> TurnResult:
+        if tools is None or not tools.trace:
+            return turn
+        lookups = [line[2:] for line in tools.evidence().splitlines()]
+        evidence = "" if tools.strict else "\n".join(tools.evidence_text)  # relaxed: looked-up numbers may be quoted
+        return turn.model_copy(update={"lookups": lookups, "trace": tools.trace_json(), "evidence_text": evidence})
+
+    @staticmethod
+    def _lead(plan: DesignPlan) -> str:
+        return f"Planned {plan.project_name}: {plan.plain_language_restatement or plan.goal_summary}".strip().rstrip(":")
+
+    def _reply(self, session: Session, project: Project, turn: TurnResult, llm: LLMClient | None,
+               data: dict) -> tuple[str, list[dict]]:
+        text = write_reply(turn, llm)
+        actions = [a.model_dump() for a in turn.next_steps]
+        self._say(session, project, "assistant", text, {**data, "intent": turn.intent, "next_actions": actions,
+                                                         "trace": turn.trace})
+        return text, actions
+
+    def _ask(self, session: Session, project: Project, questions: list[str], plan: DesignPlan | None = None,
+             tools: ToolBox | None = None) -> Outcome:
+        turn = self._with_trace(TurnResult(intent="clarify", question=" ".join(questions)), tools)
+        text, _ = self._reply(session, project, turn, None, {
+            "status": "NEEDS_CLARIFICATION", "questions": questions,
+            "plan": plan.model_dump(mode="json") if plan else None})
+        return Outcome("NEEDS_CLARIFICATION", project, question=text, extra={"questions": questions}, reply=text,
+                       intent="clarify", trace=turn.trace)
+
+    def _answer(self, session: Session, project: Project, turn: TurnResult, llm: LLMClient | None,
+                tools: ToolBox | None = None) -> Outcome:
+        turn = self._with_trace(turn, tools)
+        text, actions = self._reply(session, project, turn, llm, {"status": "ANSWERED"})
+        return Outcome("ANSWERED", project, reply=text, next_actions=actions, intent=turn.intent, trace=turn.trace)
+
+    def _labelled(self, result: GenerateResponse) -> list[LabelledPart]:
+        catalogue = agent_catalogue(self.catalogue)
+        out = []
+        for p in result.parts:
+            try:
+                name = catalogue.get(p.component_id).name
+            except KeyError:
+                name = p.component_id
+            out.append(LabelledPart(ref=p.ref or p.role, name=name, label=p.provenance or "VERIFIED"))
+        out += [LabelledPart(ref=i.ref, name=f"{i.generic_name} (not in catalogue)", label=i.provenance)
+                for i in result.off_catalogue]
+        return out
+
+    @staticmethod
+    def _built(result: GenerateResponse) -> str:
+        if result.mode == "template":
+            return f"Used the verified {str(result.project_type).replace('_', ' ')} template ({len(result.parts)} parts)."
+        off = len(result.off_catalogue)
+        wires = [c for c in result.wiring if not c.unresolved]
+        return (f"Chose {len(result.parts)} catalogue part(s)" + (f" and {off} part(s) not in the catalogue" if off else "")
+                + f", wired {len(wires)} connection(s)"
+                + (f" ({len(result.wiring) - len(wires)} still unresolved)" if len(wires) < len(result.wiring) else "")
+                + " and ran the rule checks.")
+
+    def _agent_version(self, session: Session, project: Project, state: AgentState, description: str, summary: str,
+                       parent: ProjectVersion | None, llm: LLMClient | None, intent: str, lead: str,
+                       assumption: str | None = None, old_state: AgentState | None = None,
+                       old_result: GenerateResponse | None = None, tools: ToolBox | None = None) -> Outcome:
+        """Store an agent state as a new version and write the reply."""
+        stored = StoredRequirements(decomposition=decomposition_of(state), agent=state, description=description)
+        version, regen, error = self._store(session, project, stored, summary, parent, llm)
+        if error:
+            text = f"That didn't work: {error['message']}." + (
+                f" Version {parent.version_number} is still current." if parent else "")
+            self._say(session, project, "assistant", text, {"status": "FAILED", "error": error, "intent": intent})
+            return Outcome("FAILED", project, version, error=error, reply=text, intent=intent)
+        result = regen.result
+        review = review_items(result.parts, result.wiring, result.checks, result.off_catalogue, state.review_notes)
+        status = result.design.status.value if result.design else None
+        impact = None
+        if parent is not None and old_state is not None:
+            impact = ChangeImpact(
+                summary=summary, changed_requirements=_plan_changes(old_state, state),
+                changed_components=component_changes(old_result.parts if old_result else [], result.parts),
+                rebuilt_artifacts=regen.rebuilt, reused_artifacts=regen.reused,
+                new_warnings=new_checks(old_result.checks if old_result else [], result.checks, "WARN"),
+                new_failures=new_checks(old_result.checks if old_result else [], result.checks, "FAIL"))
+        turn = TurnResult(intent=intent, done=[d for d in (lead, self._built(result)) if d], version=version.version_number,
+                          status=status, parts=self._labelled(result), needs_check=review, assumption=assumption,
+                          next_steps=default_actions(status, review))
+        turn = self._with_trace(turn, tools)
+        data = {"status": "UPDATED", "version_id": version.id, "rebuilt": regen.rebuilt, "design_status": status}
+        if impact is not None:
+            data["impact"] = impact.model_dump(mode="json")
+        text, actions = self._reply(session, project, turn, llm, data)
+        return Outcome("UPDATED", project, version, impact=impact, result=result, reply=text, next_actions=actions,
+                       intent=intent, trace=turn.trace)
+
+    def _agent_message(self, project_id: str, message: str, current: ProjectVersion | None,
+                       stored: StoredRequirements | None, llm: LLMClient | None) -> Outcome:
+        """One chat message in a design-agent project: classify, then change / answer / review / redirect."""
+        history = [{"role": m.role, "content": m.content} for m in self.messages(project_id)]
+        last = next((m for m in reversed(self.messages(project_id)) if m.role == "assistant"), None)
+        clarified = bool(last and isinstance(last.structured_data, dict)
+                         and last.structured_data.get("status") == "NEEDS_CLARIFICATION")
+        tools = self._tools()  # one lookup budget (20 calls, shared cache) for this whole message
+
+        if current is None or stored is None or stored.agent is None:  # still before v1: continue the creation chat
+            plan, state = self._run_agent(message, history, llm, no_questions=clarified, tools=tools)
+            cancel.check()
+            with self.sessions.begin() as session:
+                project = self._project(session, project_id)
+                self._say(session, project, "user", message)
+                if state is None:
+                    return self._ask(session, project, plan.blocking_questions, plan, tools)
+                if project.name == UNTITLED:
+                    project.name = plan.project_name or UNTITLED
+                assumption = plan.assumptions[-1] if clarified and plan.assumptions else None
+                return self._agent_version(session, project, state, " ".join([project.description, message]),
+                                           "Initial design", None, llm, intent="create", lead=self._lead(plan),
+                                           assumption=assumption, tools=tools)
+
+        state = stored.agent
+        with self.sessions() as session:
+            version = session.get(ProjectVersion, current.id)
+            result = self.result_of(version, self.artifacts_of(session, version.id))
+        summary = state_summary(state, result)
+        try:
+            intent = classify(message, summary, history[-6:], llm, forbid_question=clarified,
+                              fixture=pick_fixture("intent", message))
+        except LLMError as exc:
+            raise self._llm_down(exc) from exc
+        review = review_items(result.parts, result.wiring, result.checks, result.off_catalogue,
+                              state.review_notes) if result else list(state.review_notes)
+        status = result.design.status.value if result and result.design else None
+        budget = Budget()  # the agent's time budget covers everything this message does from here on
+
+        def reply_only(turn: TurnResult) -> Outcome:
+            cancel.check()
+            with self.sessions.begin() as session:
+                project = self._project(session, project_id)
+                self._say(session, project, "user", message)
+                return self._answer(session, project, turn, llm, tools)
+
+        if intent.clarification_question and not clarified:
+            cancel.check()
+            with self.sessions.begin() as session:
+                project = self._project(session, project_id)
+                self._say(session, project, "user", message)
+                return self._ask(session, project, [intent.clarification_question])
+
+        if intent.kind == "new_project":
+            return reply_only(TurnResult(intent="new_project", done=[
+                f"That sounds like a different device ({intent.restated or message}). This project stays as it is; "
+                "start a new project for it with the button below."],
+                next_steps=[NextAction(label="Start a new project", message=message, kind="new_project")]))
+
+        if intent.kind == "question":
+            try:
+                answer = answer_question(message, summary, llm, tools, budget)
+            except LLMError as exc:
+                raise self._llm_down(exc) from exc
+            if tools.conflicts:  # a question makes no version: say it here instead of in a review list
+                answer += "\n\n**Needs review**\n" + "\n".join(f"- {c}" for c in tools.conflicts)
+            return reply_only(TurnResult(intent="question", answer=answer or "I could not find an answer to that.",
+                                         next_steps=default_actions(status, review)[:2]))
+
+        instruction, rewire, assumption = intent.restated or message, False, intent.assumption
+        if intent.kind in ("report_problem", "improve"):
+            concerns = review + [f"{c.status} {c.rule_id}: {c.message}" for c in (result.checks if result else [])
+                                 if c.status in ("WARN", "UNKNOWN")]
+            try:
+                decision = decide_improvement(message, summary, concerns, llm, tools=tools, budget=budget)
+            except LLMError as exc:
+                raise self._llm_down(exc) from exc
+            if not decision.apply and decision.options:
+                return reply_only(TurnResult(
+                    intent=intent.kind, done=[decision.rationale or "I found a few ways to improve this design."],
+                    needs_check=concerns,
+                    next_steps=[NextAction(label=o.label, message=o.instruction) for o in decision.options[:3]]))
+            unresolved = bool(result and any(c.unresolved for c in result.wiring))
+            instruction = decision.instruction or "Fix the open review items."
+            rewire = decision.rewire or (intent.kind == "report_problem" and unresolved and "wir" in message.lower())
+            assumption = decision.rationale or assumption
+
+        try:
+            plan = revise_plan(state, instruction, llm, budget, tools=tools)
+            new_state = build(plan, llm, agent_catalogue(self.catalogue), previous=state, budget=budget,
+                              rewire=rewire, tools=tools)
+        except LLMError as exc:
+            raise self._llm_down(exc) from exc
+        cancel.check()
+        with self.sessions.begin() as session:
+            project = self._project(session, project_id)
+            self._say(session, project, "user", message)
+            parent = session.get(ProjectVersion, current.id)
+            if plan.project_name and plan.project_name != state.plan.project_name and project.name == state.plan.project_name:
+                project.name = plan.project_name
+            return self._agent_version(session, project, new_state, stored.description, instruction[:300], parent, llm,
+                                       intent=intent.kind, lead=f"Applied: {instruction}", assumption=assumption,
+                                       old_state=state, old_result=result, tools=tools)
 
     # ── read / rename / delete ───────────────────────────────────────────────
     def list_projects(self) -> list[Project]:
@@ -457,6 +719,8 @@ class ProjectService:
             wokwi_diagram=content["wokwi"]["diagram"], simulation_notes=content["wokwi"]["simulation_notes"],
             explanation=content["explanation"], notes=version.notes or [],
             unsupported=design.get("unsupported_requirements", []),
+            plan=(content.get("design") or {}).get("plan"),
+            off_catalogue=(content.get("design") or {}).get("off_catalogue", []),
         )
 
     def purge_files(self, project_id: str) -> None:
@@ -468,3 +732,16 @@ def _summary(change: ChangeRequest) -> str:
     target = f" {change.target}" if change.target and change.kind in ("set_parameter", "add_block") else ""
     value = "" if change.value is None else f" → {('on' if change.value else 'off') if isinstance(change.value, bool) else change.value}"
     return f"{change.kind.replace('_', ' ')}{target}{value}"
+
+
+def _plan_changes(old: AgentState, new: AgentState) -> list[str]:
+    """What changed between two agent states (plan fields, controller, template, parts)."""
+    a, b = old.plan.model_dump(mode="json"), new.plan.model_dump(mode="json")
+    changed = [f"plan.{k}" for k in a if a[k] != b.get(k)]
+    if old.controller_id != new.controller_id:
+        changed.append("controller")
+    if old.template_id != new.template_id:
+        changed.append("template")
+    if [(p.key, p.component_id) for p in old.parts] != [(p.key, p.component_id) for p in new.parts]:
+        changed.append("parts")
+    return changed

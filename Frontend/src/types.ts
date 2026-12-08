@@ -62,6 +62,10 @@ export interface Citation {
   source?: "curated" | "upload"; // "upload": user-uploaded datasheet, not reviewed
 }
 
+/** Trust label set by the design agent: VERIFIED (template / recipe), AI_PROPOSED (catalogue part, pins validated,
+ * rules run), AI_SUGGESTED (off-catalogue, partial data or unvalidated: a person must check it). */
+export type Provenance = "VERIFIED" | "AI_PROPOSED" | "AI_SUGGESTED";
+
 export interface SelectedPart {
   role: string;
   component_id: string;
@@ -71,6 +75,8 @@ export interface SelectedPart {
   citations: Citation[];
   alternatives: string[];
   warnings: string[];
+  provenance?: Provenance | null;
+  function?: string | null; // the plan function this part serves (design agent)
 }
 
 export interface Connection {
@@ -81,6 +87,44 @@ export interface Connection {
   net: string;
   unresolved?: boolean; // catalogue data could not build this wire: a human must check it
   reason?: string | null;
+  provenance?: Provenance | null;
+}
+
+/** A part the design needs that the catalogue does not have (never priced, no specs). */
+export interface OffCatalogueItem {
+  ref: string;
+  function: string;
+  generic_name: string;
+  why_needed: string;
+  typical_interface: string | null;
+  buy_search_keywords: string[];
+  cautions: string[];
+  quantity: number;
+  provenance: Provenance;
+}
+
+export interface PlanFunction {
+  name: string;
+  description: string;
+  capability_hint: string | null;
+}
+
+/** What the design agent understood from the request (Step A). */
+export interface DesignPlan {
+  project_name: string;
+  goal_summary: string;
+  plain_language_restatement: string;
+  functions: PlanFunction[];
+  behaviour: string;
+  power: string;
+  environment: string;
+  needs_wifi: boolean;
+  controller_preference: "esp32" | "arduino_uno" | null;
+  matches_template: ProjectType | null;
+  mains_requested: boolean;
+  safety_note: string | null;
+  assumptions: string[];
+  blocking_questions: string[];
 }
 
 export interface CheckResult {
@@ -116,11 +160,15 @@ export interface GenerateResponse {
   questions: string[];
   notes: string[];
   timings_ms: Record<string, number>;
-  mode?: "template" | "dynamic";
+  mode?: DesignMode;
   design?: HardwareDesign | null;
   firmware_note?: string | null;
   unsupported?: string[];
+  plan?: DesignPlan | null; // design agent only
+  off_catalogue?: OffCatalogueItem[]; // design agent only
 }
+
+export type DesignMode = "template" | "dynamic" | "agent";
 
 // ── design IR (Backend/app/design/models.py) ──────────────────────────────────
 export type DesignStatus =
@@ -152,7 +200,7 @@ export interface HardwareDesign {
   schema_version: number;
   project_name: string;
   description: string;
-  mode: "template" | "dynamic";
+  mode: DesignMode;
   template_id: ProjectType | null;
   controller_role: string;
   blocks: FunctionalBlock[];
@@ -170,7 +218,7 @@ export interface ProjectOut {
   id: string;
   name: string;
   description: string;
-  mode: "template" | "dynamic" | null;
+  mode: DesignMode | null;
   current_version_id: string | null;
   current_version_number: number | null;
   created_at: string;
@@ -216,7 +264,8 @@ export interface ChangeRequest {
 }
 
 export interface ChangeImpact {
-  requested: ChangeRequest;
+  requested: ChangeRequest | null; // structured change (earlier flow); null for design-agent changes
+  summary?: string; // the change in plain English (design agent)
   changed_requirements: string[];
   changed_components: { role: string; old: string | null; new: string | null }[];
   rebuilt_artifacts: string[];
@@ -225,13 +274,35 @@ export interface ChangeImpact {
   new_failures: CheckResult[];
 }
 
+/** A follow-up button suggested by the backend: "send" posts `message` to this project, "new_project" starts one. */
+export interface NextAction {
+  label: string;
+  message: string;
+  kind: "send" | "new_project";
+}
+
+/** One lookup the model made while deciding ("How I decided"); never contains hidden reasoning. */
+export interface TraceEntry {
+  step: string;
+  tool: "get_part" | "search_parts" | "ask_datasheet" | string;
+  args: Record<string, unknown>;
+  summary: string;
+  citations: { file: string; page: number }[];
+  error: boolean;
+  cached: boolean;
+}
+
 export interface Outcome {
-  status: "UPDATED" | "NEEDS_CLARIFICATION" | "FAILED";
+  status: "UPDATED" | "NEEDS_CLARIFICATION" | "FAILED" | "ANSWERED"; // ANSWERED: reply only, no new version
   project: ProjectOut;
   version: VersionOut | null;
   question: string | null;
   impact: ChangeImpact | null;
   error: { error_code: string; message: string; artifact_type?: string } | null;
+  reply?: string | null;
+  next_actions?: NextAction[];
+  intent?: string | null;
+  trace?: TraceEntry[];
 }
 
 export interface MessageOut {
@@ -243,6 +314,10 @@ export interface MessageOut {
     impact?: ChangeImpact;
     questions?: string[];
     error?: Outcome["error"];
+    next_actions?: NextAction[];
+    intent?: string;
+    design_status?: DesignStatus | null;
+    trace?: TraceEntry[];
   } | null;
   created_at: string;
 }

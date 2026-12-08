@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 
 from Backend.app.catalogue import Catalogue, default_catalogue
 from Backend.app.config import get_settings
+from Backend.app.design.agent import AgentState, assemble
 from Backend.app.design.decompose import generate_for
 from Backend.app.design.models import Decomposition
 from Backend.app.llm import LLMClient
@@ -54,6 +55,7 @@ class StoredRequirements(BaseModel):
     decomposition: Decomposition
     parameters: dict[str, int | float | bool | str] = Field(default_factory=dict)  # firmware overrides (Mode A)
     description: str = ""  # the user's original request
+    agent: AgentState | None = None  # design-agent decisions (None for template / Mode B projects made earlier)
 
     @property
     def wifi(self) -> bool:
@@ -91,6 +93,9 @@ def data_fingerprint(catalogue: Catalogue) -> str:
 def artifact_contents(stored: StoredRequirements, result: GenerateResponse) -> dict[str, Any]:
     """The content of each artifact, from one pipeline result."""
     design = result.design.model_dump(mode="json", include=DESIGN_PLAN_FIELDS) if result.design else {}
+    if result.plan is not None:  # design agent: the plan and off-catalogue items belong to the design artifact
+        design["plan"] = result.plan.model_dump(mode="json")
+        design["off_catalogue"] = [i.model_dump(mode="json") for i in result.off_catalogue]
     return {
         "requirements": stored.model_dump(mode="json"),
         "design": design,
@@ -113,6 +118,12 @@ def artifact_inputs(contents: dict[str, Any], stored: StoredRequirements, finger
     selection = {"mode": design.get("mode"), "template_id": design.get("template_id"),
                  "capabilities": [b.capability for b in dec.blocks], "controller": dec.controller_preference,
                  "wifi": wifi}
+    agent_wires: list = []
+    if stored.agent is not None:  # the agent's part choices and proposed wires are generator inputs too
+        agent = stored.agent
+        selection["agent"] = {"controller": agent.controller_id, "template": agent.template_id,
+                              "parts": [p.model_dump(mode="json", exclude={"reason"}) for p in agent.parts]}
+        agent_wires = [w.model_dump(mode="json") for w in agent.wires]
     # downstream generators read which part fills which role, never the reason text or citations
     parts = [{k: p[k] for k in ("role", "component_id", "ref", "quantity")} for p in contents["parts"]]
     pin_map, circuit = contents["pin_map"], contents["circuit"]
@@ -120,8 +131,8 @@ def artifact_inputs(contents: dict[str, Any], stored: StoredRequirements, finger
         "requirements": {"requirements": contents["requirements"]},
         "design": {"requirements": contents["requirements"], "data": fingerprint},
         "parts": {"selection": selection, "data": fingerprint},
-        "pin_map": {"parts": parts, "wifi": wifi, "data": fingerprint},
-        "circuit": {"parts": parts, "pin_map": pin_map, "data": fingerprint},
+        "pin_map": {"parts": parts, "wifi": wifi, "data": fingerprint, "agent_wires": agent_wires},
+        "circuit": {"parts": parts, "pin_map": pin_map, "data": fingerprint, "agent_wires": agent_wires},
         "checks": {"circuit": circuit, "parts": parts, "wifi": wifi, "data": fingerprint},
         "bom": {"parts": parts, "data": fingerprint},
         "wokwi": {"circuit": circuit, "parts": parts, "data": fingerprint},
@@ -212,8 +223,12 @@ def regenerate(stored: StoredRequirements, previous: dict[str, PreviousArtifact]
         return None
 
     try:
-        result = generator(stored.decomposition, llm, catalogue, cite=cite, description=stored.description,
-                           firmware_params=stored.parameters, explanation_cache=explanation_cache)
+        if stored.agent is not None:
+            result = assemble(stored.agent, llm, catalogue, cite=cite, description=stored.description,
+                              explanation_cache=explanation_cache)
+        else:
+            result = generator(stored.decomposition, llm, catalogue, cite=cite, description=stored.description,
+                               firmware_params=stored.parameters, explanation_cache=explanation_cache)
     except PipelineError as exc:
         step = exc.message.split(":", 1)[0].strip()
         raise RegenerationError(STEP_ARTIFACT.get(step, "design"), exc.error_code, exc.message, exc.status_code) from exc

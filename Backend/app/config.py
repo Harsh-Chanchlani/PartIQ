@@ -34,6 +34,26 @@ class Settings(BaseSettings):
     llm_model: str | None = None
     llm_timeout_seconds: float = 120.0
     llm_max_retries: int = 2
+    llm_think_max_tokens: int = 4096  # think(): Qwen3 thinking on (reasoning + answer)
+    llm_structured_max_tokens: int = 2048  # structured(): thinking off, JSON only
+    llm_probe_on_startup: bool = True  # live mode: check json_schema / tool calls / reasoning_content support
+
+    # Design agent (design/agent.py). Off = the earlier decomposition flow (Mode A/B) for new projects.
+    design_agent: bool = True
+    agent_budget_seconds: float = 120.0  # wall-clock budget for one agent run / one chat message (incl. lookups)
+    agent_think_max_tokens: int = 1536  # thinking budget per agent step (keeps a run near the time budget)
+    agent_max_revisions: int = 2
+    # lookup tools (design/tools.py): relaxed defaults for better answers; tighten for speed
+    agent_tool_calls_per_step: int = 15
+    agent_tool_calls_per_turn: int = 40
+    agent_tool_result_chars: int = 12000  # ≈ 3000 tokens per tool result
+    agent_passage_chars: int = 1200  # per datasheet passage
+    agent_datasheet_timeout_seconds: float = 30.0
+    # False (default): relaxed trust rules (citations to any page of a looked-up datasheet are kept, numbers found
+    # in lookups may appear in replies, datasheet/catalogue conflicts are review notes without forcing "needs
+    # review"). True: exact-page citations only, numbers only from the facts, conflicts force review.
+    agent_strict_trust: bool = False
+    preload_retrieval: bool = True  # load BGE-M3, Qdrant and the reranker in the background at API start
 
     # Vector store (set one of URL or PATH; used for datasheet citations)
     qdrant_url: str | None = None

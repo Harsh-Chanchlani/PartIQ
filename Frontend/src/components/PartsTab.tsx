@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { exportBomCsv, saveBlob } from "../api";
 import { inr, label, specText } from "../format";
-import type { Citation, Component, GenerateResponse, SelectedPart } from "../types";
+import type { Component, GenerateResponse, SelectedPart } from "../types";
+import CitationChip from "./Citation";
 import ErrorBox from "./ErrorBox";
+import Markdown from "./Markdown";
+import { OffCatalogueCard, ProvenanceBadge } from "./Provenance";
 
 interface Props {
   result: GenerateResponse;
@@ -18,23 +21,6 @@ const KEY_SPECS = [
   "logic_level", "vgs_th_max", "id_max_a", "vds_max", "if_a", "vrrm_v", "coil_voltage", "coil_current_ma",
   "resistance_nominal", "rated_current_ma", "max_current_a",
 ];
-
-function CitationChip({ citation }: { citation: Citation }) {
-  const uploaded = citation.source === "upload";
-  return (
-    <span className="group relative inline-block">
-      <span tabIndex={0} className={`cursor-help rounded-full border px-2 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-slate-400 ${uploaded
-        ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-300 bg-slate-50 text-slate-600"}`}>
-        {uploaded ? "uploaded " : "datasheet "}p.{citation.page}
-      </span>
-      <span role="tooltip" className="pointer-events-none invisible absolute bottom-full left-0 z-10 mb-1 w-72 rounded-md bg-slate-900 p-2 text-xs text-slate-100 shadow-lg group-hover:visible group-focus-within:visible">
-        <span className="mb-1 block font-medium text-slate-300">{citation.file}, page {citation.page}</span>
-        {uploaded && <span className="mb-1 block text-amber-300">Uploaded datasheet, not reviewed</span>}
-        {citation.text_snippet}
-      </span>
-    </span>
-  );
-}
 
 function TierBadge({ tier }: { tier?: Component["tier"] }) {
   if (tier === "B") return <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800" title="Some specs are missing: shown for reference only">B · partial data</span>;
@@ -55,22 +41,23 @@ function PartCard({ part, component, names }: { part: SelectedPart; component?: 
   return (
     <article className="rounded-lg border border-slate-200 bg-white p-4">
       <header className="mb-1 flex items-baseline justify-between gap-2">
-        <h3 className="font-medium">{component?.name ?? part.component_id}</h3>
-        <span className="font-mono text-xs text-slate-400">{part.ref}{part.quantity > 1 ? ` ×${part.quantity}` : ""}</span>
+        <h3 className="min-w-0 break-words font-medium">{component?.name ?? part.component_id}</h3>
+        <span className="shrink-0 font-mono text-xs text-slate-400">{part.ref}{part.quantity > 1 ? ` ×${part.quantity}` : ""}</span>
       </header>
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <span className="text-xs uppercase tracking-wide text-slate-500">{label(part.role)}</span>
+        <span className="text-xs uppercase tracking-wide text-slate-500">{part.function ?? label(part.role)}</span>
+        <ProvenanceBadge value={part.provenance} />
         {component && <TierBadge tier={component.tier} />}
       </div>
       {categoryPath(component) && <p className="mb-2 text-xs text-slate-500">{categoryPath(component)}</p>}
       <p className="mb-3 text-sm text-slate-700">{part.reason}</p>
       {specs.length === 0 && <p className="mb-3 text-xs text-slate-400">No key specs in the catalogue yet.</p>}
       {specs.length > 0 && (
-        <dl className="mb-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+        <dl className="mb-3 grid grid-cols-1 gap-x-4 gap-y-1 text-xs 2xl:grid-cols-2">
           {specs.map(([key, spec]) => (
-            <div key={key} className="flex justify-between gap-2 border-b border-slate-100 py-0.5">
-              <dt className="text-slate-500">{label(key)}</dt>
-              <dd className="text-right font-medium" title={spec.verified ? "verified from datasheet" : "not verified"}>
+            <div key={key} className="flex items-baseline justify-between gap-3 border-b border-slate-100 py-0.5">
+              <dt className="min-w-0 text-slate-500">{label(key)}</dt>
+              <dd className="shrink-0 text-right font-medium tabular-nums" title={spec.verified ? "verified from datasheet" : "not verified"}>
                 {specText(spec)}{spec.verified ? "" : " *"}
               </dd>
             </div>
@@ -99,6 +86,8 @@ export default function PartsTab({ result, catalogue }: Props) {
   const [error, setError] = useState<string | null>(null);
   const byId = new Map(catalogue.map((c) => [c.id, c]));
   const names = new Map(catalogue.map((c) => [c.id, c.name]));
+  // the design status is shown in the header and the Architecture tab; the rest read better as sentences
+  const notes = result.notes.filter((n) => !/^Design status:/.test(n));
 
   async function download() {
     setDownloading(true);
@@ -115,18 +104,22 @@ export default function PartsTab({ result, catalogue }: Props) {
   return (
     <div className="space-y-6">
       {result.explanation && (
-        <details className="rounded-md border border-slate-200 bg-white p-3 text-sm" open>
+        <details className="rounded-md border border-slate-200 bg-white p-4 text-sm" open>
           <summary className="cursor-pointer font-medium">Explanation</summary>
-          <p className="mt-2 whitespace-pre-wrap text-slate-700">{result.explanation}</p>
+          <Markdown text={result.explanation} className="mt-2 leading-relaxed text-slate-700" />
         </details>
       )}
-      {result.notes.length > 0 && (
-        <ul className="space-y-1 rounded-md border border-slate-200 bg-white p-3 text-sm text-slate-600">
-          {result.notes.map((n) => <li key={n}>{n}</li>)}
-        </ul>
+      {notes.length > 0 && (
+        <section className="rounded-md border border-slate-200 bg-white p-4 text-sm">
+          <h2 className="mb-1.5 font-medium">Notes</h2>
+          <ul className="list-disc space-y-1 pl-5 text-slate-600">
+            {notes.map((n) => <li key={n} className="break-words">{n}</li>)}
+          </ul>
+        </section>
       )}
       <div className="grid gap-3 xl:grid-cols-2">
         {result.parts.map((p) => <PartCard key={p.ref ?? p.role} part={p} component={byId.get(p.component_id)} names={names} />)}
+        {(result.off_catalogue ?? []).map((item) => <OffCatalogueCard key={item.ref} item={item} />)}
       </div>
       <p className="text-xs text-slate-400">* value not yet verified against the datasheet</p>
 
@@ -139,33 +132,42 @@ export default function PartsTab({ result, catalogue }: Props) {
           </button>
         </div>
         {error && <div className="mb-2"><ErrorBox message={error} onRetry={download} /></div>}
-        <table className="w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              <th className="px-3 py-2">Part</th><th className="px-3 py-2 text-right">Qty</th>
-              <th className="px-3 py-2 text-right">Unit</th><th className="px-3 py-2 text-right">Total</th>
-              <th className="px-3 py-2">Source</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.bom.map((line) => (
-              <tr key={line.component_id} className="border-t border-slate-100">
-                <td className="px-3 py-1.5">{line.name}</td>
-                <td className="px-3 py-1.5 text-right">{line.quantity}</td>
-                <td className="px-3 py-1.5 text-right">{inr(line.unit_price_inr)}</td>
-                <td className="px-3 py-1.5 text-right">{inr(line.line_total_inr)}</td>
-                <td className="px-3 py-1.5 text-xs text-slate-500">{line.price_source ?? "price unknown"}</td>
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table className="w-full min-w-[520px] text-sm">
+            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-3 py-2">Part</th><th className="w-14 px-3 py-2 text-right">Qty</th>
+                <th className="w-24 px-3 py-2 text-right">Unit</th><th className="w-24 px-3 py-2 text-right">Total</th>
+                <th className="w-40 px-3 py-2">Source</th>
               </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr className="border-t border-slate-200 font-medium">
-              <td className="px-3 py-2" colSpan={3}>Total{result.bom_partial ? " (partial: some prices unknown)" : ""}</td>
-              <td className="px-3 py-2 text-right">{inr(result.bom_total_inr)}</td>
-              <td />
-            </tr>
-          </tfoot>
-        </table>
+            </thead>
+            <tbody>
+              {result.bom.map((line) => {
+                const off = line.component_id.startsWith("off_catalogue:");
+                return (
+                  <tr key={line.component_id} className={`border-t border-slate-100 align-top ${off ? "bg-amber-50/50" : ""}`}>
+                    <td className="px-3 py-1.5">{off ? line.name.replace(/\s*\(not in catalogue, price unknown\)$/, "") : line.name}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{line.quantity}</td>
+                    <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums">{inr(line.unit_price_inr)}</td>
+                    <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums">{inr(line.line_total_inr)}</td>
+                    <td className="px-3 py-1.5 text-xs text-slate-500">
+                      {off ? <span className="text-amber-800">Not in catalogue · price unknown</span> : line.price_source ?? "price unknown"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr className="border-t border-slate-200 font-medium">
+                <td className="px-3 py-2" colSpan={3}>
+                  Total{result.bom_partial && <span className="ml-1 text-xs font-normal text-slate-500">(partial: some prices unknown)</span>}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{inr(result.bom_total_inr)}</td>
+                <td />
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       </section>
     </div>
   );

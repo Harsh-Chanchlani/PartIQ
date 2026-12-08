@@ -8,7 +8,7 @@ import json
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
 from Backend.app.llm import LLMClient, LLMError, get_llm
@@ -107,6 +107,23 @@ def ask_datasheet(body: AskIn, llm: LLMClient = Depends(get_llm)) -> dict:
         return qa.answer(body.component_id, body.question, llm, passages)
     except LLMError as exc:
         raise UploadProblem(503, "llm_unavailable", "The AI service is unavailable right now. Please try again.") from exc
+
+
+@router.get("/files/{filename}")
+def datasheet_file(filename: str, service: DatasheetService = Depends(get_datasheet_service)) -> FileResponse:
+    """A cited datasheet PDF by the file name used in citations (curated or uploaded), shown inline.
+    Link to a page with `#page=N`. Only plain *.pdf names; never a path."""
+    from Backend.app.config import get_settings
+
+    if "/" in filename or "\\" in filename or filename.startswith(".") or not filename.lower().endswith(".pdf"):
+        raise UploadProblem(404, "not_found", "No such datasheet file.")
+    curated = (get_settings().data_dir / "datasheets" / filename).resolve()
+    if curated.is_file() and curated.parent == (get_settings().data_dir / "datasheets").resolve():
+        return FileResponse(curated, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{filename}"'})
+    path = service.file_for_label(filename)
+    if path is None:
+        raise UploadProblem(404, "not_found", "No such datasheet file.")
+    return FileResponse(path, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{filename}"'})
 
 
 @router.get("/{datasheet_id}", response_model=DatasheetOut)

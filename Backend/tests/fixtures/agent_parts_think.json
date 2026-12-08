@@ -1,0 +1,31 @@
+{
+  "text": "Compared supply ranges before choosing: 4 x AA gives about 6 V. The Uno takes battery power on VIN; the ESP32 board needs 3.0-3.6 V on its module. PIR on 5 V, active buzzer, red LED with a 220 ohm resistor.",
+  "reasoning": "mock",
+  "tool_calls": [
+    {
+      "name": "get_part",
+      "args": {
+        "component_id": "arduino_uno_r3"
+      }
+    },
+    {
+      "name": "get_part",
+      "args": {
+        "component_id": "esp32_devkit_v1"
+      }
+    },
+    {
+      "name": "get_part",
+      "args": {
+        "component_id": "batt_4aa"
+      }
+    },
+    {
+      "name": "ask_datasheet",
+      "args": {
+        "component_id": "pir_hc_sr501",
+        "question": "supply voltage range"
+      }
+    }
+  ]
+}

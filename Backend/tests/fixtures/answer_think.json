@@ -1,0 +1,19 @@
+{
+  "text": "Yes, in this design: the HC-SR501 output is a digital high/low signal and the Uno reads it on a digital input pin (D2). Check the output level in the PIR datasheet before connecting it to a 3.3 V board; see the lookups below for the pages checked.",
+  "reasoning": "mock",
+  "tool_calls": [
+    {
+      "name": "ask_datasheet",
+      "args": {
+        "component_id": "pir_hc_sr501",
+        "question": "output high voltage level"
+      }
+    },
+    {
+      "name": "get_part",
+      "args": {
+        "component_id": "arduino_uno_r3"
+      }
+    }
+  ]
+}

@@ -79,7 +79,7 @@ class FakeLLM(LLMClient):
 
 
 def test_prompt_requirements():
-    for needle in ("beginner", "250 words", "power off; place parts; wire grounds", "wire signals; wire power; upload code; test",
+    for needle in ("beginner", "power off; place parts; wire grounds", "wire signals; wire power; upload code; test",
                    "FAIL or WARN", "Do not add any specification"):
         assert needle in SYSTEM_PROMPT
 

@@ -1,0 +1,85 @@
+{
+  "wires": [
+    {
+      "a": "power",
+      "a_pin": "+",
+      "b": "controller",
+      "b_pin": "VIN",
+      "net": "VBAT",
+      "signal": "power"
+    },
+    {
+      "a": "power",
+      "a_pin": "-",
+      "b": "controller",
+      "b_pin": "GND",
+      "net": "GND",
+      "signal": "ground"
+    },
+    {
+      "a": "detect_motion",
+      "a_pin": "VCC",
+      "b": "controller",
+      "b_pin": "+5V",
+      "net": "VCC_5V",
+      "signal": "power"
+    },
+    {
+      "a": "detect_motion",
+      "a_pin": "GND",
+      "b": "controller",
+      "b_pin": "GND",
+      "net": "GND",
+      "signal": "ground"
+    },
+    {
+      "a": "detect_motion",
+      "a_pin": "OUT",
+      "b": "controller",
+      "b_pin": "D2",
+      "net": "PIR_OUT",
+      "signal": "digital_in"
+    },
+    {
+      "a": "scare_sound",
+      "a_pin": "+",
+      "b": "controller",
+      "b_pin": "D8",
+      "net": "BUZZER",
+      "signal": "digital_out"
+    },
+    {
+      "a": "scare_sound",
+      "a_pin": "-",
+      "b": "controller",
+      "b_pin": "GND",
+      "net": "GND",
+      "signal": "ground"
+    },
+    {
+      "a": "controller",
+      "a_pin": "D9",
+      "b": "led_current_limit",
+      "b_pin": "1",
+      "net": "LED",
+      "signal": "digital_out"
+    },
+    {
+      "a": "led_current_limit",
+      "a_pin": "2",
+      "b": "flash_light",
+      "b_pin": "A",
+      "net": "LED_A",
+      "signal": null
+    },
+    {
+      "a": "flash_light",
+      "a_pin": "C",
+      "b": "controller",
+      "b_pin": "GND",
+      "net": "GND",
+      "signal": "ground"
+    }
+  ],
+  "notes": []
+}

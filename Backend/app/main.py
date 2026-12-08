@@ -53,6 +53,10 @@ log = logging.getLogger(__name__)
 async def lifespan(_: FastAPI):
     get_service()  # opens DATABASE_URL and creates the tables (metadata.create_all) at startup
     get_datasheet_service()  # marks uploads left in progress by a previous run as FAILED / INTERRUPTED
+    get_llm().probe_in_background()  # live mode: log json_schema / tool-call / reasoning support
+    from Backend.app.design.tools import preload_in_background
+
+    preload_in_background()  # BGE-M3 + Qdrant + reranker, so the first datasheet lookup does not time out
     yield
 
 

@@ -83,7 +83,7 @@ class HardwareDesign(BaseModel):
     schema_version: Literal[1] = SCHEMA_VERSION
     project_name: str
     description: str = ""
-    mode: Literal["template", "dynamic"]
+    mode: Literal["template", "dynamic", "agent"]
     template_id: ProjectType | None = None
     controller_role: str = "controller"
     blocks: list[FunctionalBlock] = Field(default_factory=list)

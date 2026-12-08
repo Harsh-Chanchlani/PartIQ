@@ -21,11 +21,10 @@ log = logging.getLogger(__name__)
 # Given the exact facts the explainer would see, return a stored explanation to reuse (or None).
 ExplanationCache = Callable[[dict], str | None]
 
-MAX_WORDS = 250
 _SPEC_NUMBER = re.compile(r"(\d+(?:\.\d+)?)\s*(mA|A|V|W|Ω|ohms?|kΩ|°C|mm|cm|ms|s)\b", re.IGNORECASE)
 
 SYSTEM_PROMPT = f"""You explain a small electronics project to a complete beginner.
-Use ONLY the facts in the JSON you are given. Write plain English, under {MAX_WORDS} words.
+Use ONLY the facts in the JSON you are given. Write plain English, as long as the facts need.
 
 Structure:
 1. One or two sentences on what the project does.
@@ -41,7 +40,7 @@ Reply with the explanation text only."""
 
 DYNAMIC_SYSTEM_PROMPT = f"""You explain a small electronics design to a complete beginner.
 This design was assembled automatically from catalogue parts; no firmware was generated for it.
-Use ONLY the facts in the JSON you are given. Write plain English, under {MAX_WORDS} words.
+Use ONLY the facts in the JSON you are given. Write plain English, as long as the facts need.
 
 Structure:
 1. One or two sentences on what the design does.

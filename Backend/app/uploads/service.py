@@ -120,6 +120,14 @@ class DatasheetService:
         return self.files_dir / f"{doc_hash}.pdf"
 
     # ── records ──────────────────────────────────────────────────────────────
+    def file_for_label(self, label: str) -> Path | None:
+        """The stored PDF of an indexed upload, found by the file label its citations carry (display_name)."""
+        with self.sessions() as session:
+            row = session.scalars(select(UploadedDatasheet).where(UploadedDatasheet.display_name == label)
+                                  .where(UploadedDatasheet.status == "DONE")).first()
+            path = self.path_of(row.doc_hash) if row else None
+        return path if path is not None and path.is_file() else None
+
     def recover_interrupted(self) -> int:
         """Mark records a previous process left in progress as FAILED / INTERRUPTED."""
         with self.sessions.begin() as session:

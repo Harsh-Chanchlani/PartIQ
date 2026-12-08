@@ -22,7 +22,8 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
       // JSON bodies only: a FormData upload must let the browser set its multipart boundary
       headers: { ...(typeof init?.body === "string" ? { "Content-Type": "application/json" } : {}), ...(init?.headers ?? {}) },
     });
-  } catch {
+  } catch (e) {
+    if ((e as Error)?.name === "AbortError") throw new ApiError("cancelled", "Stopped.", 0);
     throw new ApiError("network_error", "Cannot reach the ProtoPilot API. Is the backend running?", 0);
   }
   if (!response.ok) {
@@ -73,9 +74,21 @@ export async function exportFirmwareZip(projectType: ProjectType, firmware: Reco
 export const getCatalogueStatus = () => json<CatalogueStatus>("/api/catalogue/status");
 export const listProjects = () => json<ProjectOut[]>("/api/projects");
 export const getProject = (id: string) => json<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`);
-export const createProject = (message: string) => json<Outcome>("/api/projects", post({ message }));
-export const postProjectMessage = (id: string, message: string) =>
-  json<Outcome>(`/api/projects/${encodeURIComponent(id)}/messages`, post({ message }));
+/** A long request the user can stop: `requestId` goes in X-Request-Id, `signal` aborts the fetch. */
+export interface Stoppable { requestId?: string; signal?: AbortSignal }
+const stoppable = (body: unknown, s?: Stoppable): RequestInit => ({
+  ...post(body), signal: s?.signal, headers: s?.requestId ? { "X-Request-Id": s.requestId } : undefined,
+});
+
+export const createProject = (message: string, s?: Stoppable) => json<Outcome>("/api/projects", stoppable({ message }, s));
+export const postProjectMessage = (id: string, message: string, s?: Stoppable) =>
+  json<Outcome>(`/api/projects/${encodeURIComponent(id)}/messages`, stoppable({ message }, s));
+/** Tell the backend to stop a running request (it stops at its next step and saves nothing). */
+export const cancelRequest = (requestId: string) =>
+  json<{ cancelled: boolean }>(`/api/requests/${encodeURIComponent(requestId)}/cancel`, { method: "POST" });
+/** URL of a cited datasheet PDF, opened at the cited page. */
+export const datasheetUrl = (file: string, page?: number) =>
+  `${API_URL}/api/datasheets/files/${encodeURIComponent(file)}${page ? `#page=${page}` : ""}`;
 export const getProjectMessages = (id: string) =>
   json<MessageOut[]>(`/api/projects/${encodeURIComponent(id)}/messages`);
 export const renameProject = (id: string, name: string) =>

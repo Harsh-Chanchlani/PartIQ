@@ -6,6 +6,7 @@ import ReactFlow, {
 import "reactflow/dist/style.css";
 import { NET_COLOUR, netKind } from "../format";
 import type { Component, Connection, GenerateResponse } from "../types";
+import { ProvenanceBadge } from "./Provenance";
 
 interface Props {
   result: GenerateResponse;
@@ -86,6 +87,8 @@ function layout(result: GenerateResponse, names: Map<string, string>): { nodes: 
 export default function WiringTab({ result, catalogue }: Props) {
   const names = useMemo(() => new Map(catalogue.map((c) => [c.id, c.name])), [catalogue]);
   const { nodes, edges } = useMemo(() => layout(result, names), [result, names]);
+  const labelled = result.wiring.some((c) => c.provenance);
+  const unresolved = result.wiring.some((c) => c.unresolved);
 
   return (
     <div className="space-y-5">
@@ -113,7 +116,8 @@ export default function WiringTab({ result, catalogue }: Props) {
       <table className="w-full rounded-lg border border-slate-200 bg-white text-sm">
         <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
           <tr><th className="px-3 py-2">From</th><th className="px-3 py-2">To</th><th className="px-3 py-2">Net</th>
-            {result.wiring.some((c) => c.unresolved) && <th className="px-3 py-2">Status</th>}</tr>
+            {labelled && <th className="px-3 py-2">Source</th>}
+            {unresolved && <th className="px-3 py-2">Status</th>}</tr>
         </thead>
         <tbody className="font-mono text-xs">
           {result.wiring.map((c, i) => (
@@ -126,7 +130,8 @@ export default function WiringTab({ result, catalogue }: Props) {
                   {c.net}
                 </span>
               </td>
-              {result.wiring.some((w) => w.unresolved) && (
+              {labelled && <td className="px-3 py-1.5 font-sans"><ProvenanceBadge value={c.provenance} /></td>}
+              {unresolved && (
                 <td className="px-3 py-1.5 font-sans text-amber-800">{c.unresolved ? `UNRESOLVED: ${c.reason ?? "no catalogue data"}` : "ok"}</td>
               )}
             </tr>

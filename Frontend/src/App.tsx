@@ -13,7 +13,7 @@ import PartsTab from "./components/PartsTab";
 import ProjectSidebar, { ModeBadge } from "./components/ProjectSidebar";
 import VersionsTab from "./components/VersionsTab";
 import WiringTab from "./components/WiringTab";
-import type { AIHealth, Component, GenerateResponse, Outcome, ProjectDetail, ProjectOut, VersionOut } from "./types";
+import type { AIHealth, Component, DesignStatus, GenerateResponse, Outcome, ProjectDetail, ProjectOut, VersionOut } from "./types";
 
 type Mode = "describe" | "inventory";
 type Tab = "parts" | "wiring" | "checks" | "code" | "architecture" | "versions";
@@ -66,6 +66,18 @@ function StatusDot() {
       {label}
     </span>
   );
+}
+
+/** Design status in the project header: Completed (green) or Needs review (amber); nothing for other states. */
+function DesignStatusBadge({ status }: { status?: DesignStatus | null }) {
+  if (status === "COMPLETED") {
+    return <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800">Completed</span>;
+  }
+  if (status === "NEEDS_HUMAN_REVIEW") {
+    return <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900"
+      title="Some parts or wires are AI-suggested, unresolved or fail a check: see the Architecture tab">Needs review</span>;
+  }
+  return null;
 }
 
 export default function App() {
@@ -208,6 +220,7 @@ export default function App() {
               <span className="truncate font-medium" title={project.name}>{project.name}</span>
               <ModeBadge mode={project.mode} />
               {project.current_version_number != null && <span className="text-xs text-slate-500">v{project.current_version_number}</span>}
+              <DesignStatusBadge status={current?.design?.status} />
             </div>
           )}
           {/* Chat stays mounted so a half-typed message survives switching modes. */}
