@@ -60,6 +60,11 @@ CATEGORIES = {
     "microcontroller", "soil_sensor", "distance_sensor", "level_switch", "motion_sensor",
     "pump", "buzzer", "led", "resistor", "mosfet", "mosfet_module", "relay_module",
     "diode", "power_supply", "battery", "breadboard", "jumper_set",
+    # catalogue expansion (data/raw/catalogue_additions.xlsx)
+    "servo", "temp_humidity_sensor", "temperature_sensor", "touch_sensor", "button", "display",
+    "buck_converter", "regulator", "light_sensor", "env_sensor", "pressure_sensor", "led_strip",
+    "level_shifter", "capacitor", "fan", "transistor", "reed_switch", "charger", "battery_holder",
+    "solar_panel", "audio_module", "speaker",
 }
 PIN_KINDS = {
     "power_in", "power_out", "gnd", "analog_out", "digital_out", "digital_in",
@@ -75,7 +80,7 @@ FORM_FACTORS = {"dev_board", "module", "bare_ic", "passive", "mechanical", "powe
 TIERS = {"A", "B", "C"}
 INTERFACES = {
     "analog_sensor", "digital_sensor", "digital_output", "led", "i2c_module", "onewire", "ultrasonic",
-    "switched_load", "servo", "power", "passive", "controller", "none",
+    "switched_load", "servo", "power", "passive", "controller", "uart_module", "none",
 }
 CAPABILITIES_FILE = Path(__file__).resolve().parents[1] / "data" / "capabilities.yaml"
 

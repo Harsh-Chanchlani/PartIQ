@@ -25,14 +25,21 @@ def test_by_capability_defaults_to_tier_a():
 
 
 def test_by_capability_other_tiers():
-    assert [c.id for c in CAT.by_capability("sense.temperature", tier="B")] == ["test_partial_temp"]
-    assert len(CAT.by_capability("sense.temperature", tier=None)) == 4
-    assert CAT.by_capability("comm.bluetooth") == []
+    tier_b = [c.id for c in CAT.by_capability("sense.temperature", tier="B")]
+    assert [i for i in tier_b if i.startswith("test_")] == ["test_partial_temp"]
+    assert {"dht22", "ds18b20_probe", "bme280_module", "bmp280_module"} <= set(tier_b)  # shipped Tier B sensors
+    assert len([c for c in CAT.by_capability("sense.temperature", tier=None) if c.id.startswith("test_")]) == 4
+    assert [c.id for c in CAT.by_capability("comm.bluetooth")] == ["esp32_devkit_v1"]
 
 
-def test_shipped_parts_have_no_capabilities_yet():
-    """The 20 shipped parts predate the capabilities column: tier A, no capabilities."""
-    assert all(c.tier == "A" and c.capabilities == [] for c in SHIPPED.all())
+def test_shipped_tiers_and_capabilities():
+    """The 20 original parts stay Tier A (now with capabilities); the 32 expansion parts start as Tier B."""
+    original = {"esp32_devkit_v1", "arduino_uno_r3", "soil_cap_v12", "hc_sr04", "float_switch", "pir_hc_sr501",
+                "pump_mini_5v", "buzzer_active_5v", "led_5mm_red", "res_220", "res_1k_2k", "res_10k", "irlz44n",
+                "irf520_module", "relay_1ch_5v", "diode_1n4007", "psu_5v_2a", "batt_4aa", "breadboard_830", "jumper_set"}
+    assert all((c.tier == "A") == (c.id in original) for c in SHIPPED.all())
+    assert SHIPPED.get("pir_hc_sr501").capabilities == ["sense.motion"]
+    assert all(c.tier == "B" for c in SHIPPED.all() if c.id not in original)
 
 
 # ── search ───────────────────────────────────────────────────────────────────

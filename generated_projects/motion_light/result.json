@@ -243,14 +243,38 @@
     },
     {
       "rule_id": "R10_unconnected_pins",
-      "status": "UNKNOWN",
+      "status": "PASS",
       "components": [
-        "LED1",
-        "PIR1",
-        "R1",
+        "LED1"
+      ],
+      "message": "LED1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "PIR1"
+      ],
+      "message": "PIR1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "R1"
+      ],
+      "message": "R1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
         "U1"
       ],
-      "message": "missing spec: required_pins on LED1 (led_5mm_red), PIR1 (pir_hc_sr501), R1 (res_220), U1 (esp32_devkit_v1)",
+      "message": "U1: all required pins connected",
       "fix": null
     },
     {
@@ -380,15 +404,165 @@
   "questions": [],
   "notes": [],
   "timings_ms": {
-    "template": 1.3,
+    "template": 1.2,
     "select": 0.0,
     "pins": 0.1,
     "circuit": 0.0,
     "checks": 0.2,
-    "firmware": 1.5,
+    "firmware": 1.1,
     "wokwi": 0.0,
     "bom": 0.0,
-    "explain": 0.5,
-    "total": 3.6
-  }
+    "explain": 0.2,
+    "total": 2.8
+  },
+  "mode": "template",
+  "design": {
+    "schema_version": 1,
+    "project_name": "Motion-activated light",
+    "description": "Staircase light that turns on when someone walks past",
+    "mode": "template",
+    "template_id": "motion_light",
+    "controller_role": "controller",
+    "blocks": [
+      {
+        "id": "motion",
+        "label": "Motion",
+        "capability": "sense.motion",
+        "role_id": null,
+        "notes": []
+      },
+      {
+        "id": "light",
+        "label": "Light output",
+        "capability": "act.light",
+        "role_id": null,
+        "notes": []
+      }
+    ],
+    "roles": [
+      {
+        "role_id": "controller",
+        "ref": "U1",
+        "capability": null,
+        "interface": "controller",
+        "category": "microcontroller",
+        "selected_component_id": "esp32_devkit_v1",
+        "candidates": [
+          "esp32_devkit_v1",
+          "arduino_uno_r3"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "motion_sensor",
+        "ref": "PIR1",
+        "capability": null,
+        "interface": "digital_sensor",
+        "category": "motion_sensor",
+        "selected_component_id": "pir_hc_sr501",
+        "candidates": [
+          "pir_hc_sr501"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "led",
+        "ref": "LED1",
+        "capability": null,
+        "interface": "led",
+        "category": "led",
+        "selected_component_id": "led_5mm_red",
+        "candidates": [
+          "led_5mm_red"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "led_resistor",
+        "ref": "R1",
+        "capability": null,
+        "interface": "passive",
+        "category": "resistor",
+        "selected_component_id": "res_220",
+        "candidates": [
+          "res_220"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      }
+    ],
+    "connections": [
+      {
+        "from_ref": "PIR1",
+        "from_pin": "VCC",
+        "to_ref": "U1",
+        "to_pin": "VIN",
+        "net": "VCC_5V",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "PIR1",
+        "from_pin": "GND",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "PIR1",
+        "from_pin": "OUT",
+        "to_ref": "U1",
+        "to_pin": "GPIO4",
+        "net": "MOTION",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "R1",
+        "from_pin": "1",
+        "to_ref": "U1",
+        "to_pin": "GPIO13",
+        "net": "LIGHT",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "R1",
+        "from_pin": "2",
+        "to_ref": "LED1",
+        "to_pin": "A",
+        "net": "LED_ANODE",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "LED1",
+        "from_pin": "C",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      }
+    ],
+    "pin_map": {
+      "MOTION": "GPIO4",
+      "LIGHT": "GPIO13"
+    },
+    "unsupported_requirements": [],
+    "assumptions": [],
+    "open_questions": [],
+    "status": "VALIDATED_WITH_WARNINGS"
+  },
+  "firmware_note": null,
+  "unsupported": []
 }

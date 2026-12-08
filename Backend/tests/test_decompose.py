@@ -43,7 +43,9 @@ def test_enum_is_capabilities_offered_by_tier_a_parts():
     offered = offered_capabilities(CAT)
     assert "sense.soil_moisture" in offered and "comm.wifi" in offered
     assert "sense.pressure" not in offered  # only a Tier B part offers it
-    assert offered_capabilities() == []  # shipped catalogue: no capability column yet
+    shipped = offered_capabilities()  # shipped catalogue: capabilities of the Tier A parts only
+    assert {"sense.soil_moisture", "sense.motion", "act.pump_water", "comm.wifi"} <= set(shipped)
+    assert "sense.temperature" not in shipped  # temperature sensors are Tier B until reviewed
 
 
 def test_reply_schema_rejects_capabilities_outside_the_enum():

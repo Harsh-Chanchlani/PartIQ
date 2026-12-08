@@ -424,18 +424,74 @@
     },
     {
       "rule_id": "R10_unconnected_pins",
-      "status": "UNKNOWN",
+      "status": "PASS",
       "components": [
-        "D1",
-        "M1",
-        "PS1",
-        "Q1",
-        "R1",
-        "R2",
-        "S1",
+        "D1"
+      ],
+      "message": "D1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "M1"
+      ],
+      "message": "M1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "PS1"
+      ],
+      "message": "PS1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "Q1"
+      ],
+      "message": "Q1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "R1"
+      ],
+      "message": "R1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "R2"
+      ],
+      "message": "R2: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "S1"
+      ],
+      "message": "S1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
         "U1"
       ],
-      "message": "missing spec: required_pins on D1 (diode_1n4007), M1 (pump_mini_5v), PS1 (psu_5v_2a), Q1 (irlz44n), R1 (res_220), R2 (res_10k), S1 (soil_cap_v12), U1 (esp32_devkit_v1)",
+      "message": "U1: all required pins connected",
       "fix": null
     },
     {
@@ -572,15 +628,291 @@
     "Cannot confirm the ₹1500 budget: 8 part(s) have no price yet (known so far ₹0)."
   ],
   "timings_ms": {
-    "template": 2.9,
+    "template": 3.0,
     "select": 0.1,
     "pins": 0.1,
     "circuit": 0.0,
     "checks": 0.4,
-    "firmware": 2.4,
+    "firmware": 2.0,
     "wokwi": 0.4,
     "bom": 0.1,
-    "explain": 0.6,
-    "total": 7.0
-  }
+    "explain": 0.4,
+    "total": 6.5
+  },
+  "mode": "template",
+  "design": {
+    "schema_version": 1,
+    "project_name": "Automatic irrigation",
+    "description": "Water one potted plant when the soil is dry; Send a notification over Wi-Fi",
+    "mode": "template",
+    "template_id": "irrigation",
+    "controller_role": "controller",
+    "blocks": [
+      {
+        "id": "soil_moisture",
+        "label": "Soil moisture",
+        "capability": "sense.soil_moisture",
+        "role_id": null,
+        "notes": []
+      },
+      {
+        "id": "pump_water",
+        "label": "Pump water",
+        "capability": "act.pump_water",
+        "role_id": null,
+        "notes": []
+      },
+      {
+        "id": "wifi",
+        "label": "Wi-Fi",
+        "capability": "comm.wifi",
+        "role_id": null,
+        "notes": []
+      }
+    ],
+    "roles": [
+      {
+        "role_id": "controller",
+        "ref": "U1",
+        "capability": null,
+        "interface": "controller",
+        "category": "microcontroller",
+        "selected_component_id": "esp32_devkit_v1",
+        "candidates": [
+          "esp32_devkit_v1"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "moisture_sensor",
+        "ref": "S1",
+        "capability": null,
+        "interface": "analog_sensor",
+        "category": "soil_sensor",
+        "selected_component_id": "soil_cap_v12",
+        "candidates": [
+          "soil_cap_v12"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "pump",
+        "ref": "M1",
+        "capability": null,
+        "interface": "switched_load",
+        "category": "pump",
+        "selected_component_id": "pump_mini_5v",
+        "candidates": [
+          "pump_mini_5v"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "driver",
+        "ref": "Q1",
+        "capability": null,
+        "interface": "passive",
+        "category": "mosfet",
+        "selected_component_id": "irlz44n",
+        "candidates": [
+          "irlz44n",
+          "irf520_module"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "gate_resistor",
+        "ref": "R1",
+        "capability": null,
+        "interface": "passive",
+        "category": "resistor",
+        "selected_component_id": "res_220",
+        "candidates": [
+          "res_220"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "gate_pulldown",
+        "ref": "R2",
+        "capability": null,
+        "interface": "passive",
+        "category": "resistor",
+        "selected_component_id": "res_10k",
+        "candidates": [
+          "res_10k"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "flyback",
+        "ref": "D1",
+        "capability": null,
+        "interface": "passive",
+        "category": "diode",
+        "selected_component_id": "diode_1n4007",
+        "candidates": [
+          "diode_1n4007"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "power",
+        "ref": "PS1",
+        "capability": null,
+        "interface": "power",
+        "category": "power_supply",
+        "selected_component_id": "psu_5v_2a",
+        "candidates": [
+          "psu_5v_2a"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      }
+    ],
+    "connections": [
+      {
+        "from_ref": "S1",
+        "from_pin": "VCC",
+        "to_ref": "U1",
+        "to_pin": "3V3",
+        "net": "VCC_LOGIC",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "S1",
+        "from_pin": "GND",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "S1",
+        "from_pin": "AOUT",
+        "to_ref": "U1",
+        "to_pin": "GPIO32",
+        "net": "MOISTURE",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "R1",
+        "from_pin": "1",
+        "to_ref": "U1",
+        "to_pin": "GPIO4",
+        "net": "PUMP_CTRL",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "R1",
+        "from_pin": "2",
+        "to_ref": "Q1",
+        "to_pin": "G",
+        "net": "GATE",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "R2",
+        "from_pin": "1",
+        "to_ref": "Q1",
+        "to_pin": "G",
+        "net": "GATE",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "R2",
+        "from_pin": "2",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "Q1",
+        "from_pin": "S",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "Q1",
+        "from_pin": "D",
+        "to_ref": "M1",
+        "to_pin": "-",
+        "net": "PUMP_NEG",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "M1",
+        "from_pin": "+",
+        "to_ref": "PS1",
+        "to_pin": "V+",
+        "net": "PUMP_POS",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "D1",
+        "from_pin": "Cathode",
+        "to_ref": "M1",
+        "to_pin": "+",
+        "net": "PUMP_POS",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "D1",
+        "from_pin": "Anode",
+        "to_ref": "M1",
+        "to_pin": "-",
+        "net": "PUMP_NEG",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "PS1",
+        "from_pin": "GND",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      }
+    ],
+    "pin_map": {
+      "MOISTURE": "GPIO32",
+      "PUMP_CTRL": "GPIO4"
+    },
+    "unsupported_requirements": [],
+    "assumptions": [],
+    "open_questions": [],
+    "status": "VALIDATED_WITH_WARNINGS"
+  },
+  "firmware_note": null,
+  "unsupported": []
 }

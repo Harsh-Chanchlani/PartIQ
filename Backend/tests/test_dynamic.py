@@ -116,11 +116,11 @@ def test_role_without_tier_a_part_needs_review_and_suggests_tier_b():
     result = run(dec("sense.pressure", "sense.light"))
     roles = {r.role_id: r for r in result.design.roles}
     assert roles["pressure"].selection_status == "NO_TIER_A_MATCH"
-    assert roles["pressure"].suggestions == ["test_pressure_partial"]
+    assert roles["pressure"].suggestions == ["bme280_module", "bmp280_module", "test_pressure_partial"]
     assert roles["light"].selection_status == "SELECTED"  # the rest still goes ahead
     assert result.design.status == DesignStatus.NEEDS_HUMAN_REVIEW
     assert statuses(result, "R13") == {"WARN"}
-    assert "partial-data options: test_pressure_partial" in result.explanation  # stated plainly
+    assert "partial-data options: bme280_module, bmp280_module, test_pressure_partial" in result.explanation
 
 
 def test_too_many_analog_sensors_is_a_clear_error():

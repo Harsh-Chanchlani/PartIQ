@@ -208,9 +208,10 @@ def test_r09_budget_pass_and_fail():
 # ── R10 unconnected pins ─────────────────────────────────────────────────────
 def test_r10_required_pins():
     circuit = [w("S1.VCC", "U1.3V3", "VCC"), w("S1.GND", "U1.GND", "GND")]
-    parts = {"U1": ESP32, "S1": with_specs(SOIL, required_pins=("VCC, GND, AOUT", None))}
+    esp = ESP32.model_copy(update={"specs": {k: v for k, v in ESP32.specs.items() if k != "required_pins"}})
+    parts = {"U1": esp, "S1": with_specs(SOIL, required_pins=("VCC, GND, AOUT", None))}
     found = {r.status: r for r in results(circuit, parts, "R10_unconnected_pins")}
     assert "AOUT" in found["WARN"].message
-    assert "UNKNOWN" in found and "U1 (esp32_devkit_v1)" in found["UNKNOWN"].message  # ESP32 has no required_pins spec
+    assert "UNKNOWN" in found and "U1 (esp32_devkit_v1)" in found["UNKNOWN"].message  # required_pins removed above
     full = circuit + [w("S1.AOUT", "U1.GPIO32", "MOISTURE")]
     assert "PASS" in statuses(full, parts, "R10_unconnected_pins")

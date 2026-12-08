@@ -128,4 +128,7 @@ def test_capabilities_yaml_has_required_ids_with_labels():
         "sense.distance", "sense.motion", "sense.water_level", "sense.touch", "sense.button",
         "act.pump_water", "act.rotate_servo", "act.sound_alert", "act.light", "act.display_text",
         "comm.wifi", "comm.bluetooth",
+        # catalogue expansion
+        "sense.door_open", "act.cool", "act.play_sound", "act.switch_load", "power.battery", "power.adapter",
+        "power.charge", "power.solar", "power.regulate", "util.level_shift",
     }

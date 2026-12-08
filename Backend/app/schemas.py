@@ -22,7 +22,7 @@ Tier = Literal["A", "B", "C"]  # A: complete data, auto-selectable; B: partial d
 FormFactor = Literal["dev_board", "module", "bare_ic", "passive", "mechanical", "power_module"]
 Interface = Literal[
     "analog_sensor", "digital_sensor", "digital_output", "led", "i2c_module", "onewire", "ultrasonic",
-    "switched_load", "servo", "power", "passive", "controller", "none",
+    "switched_load", "servo", "power", "passive", "controller", "uart_module", "none",
 ]
 
 SNIPPET_MAX_CHARS = 300
