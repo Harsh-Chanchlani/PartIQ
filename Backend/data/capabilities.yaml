@@ -18,3 +18,13 @@
 - {id: act.display_text,    label: Display text,       description: Shows text or numbers on a display.}
 - {id: comm.wifi,           label: Wi-Fi,              description: Connects to a Wi-Fi network.}
 - {id: comm.bluetooth,      label: Bluetooth,          description: Connects over Bluetooth.}
+- {id: sense.door_open,     label: Door open,          description: Detects a door or window opening (e.g. reed switch and magnet).}
+- {id: act.cool,            label: Cooling (fan),      description: Moves air with a small low-voltage DC fan.}
+- {id: act.play_sound,      label: Play sound,         description: Plays recorded sounds or music through a speaker.}
+- {id: act.switch_load,     label: Switch a load,      description: Switches a separate low-voltage DC load on and off (e.g. relay).}
+- {id: power.battery,       label: Battery power,      description: Powers the project from batteries.}
+- {id: power.adapter,       label: Adapter power,      description: Powers the project from a DC wall adapter or USB supply.}
+- {id: power.charge,        label: Battery charging,   description: Charges a rechargeable Li-ion cell safely.}
+- {id: power.solar,         label: Solar power,        description: Collects power from a small solar panel.}
+- {id: power.regulate,      label: Voltage regulation, description: Converts one DC voltage to another (buck or linear regulator).}
+- {id: util.level_shift,    label: Level shifting,     description: Translates logic signals between 3.3 V and 5 V parts.}

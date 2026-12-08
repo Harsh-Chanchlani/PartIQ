@@ -48,7 +48,7 @@ def test_every_generated_entry_validates():
     catalogue, errors = gen.build_catalogue(gen.read_xlsx_sheets(WORKBOOK))
     assert errors == []
     components = [Component.model_validate(c) for c in catalogue["components"]]
-    assert len(components) == 20
+    assert len(components) == 52
     # categories are the generator's slugs
     assert {c.category for c in components} <= gen.CATEGORIES
 

@@ -51,7 +51,7 @@ def test_every_routed_fixture_exists():
 
 def test_overlay_is_off_by_default_and_opt_in(monkeypatch):
     assert catalogue.overlay_path() is None
-    assert not any(c.capabilities for c in catalogue.default_catalogue().all())
+    assert not any(c.id.startswith("test_") for c in catalogue.default_catalogue().all())
     monkeypatch.setenv("CATALOGUE_OVERLAY", "tests/fixtures/modeb_overlay.json")
     get_settings.cache_clear()
     catalogue.default_catalogue.cache_clear()
@@ -64,7 +64,7 @@ def test_overlay_is_off_by_default_and_opt_in(monkeypatch):
 
 def test_catalogue_status_on_the_real_catalogue():
     assert TestClient(app).get("/api/catalogue/status").json() == {
-        "components": 20, "with_capabilities": 0, "demo_overlay": False}
+        "components": 52, "with_capabilities": 35, "demo_overlay": False}
 
 
 def test_mock_service_routes_messages_to_fixtures(tmp_path, monkeypatch):

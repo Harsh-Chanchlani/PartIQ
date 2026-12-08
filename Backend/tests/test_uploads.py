@@ -280,7 +280,8 @@ def test_new_part_is_tier_b_in_search_and_never_selected(env):
     svc.upload(make_pdf(tmp_path / "a.pdf", 1), "a.pdf", new_part=NEW_PART)
     [uploaded] = svc.uploaded_components()
     assert (uploaded.id, uploaded.tier, uploaded.origin) == ("bme280_breakout", "B", "upload")
-    [hit] = CAT.search("bme280", extra=svc.uploaded_components())
+    hits = CAT.search("bme280", extra=svc.uploaded_components())  # the catalogue now has its own bme280_module
+    [hit] = [h for h in hits if h.origin == "upload"]
     assert hit.tier == "B" and hit.partial_data and hit.label == "uploaded — unreviewed"
     tree = CAT.tree(extra=svc.uploaded_components())
     assert tree["soil_sensor"]["general"]["bme280_breakout"][0].origin == "upload"
@@ -378,7 +379,8 @@ def test_api_search_and_tree_include_uploaded_parts(api):
     client_http, svc, _, _, tmp_path = api
     client_http.post("/api/datasheets", files={"file": ("a.pdf", make_pdf(tmp_path / "a.pdf", 1), "application/pdf")},
                      data={"new_part": NEW_PART.model_dump_json()})
-    [hit] = client_http.get("/api/components/search", params={"q": "bme280"}).json()
+    hits = client_http.get("/api/components/search", params={"q": "bme280"}).json()
+    [hit] = [h for h in hits if h["origin"] == "upload"]
     assert hit["origin"] == "upload" and hit["tier"] == "B" and hit["label"] == "uploaded — unreviewed"
     assert "bme280_breakout" in client_http.get("/api/components/tree").json()["soil_sensor"]["general"]
     assert all(c["id"] != "bme280_breakout" for c in client_http.get("/api/components").json())  # not in the catalogue

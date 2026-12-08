@@ -303,15 +303,47 @@
     },
     {
       "rule_id": "R10_unconnected_pins",
-      "status": "UNKNOWN",
+      "status": "PASS",
       "components": [
-        "BZ1",
-        "LED1",
-        "R1",
-        "U1",
+        "BZ1"
+      ],
+      "message": "BZ1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "LED1"
+      ],
+      "message": "LED1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "R1"
+      ],
+      "message": "R1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
+        "U1"
+      ],
+      "message": "U1: all required pins connected",
+      "fix": null
+    },
+    {
+      "rule_id": "R10_unconnected_pins",
+      "status": "PASS",
+      "components": [
         "US1"
       ],
-      "message": "missing spec: required_pins on BZ1 (buzzer_active_5v), LED1 (led_5mm_red), R1 (res_220), U1 (arduino_uno_r3), US1 (hc_sr04)",
+      "message": "US1: all required pins connected",
       "fix": null
     },
     {
@@ -323,12 +355,12 @@
     },
     {
       "rule_id": "R12_signal_level",
-      "status": "UNKNOWN",
+      "status": "PASS",
       "components": [
         "U1",
         "US1"
       ],
-      "message": "US1.ECHO → U1.D2: missing spec: signal_voltage on US1 (hc_sr04)",
+      "message": "US1.ECHO → U1.D2: 5 V signal ≤ 5 V logic",
       "fix": null
     },
     {
@@ -457,15 +489,221 @@
     "Cannot confirm the ₹800 budget: 5 part(s) have no price yet (known so far ₹0)."
   ],
   "timings_ms": {
-    "template": 2.4,
+    "template": 2.1,
     "select": 0.1,
     "pins": 0.1,
     "circuit": 0.0,
     "checks": 0.3,
-    "firmware": 1.8,
+    "firmware": 1.5,
     "wokwi": 0.1,
     "bom": 0.0,
-    "explain": 0.6,
-    "total": 5.4
-  }
+    "explain": 0.2,
+    "total": 4.4
+  },
+  "mode": "template",
+  "design": {
+    "schema_version": 1,
+    "project_name": "Water level alarm",
+    "description": "Overhead tank; Buzzer when the tank is full",
+    "mode": "template",
+    "template_id": "water_level_alarm",
+    "controller_role": "controller",
+    "blocks": [
+      {
+        "id": "water_level",
+        "label": "Water level",
+        "capability": "sense.water_level",
+        "role_id": null,
+        "notes": []
+      },
+      {
+        "id": "distance",
+        "label": "Distance",
+        "capability": "sense.distance",
+        "role_id": null,
+        "notes": []
+      },
+      {
+        "id": "sound_alert",
+        "label": "Sound alert",
+        "capability": "act.sound_alert",
+        "role_id": null,
+        "notes": []
+      },
+      {
+        "id": "light",
+        "label": "Light output",
+        "capability": "act.light",
+        "role_id": null,
+        "notes": []
+      }
+    ],
+    "roles": [
+      {
+        "role_id": "controller",
+        "ref": "U1",
+        "capability": null,
+        "interface": "controller",
+        "category": "microcontroller",
+        "selected_component_id": "arduino_uno_r3",
+        "candidates": [
+          "arduino_uno_r3"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "level_sensor",
+        "ref": "US1",
+        "capability": null,
+        "interface": "ultrasonic",
+        "category": "distance_sensor",
+        "selected_component_id": "hc_sr04",
+        "candidates": [
+          "hc_sr04"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "buzzer",
+        "ref": "BZ1",
+        "capability": null,
+        "interface": "digital_output",
+        "category": "buzzer",
+        "selected_component_id": "buzzer_active_5v",
+        "candidates": [
+          "buzzer_active_5v"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "led",
+        "ref": "LED1",
+        "capability": null,
+        "interface": "led",
+        "category": "led",
+        "selected_component_id": "led_5mm_red",
+        "candidates": [
+          "led_5mm_red"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      },
+      {
+        "role_id": "led_resistor",
+        "ref": "R1",
+        "capability": null,
+        "interface": "passive",
+        "category": "resistor",
+        "selected_component_id": "res_220",
+        "candidates": [
+          "res_220"
+        ],
+        "suggestions": [],
+        "selection_status": "SELECTED",
+        "evidence": []
+      }
+    ],
+    "connections": [
+      {
+        "from_ref": "US1",
+        "from_pin": "VCC",
+        "to_ref": "U1",
+        "to_pin": "+5V",
+        "net": "VCC_5V",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "US1",
+        "from_pin": "GND",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "US1",
+        "from_pin": "TRIG",
+        "to_ref": "U1",
+        "to_pin": "D3",
+        "net": "TRIG",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "US1",
+        "from_pin": "ECHO",
+        "to_ref": "U1",
+        "to_pin": "D2",
+        "net": "ECHO",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "BZ1",
+        "from_pin": "+",
+        "to_ref": "U1",
+        "to_pin": "D4",
+        "net": "BUZZER",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "BZ1",
+        "from_pin": "-",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "R1",
+        "from_pin": "1",
+        "to_ref": "U1",
+        "to_pin": "D5",
+        "net": "LED",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "R1",
+        "from_pin": "2",
+        "to_ref": "LED1",
+        "to_pin": "A",
+        "net": "LED_ANODE",
+        "unresolved": false,
+        "reason": null
+      },
+      {
+        "from_ref": "LED1",
+        "from_pin": "C",
+        "to_ref": "U1",
+        "to_pin": "GND",
+        "net": "GND",
+        "unresolved": false,
+        "reason": null
+      }
+    ],
+    "pin_map": {
+      "ECHO": "D2",
+      "TRIG": "D3",
+      "BUZZER": "D4",
+      "LED": "D5"
+    },
+    "unsupported_requirements": [],
+    "assumptions": [],
+    "open_questions": [],
+    "status": "VALIDATED_WITH_WARNINGS"
+  },
+  "firmware_note": null,
+  "unsupported": []
 }

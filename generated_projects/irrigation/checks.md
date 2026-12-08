@@ -12,7 +12,14 @@
 | ✅ PASS | R08_forbidden_pins | U1 | no forbidden or strapping pins used |  |
 | ❔ UNKNOWN | R09_power_budget | M1, PS1 | PS1.V+ (PUMP_POS): missing spec: max_current_a on PS1 (psu_5v_2a); missing spec: rated_current_ma on M1 (pump_mini_5v) |  |
 | ❔ UNKNOWN | R09_power_budget | S1, U1 | U1.3V3 (VCC_LOGIC): missing spec: max_current_a on U1 (esp32_devkit_v1); missing spec: rated_current_ma on S1 (soil_cap_v12) |  |
-| ❔ UNKNOWN | R10_unconnected_pins | D1, M1, PS1, Q1, R1, R2, S1, U1 | missing spec: required_pins on D1 (diode_1n4007), M1 (pump_mini_5v), PS1 (psu_5v_2a), Q1 (irlz44n), R1 (res_220), R2 (res_10k), S1 (soil_cap_v12), U1 (esp32_devkit_v1) |  |
+| ✅ PASS | R10_unconnected_pins | D1 | D1: all required pins connected |  |
+| ✅ PASS | R10_unconnected_pins | M1 | M1: all required pins connected |  |
+| ✅ PASS | R10_unconnected_pins | PS1 | PS1: all required pins connected |  |
+| ✅ PASS | R10_unconnected_pins | Q1 | Q1: all required pins connected |  |
+| ✅ PASS | R10_unconnected_pins | R1 | R1: all required pins connected |  |
+| ✅ PASS | R10_unconnected_pins | R2 | R2: all required pins connected |  |
+| ✅ PASS | R10_unconnected_pins | S1 | S1: all required pins connected |  |
+| ✅ PASS | R10_unconnected_pins | U1 | U1: all required pins connected |  |
 | ✅ PASS | R11_i2c_address_conflict |  | no I2C devices |  |
 | ❔ UNKNOWN | R12_signal_level | S1, U1 | S1.AOUT → U1.GPIO32: missing spec: signal_voltage on S1 (soil_cap_v12) |  |
 | ✅ PASS | R13_unresolved_connections |  | all connections come from catalogue data |  |

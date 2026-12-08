@@ -592,8 +592,59 @@
           "page_ref": "2",
           "verified": true,
           "source_field": "wifi_standard"
+        },
+        "required_pins": {
+          "value": "GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "i2c_sda_pin": {
+          "value": "GPIO21",
+          "unit": null,
+          "condition": "Arduino-ESP32 default Wire pins; confirm in Espressif Arduino core docs",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "i2c_sda_pin"
+        },
+        "i2c_scl_pin": {
+          "value": "GPIO22",
+          "unit": null,
+          "condition": "Arduino-ESP32 default Wire pins; confirm in Espressif Arduino core docs",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "i2c_scl_pin"
+        },
+        "supply_current_required_min_a": {
+          "value": 0.5,
+          "unit": "A",
+          "condition": "Module requirement on its 3.3 V supply (size the regulator/supply for it); not the DevKit rail capacity.",
+          "source_file": "esp32_devkit_v1__esp32-wroom-32_module_datasheet.pdf",
+          "source_page": 26,
+          "page_ref": "26",
+          "verified": false,
+          "source_field": "supply_current_required_min_a"
         }
-      }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "comm.wifi",
+        "comm.bluetooth"
+      ],
+      "interface": "controller",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "arduino_uno_r3",
@@ -1013,8 +1064,56 @@
           "page_ref": "1",
           "verified": false,
           "source_field": "forbidden_pins"
+        },
+        "required_pins": {
+          "value": "GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "i2c_sda_pin": {
+          "value": "A4",
+          "unit": null,
+          "condition": "Uno I2C SDA; confirm in Arduino Uno datasheet/pinout",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "i2c_sda_pin"
+        },
+        "i2c_scl_pin": {
+          "value": "A5",
+          "unit": null,
+          "condition": "Uno I2C SCL; confirm in Arduino Uno datasheet/pinout",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "i2c_scl_pin"
+        },
+        "pwm_pins": {
+          "value": "D3, D5, D6, D9, D10, D11",
+          "unit": null,
+          "condition": "Confirm in Arduino Uno datasheet/pinout",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "pwm_pins"
         }
-      }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [],
+      "interface": "controller",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "soil_cap_v12",
@@ -1250,8 +1349,28 @@
           "page_ref": "1",
           "verified": true,
           "source_field": "voltage_regulator_ic"
+        },
+        "required_pins": {
+          "value": "VCC, GND, AOUT",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
         }
-      }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "sense.soil_moisture"
+      ],
+      "interface": "analog_sensor",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "hc_sr04",
@@ -1294,7 +1413,29 @@
           "voltage_note": "0 V reference"
         }
       ],
-      "specs": {}
+      "specs": {
+        "required_pins": {
+          "value": "VCC, TRIG, ECHO, GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "sense.distance",
+        "sense.water_level"
+      ],
+      "interface": "ultrasonic",
+      "i2c_address": null,
+      "signal_voltage": 5.0
     },
     {
       "id": "float_switch",
@@ -1323,7 +1464,28 @@
           "voltage_note": null
         }
       ],
-      "specs": {}
+      "specs": {
+        "required_pins": {
+          "value": "1, 2",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "sense.water_level"
+      ],
+      "interface": "digital_sensor",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "pir_hc_sr501",
@@ -1499,8 +1661,28 @@
           "page_ref": "2",
           "verified": true,
           "source_field": "trigger_modes"
+        },
+        "required_pins": {
+          "value": "VCC, OUT, GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
         }
-      }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "sense.motion"
+      ],
+      "interface": "digital_sensor",
+      "i2c_address": null,
+      "signal_voltage": 3.3
     },
     {
       "id": "pump_mini_5v",
@@ -1529,7 +1711,28 @@
           "voltage_note": null
         }
       ],
-      "specs": {}
+      "specs": {
+        "required_pins": {
+          "value": "+, -",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "act.pump_water"
+      ],
+      "interface": "switched_load",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "buzzer_active_5v",
@@ -1558,7 +1761,28 @@
           "voltage_note": null
         }
       ],
-      "specs": {}
+      "specs": {
+        "required_pins": {
+          "value": "+, -",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "act.sound_alert"
+      ],
+      "interface": "digital_output",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "led_5mm_red",
@@ -1587,7 +1811,28 @@
           "voltage_note": null
         }
       ],
-      "specs": {}
+      "specs": {
+        "required_pins": {
+          "value": "A, C",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "act.light"
+      ],
+      "interface": "led",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "res_220",
@@ -1616,7 +1861,26 @@
           "voltage_note": null
         }
       ],
-      "specs": {}
+      "specs": {
+        "required_pins": {
+          "value": "1, 2",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "res_1k_2k",
@@ -1652,7 +1916,26 @@
           "voltage_note": null
         }
       ],
-      "specs": {}
+      "specs": {
+        "required_pins": {
+          "value": "TOP, MID, BOT",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "res_10k",
@@ -1691,8 +1974,26 @@
           "page_ref": null,
           "verified": false,
           "source_field": "resistance_nominal"
+        },
+        "required_pins": {
+          "value": "1, 2",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
         }
-      }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "irlz44n",
@@ -1918,8 +2219,26 @@
           "page_ref": "2",
           "verified": true,
           "source_field": "total_gate_charge_max"
+        },
+        "required_pins": {
+          "value": "G, D, S",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
         }
-      }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "irf520_module",
@@ -2145,8 +2464,26 @@
           "page_ref": "2",
           "verified": true,
           "source_field": "total_gate_charge_max"
+        },
+        "required_pins": {
+          "value": "G, D, S",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
         }
-      }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "relay_1ch_5v",
@@ -2159,7 +2496,50 @@
       "price_source": null,
       "datasheet_file": "relay_1ch_5v.pdf",
       "wokwi_part": null,
-      "pins": [],
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": 5.0,
+          "description": "Module supply",
+          "voltage_note": "5"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "IN",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Control input (check active-low/high)",
+          "voltage_note": null
+        },
+        {
+          "name": "COM",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Common contact",
+          "voltage_note": null
+        },
+        {
+          "name": "NO",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Normally open contact",
+          "voltage_note": null
+        },
+        {
+          "name": "NC",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Normally closed contact",
+          "voltage_note": null
+        }
+      ],
       "specs": {
         "ambient_temperature_max_variant_1": {
           "value": 85,
@@ -2380,8 +2760,28 @@
           "page_ref": "1",
           "verified": true,
           "source_field": "weight_approx"
+        },
+        "required_pins": {
+          "value": "VCC, GND, IN",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
         }
-      }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "act.switch_load"
+      ],
+      "interface": "digital_output",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "diode_1n4007",
@@ -2540,8 +2940,26 @@
           "page_ref": "2",
           "verified": true,
           "source_field": "rms_reverse_voltage"
+        },
+        "required_pins": {
+          "value": "Anode, Cathode",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
         }
-      }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "psu_5v_2a",
@@ -2570,7 +2988,28 @@
           "voltage_note": "0 V reference"
         }
       ],
-      "specs": {}
+      "specs": {
+        "required_pins": {
+          "value": "V+, GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "power.adapter"
+      ],
+      "interface": "power",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "batt_4aa",
@@ -2583,8 +3022,44 @@
       "price_source": null,
       "datasheet_file": null,
       "wokwi_part": null,
-      "pins": [],
-      "specs": {}
+      "pins": [
+        {
+          "name": "+",
+          "kind": "power_out",
+          "voltage": null,
+          "description": "Pack positive (red)",
+          "voltage_note": null
+        },
+        {
+          "name": "-",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Pack negative (black)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "+, -",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [
+        "power.battery"
+      ],
+      "interface": "power",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "breadboard_830",
@@ -2598,7 +3073,15 @@
       "datasheet_file": null,
       "wokwi_part": null,
       "pins": [],
-      "specs": {}
+      "specs": {},
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [],
+      "interface": "none",
+      "i2c_address": null,
+      "signal_voltage": null
     },
     {
       "id": "jumper_set",
@@ -2612,7 +3095,2948 @@
       "datasheet_file": null,
       "wokwi_part": null,
       "pins": [],
-      "specs": {}
+      "specs": {},
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": null,
+      "tier": "A",
+      "capabilities": [],
+      "interface": "none",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "sg90_servo",
+      "name": "SG90 micro servo",
+      "category": "servo",
+      "category_label": "Actuator",
+      "manufacturer": "TowerPro",
+      "part_number": "SG90",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "sg90_servo__towerpro_sg90_compiled_spec_sheets.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Brown wire, ground",
+          "voltage_note": null
+        },
+        {
+          "name": "V+",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Red wire, servo supply",
+          "voltage_note": null
+        },
+        {
+          "name": "SIG",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Orange wire, PWM control input",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "GND, V+, SIG",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "supply_min": {
+          "value": 4.8,
+          "unit": "V",
+          "condition": "Servo supply. Sources in this compiled PDF disagree: p.3 says 4.0 to 7.2 V, p.1 says 4.8 V (~5V); the conservative TowerPro range is used.",
+          "source_file": "sg90_servo__towerpro_sg90_compiled_spec_sheets.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": false,
+          "source_field": "supply_min"
+        },
+        "supply_max": {
+          "value": 6,
+          "unit": "V",
+          "condition": "Servo supply. Sources in this compiled PDF disagree: p.3 says 4.0 to 7.2 V; the conservative TowerPro range is used.",
+          "source_file": "sg90_servo__towerpro_sg90_compiled_spec_sheets.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": false,
+          "source_field": "supply_max"
+        }
+      },
+      "subcategory": "Servo motor",
+      "family_id": "servo_micro",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "act.rotate_servo"
+      ],
+      "interface": "servo",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "dht22",
+      "name": "DHT22 / AM2302 temperature-humidity sensor",
+      "category": "temp_humidity_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "Aosong",
+      "part_number": "AM2302",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "dht22__aosong_am2302_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Pin 1, supply",
+          "voltage_note": null
+        },
+        {
+          "name": "DATA",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Pin 2, single-wire data (pull-up needed)",
+          "voltage_note": null
+        },
+        {
+          "name": "NC",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Pin 3, not connected",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Pin 4, ground",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "VCC, DATA, GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "supply_min": {
+          "value": 3.3,
+          "unit": "V",
+          "condition": "AM2302 module (sensor in its housing); 5.0 V recommended for long cables.",
+          "source_file": "dht22__aosong_am2302_datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": false,
+          "source_field": "supply_min"
+        },
+        "supply_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": "AM2302 module; table 2 (p.2) also lists 5.5 V max.",
+          "source_file": "dht22__aosong_am2302_datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": false,
+          "source_field": "supply_max"
+        }
+      },
+      "subcategory": "Temperature and humidity",
+      "family_id": "dht",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.temperature",
+        "sense.humidity"
+      ],
+      "interface": "digital_sensor",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "ds18b20_probe",
+      "name": "DS18B20 waterproof temperature probe",
+      "category": "temperature_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "Analog Devices (Maxim)",
+      "part_number": "DS18B20",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "ds18b20_probe__analog_devices_ds18b20_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VDD",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Red wire, supply",
+          "voltage_note": null
+        },
+        {
+          "name": "DQ",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Yellow wire, 1-Wire data (4.7 k pull-up to VDD)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Black wire, ground",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "VDD, DQ, GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "supply_min": {
+          "value": 3,
+          "unit": "V",
+          "condition": "Local power (not parasite). The probe is the bare DS18B20 in a sleeve, so the chip range applies.",
+          "source_file": "ds18b20_probe__analog_devices_ds18b20_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "supply_min"
+        },
+        "supply_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": "Local power (not parasite).",
+          "source_file": "ds18b20_probe__analog_devices_ds18b20_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "supply_max"
+        },
+        "operating_current_ma": {
+          "value": 1.5,
+          "unit": "mA",
+          "condition": "Max active current IDD at VDD = 5 V during temperature conversion / EEPROM write (typ 1 mA).",
+          "source_file": "ds18b20_probe__analog_devices_ds18b20_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "operating_current_ma"
+        }
+      },
+      "subcategory": "Temperature",
+      "family_id": "ds18b20",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.temperature"
+      ],
+      "interface": "onewire",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "res_330",
+      "name": "330 ohm resistor",
+      "category": "resistor",
+      "category_label": "Passive component",
+      "manufacturer": "Yageo",
+      "part_number": "CFR-25 330R",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "res_330_1k_4k7__yageo_cfr_series_carbon_film_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Lead 1",
+          "voltage_note": null
+        },
+        {
+          "name": "2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Lead 2",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "1, 2",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "power_rating_w": {
+          "value": 0.25,
+          "unit": "W",
+          "condition": "CFR-25 series designation (from the part number CFR-25 330R).",
+          "source_file": "res_330_1k_4k7__yageo_cfr_series_carbon_film_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "power_rating_w"
+        }
+      },
+      "subcategory": "Resistor",
+      "family_id": "resistor_cf_025w",
+      "form_factor": "passive",
+      "tier": "B",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "res_1k",
+      "name": "1 kohm resistor",
+      "category": "resistor",
+      "category_label": "Passive component",
+      "manufacturer": "Yageo",
+      "part_number": "CFR-25 1K",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "res_330_1k_4k7__yageo_cfr_series_carbon_film_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Lead 1",
+          "voltage_note": null
+        },
+        {
+          "name": "2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Lead 2",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "1, 2",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "power_rating_w": {
+          "value": 0.25,
+          "unit": "W",
+          "condition": "CFR-25 series designation (from the part number CFR-25 1K).",
+          "source_file": "res_330_1k_4k7__yageo_cfr_series_carbon_film_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "power_rating_w"
+        }
+      },
+      "subcategory": "Resistor",
+      "family_id": "resistor_cf_025w",
+      "form_factor": "passive",
+      "tier": "B",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "res_4k7",
+      "name": "4.7 kohm resistor",
+      "category": "resistor",
+      "category_label": "Passive component",
+      "manufacturer": "Yageo",
+      "part_number": "CFR-25 4K7",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "res_330_1k_4k7__yageo_cfr_series_carbon_film_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Lead 1",
+          "voltage_note": null
+        },
+        {
+          "name": "2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Lead 2",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "1, 2",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "power_rating_w": {
+          "value": 0.25,
+          "unit": "W",
+          "condition": "CFR-25 series designation (from the part number CFR-25 4K7).",
+          "source_file": "res_330_1k_4k7__yageo_cfr_series_carbon_film_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "power_rating_w"
+        }
+      },
+      "subcategory": "Resistor",
+      "family_id": "resistor_cf_025w",
+      "form_factor": "passive",
+      "tier": "B",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "push_button_6mm",
+      "name": "6 mm tactile push button",
+      "category": "button",
+      "category_label": "Input",
+      "manufacturer": "Omron",
+      "part_number": "B3F series",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "push_button_6mm__omron_b3f_tactile_switch_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "1A",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Side 1 (1A-1B connected internally)",
+          "voltage_note": null
+        },
+        {
+          "name": "1B",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Side 1",
+          "voltage_note": null
+        },
+        {
+          "name": "2A",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Side 2 (2A-2B connected internally)",
+          "voltage_note": null
+        },
+        {
+          "name": "2B",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Side 2; pressing joins side 1 and side 2",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "1A, 2A",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "Button",
+      "family_id": "tact_switch_6mm",
+      "form_factor": "passive",
+      "tier": "B",
+      "capabilities": [
+        "sense.button"
+      ],
+      "interface": "digital_sensor",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "ttp223_touch",
+      "name": "TTP223 capacitive touch module",
+      "category": "touch_sensor",
+      "category_label": "Input",
+      "manufacturer": "Tontek (IC)",
+      "part_number": "TTP223",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "ttp223_touch__tontek_ttp223-ba6_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "SIG",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Touch output (labelled I/O or SIG)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "VCC, SIG, GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "supply_min": {
+          "value": 2,
+          "unit": "V",
+          "condition": "TTP223 IC operating voltage. Typical modules wire VCC straight to the IC (no regulator); check yours.",
+          "source_file": "ttp223_touch__tontek_ttp223-ba6_datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": false,
+          "source_field": "supply_min"
+        },
+        "supply_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": "TTP223 IC operating voltage; typical modules have no regulator.",
+          "source_file": "ttp223_touch__tontek_ttp223-ba6_datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": false,
+          "source_field": "supply_max"
+        },
+        "chip_operating_current_ua": {
+          "value": 3,
+          "unit": "µA",
+          "condition": "IC only, low-power mode at VDD = 3 V (typ 1.5 µA); the module's indicator LED adds more. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "ttp223_touch__tontek_ttp223-ba6_datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": false,
+          "source_field": "chip_operating_current_ua"
+        }
+      },
+      "subcategory": "Touch",
+      "family_id": "ttp223",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.touch"
+      ],
+      "interface": "digital_sensor",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "ssd1306_oled",
+      "name": "0.96 inch SSD1306 I2C OLED (128x64)",
+      "category": "display",
+      "category_label": "Display",
+      "manufacturer": "Solomon Systech (IC)",
+      "part_number": "SSD1306",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "ssd1306_oled__solomon_systech_ssd1306_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "SCL",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C clock",
+          "voltage_note": null
+        },
+        {
+          "name": "SDA",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C data",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "GND, VCC, SCL, SDA",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "chip_logic_supply_min": {
+          "value": 1.65,
+          "unit": "V",
+          "condition": "SSD1306 logic supply VDD. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "ssd1306_oled__solomon_systech_ssd1306_datasheet.pdf",
+          "source_page": 48,
+          "page_ref": "48",
+          "verified": false,
+          "source_field": "chip_logic_supply_min"
+        },
+        "chip_logic_supply_max": {
+          "value": 3.3,
+          "unit": "V",
+          "condition": "SSD1306 logic supply VDD (absolute max 4 V, p.47). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "ssd1306_oled__solomon_systech_ssd1306_datasheet.pdf",
+          "source_page": 48,
+          "page_ref": "48",
+          "verified": false,
+          "source_field": "chip_logic_supply_max"
+        }
+      },
+      "subcategory": "OLED",
+      "family_id": "ssd1306",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "act.display_text"
+      ],
+      "interface": "i2c_module",
+      "i2c_address": "0x3c",
+      "signal_voltage": null
+    },
+    {
+      "id": "lcd1602_i2c",
+      "name": "16x2 LCD with PCF8574 I2C backpack",
+      "category": "display",
+      "category_label": "Display",
+      "manufacturer": "Hitachi HD44780 + NXP/TI PCF8574",
+      "part_number": "LCD1602 + PCF8574",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "lcd1602_i2c__hitachi_hd44780u_controller_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": 5.0,
+          "description": "5 V supply",
+          "voltage_note": "5"
+        },
+        {
+          "name": "SDA",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C data (pulled up to VCC on backpack)",
+          "voltage_note": null
+        },
+        {
+          "name": "SCL",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C clock (pulled up to VCC on backpack)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "GND, VCC, SDA, SCL",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "chip_supply_min": {
+          "value": 2.7,
+          "unit": "V",
+          "condition": "HD44780U controller (DC characteristics table for 2.7 to 4.5 V); the LCD glass/contrast usually needs ~5 V. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "lcd1602_i2c__hitachi_hd44780u_controller_datasheet.pdf",
+          "source_page": 48,
+          "page_ref": "48",
+          "verified": false,
+          "source_field": "chip_supply_min"
+        },
+        "chip_supply_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": "HD44780U controller (table for 4.5 to 5.5 V). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "lcd1602_i2c__hitachi_hd44780u_controller_datasheet.pdf",
+          "source_page": 51,
+          "page_ref": "51",
+          "verified": false,
+          "source_field": "chip_supply_max"
+        },
+        "chip_supply_current_max_ua": {
+          "value": 600,
+          "unit": "µA",
+          "condition": "HD44780U only, Rf oscillation, VCC 4.5-5.5 V (typ 350 µA). Excludes the backlight, which dominates module current.",
+          "source_file": "lcd1602_i2c__hitachi_hd44780u_controller_datasheet.pdf",
+          "source_page": 51,
+          "page_ref": "51",
+          "verified": false,
+          "source_field": "chip_supply_current_max_ua"
+        },
+        "expander_supply_min": {
+          "value": 2.5,
+          "unit": "V",
+          "condition": "PCF8574 I2C backpack chip, recommended operating conditions.",
+          "source_file": "lcd1602_i2c__ti_pcf8574_io_expander_datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": false,
+          "source_field": "expander_supply_min"
+        },
+        "expander_supply_max": {
+          "value": 6,
+          "unit": "V",
+          "condition": "PCF8574 I2C backpack chip, recommended operating conditions.",
+          "source_file": "lcd1602_i2c__ti_pcf8574_io_expander_datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": false,
+          "source_field": "expander_supply_max"
+        }
+      },
+      "subcategory": "LCD",
+      "family_id": "lcd1602",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "act.display_text"
+      ],
+      "interface": "i2c_module",
+      "i2c_address": "0x27",
+      "signal_voltage": 5.0
+    },
+    {
+      "id": "arduino_nano",
+      "name": "Arduino Nano (ATmega328P)",
+      "category": "microcontroller",
+      "category_label": "Microcontroller board",
+      "manufacturer": "Arduino",
+      "part_number": "A000005",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "arduino_nano__arduino_nano_a000005_user_manual.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "D0",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "RX (USB serial) - avoid",
+          "voltage_note": null
+        },
+        {
+          "name": "D1",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "TX (USB serial) - avoid",
+          "voltage_note": null
+        },
+        {
+          "name": "D2",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O",
+          "voltage_note": null
+        },
+        {
+          "name": "D3",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O (PWM)",
+          "voltage_note": null
+        },
+        {
+          "name": "D4",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O",
+          "voltage_note": null
+        },
+        {
+          "name": "D5",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O (PWM)",
+          "voltage_note": null
+        },
+        {
+          "name": "D6",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O (PWM)",
+          "voltage_note": null
+        },
+        {
+          "name": "D7",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O",
+          "voltage_note": null
+        },
+        {
+          "name": "D8",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O",
+          "voltage_note": null
+        },
+        {
+          "name": "D9",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O (PWM)",
+          "voltage_note": null
+        },
+        {
+          "name": "D10",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O (PWM)",
+          "voltage_note": null
+        },
+        {
+          "name": "D11",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O (PWM)",
+          "voltage_note": null
+        },
+        {
+          "name": "D12",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O",
+          "voltage_note": null
+        },
+        {
+          "name": "D13",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Digital I/O",
+          "voltage_note": null
+        },
+        {
+          "name": "A0",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / digital I/O",
+          "voltage_note": null
+        },
+        {
+          "name": "A1",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / digital I/O",
+          "voltage_note": null
+        },
+        {
+          "name": "A2",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / digital I/O",
+          "voltage_note": null
+        },
+        {
+          "name": "A3",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / digital I/O",
+          "voltage_note": null
+        },
+        {
+          "name": "A4",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / digital I/O (I2C SDA)",
+          "voltage_note": null
+        },
+        {
+          "name": "A5",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / digital I/O (I2C SCL)",
+          "voltage_note": null
+        },
+        {
+          "name": "A6",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input ONLY",
+          "voltage_note": null
+        },
+        {
+          "name": "A7",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input ONLY",
+          "voltage_note": null
+        },
+        {
+          "name": "5V",
+          "kind": "power_out",
+          "voltage": 5.0,
+          "description": "5 V rail",
+          "voltage_note": "5"
+        },
+        {
+          "name": "3V3",
+          "kind": "power_out",
+          "voltage": 3.3,
+          "description": "3.3 V output (low current)",
+          "voltage_note": "3.3"
+        },
+        {
+          "name": "VIN",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "External supply input",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "RST",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Reset",
+          "voltage_note": null
+        },
+        {
+          "name": "AREF",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Analog reference",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "logic_voltage": {
+          "value": 5,
+          "unit": null,
+          "condition": "Confirm in Arduino Nano datasheet",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "logic_voltage"
+        },
+        "forbidden_pins": {
+          "value": [
+            "D0",
+            "D1"
+          ],
+          "unit": null,
+          "condition": "Project rule: USB serial RX/TX",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "forbidden_pins"
+        },
+        "adc_pins": {
+          "value": [
+            "A0",
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6",
+            "A7"
+          ],
+          "unit": null,
+          "condition": "Confirm in Arduino Nano datasheet",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "adc_pins"
+        },
+        "input_only_pins": {
+          "value": [
+            "A6",
+            "A7"
+          ],
+          "unit": null,
+          "condition": "Analog input only; confirm in datasheet",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "input_only_pins"
+        },
+        "i2c_sda_pin": {
+          "value": "A4",
+          "unit": null,
+          "condition": "Confirm in Arduino Nano datasheet",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "i2c_sda_pin"
+        },
+        "i2c_scl_pin": {
+          "value": "A5",
+          "unit": null,
+          "condition": "Confirm in Arduino Nano datasheet",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "i2c_scl_pin"
+        },
+        "pwm_pins": {
+          "value": "D3, D5, D6, D9, D10, D11",
+          "unit": null,
+          "condition": "Confirm in Arduino Nano datasheet",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "pwm_pins"
+        },
+        "board_vin_min": {
+          "value": 7,
+          "unit": "V",
+          "condition": "Unregulated external supply on VIN (pin 30).",
+          "source_file": "arduino_nano__arduino_nano_a000005_user_manual.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "board_vin_min"
+        },
+        "board_vin_max": {
+          "value": 15,
+          "unit": "V",
+          "condition": "Unregulated external supply on VIN (pin 30).",
+          "source_file": "arduino_nano__arduino_nano_a000005_user_manual.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "board_vin_max"
+        }
+      },
+      "subcategory": "Arduino",
+      "family_id": "arduino_avr",
+      "form_factor": "dev_board",
+      "tier": "B",
+      "capabilities": [],
+      "interface": "controller",
+      "i2c_address": null,
+      "signal_voltage": 5.0
+    },
+    {
+      "id": "nodemcu_esp8266",
+      "name": "NodeMCU v2/v3 (ESP8266 ESP-12E)",
+      "category": "microcontroller",
+      "category_label": "Microcontroller board",
+      "manufacturer": "Espressif (SoC)",
+      "part_number": "ESP8266EX / ESP-12E",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "nodemcu_esp8266__espressif_esp8266ex_soc_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "D0",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO16 (no PWM/interrupt; used for deep-sleep wake)",
+          "voltage_note": null
+        },
+        {
+          "name": "D1",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO5 (default I2C SCL)",
+          "voltage_note": null
+        },
+        {
+          "name": "D2",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO4 (default I2C SDA)",
+          "voltage_note": null
+        },
+        {
+          "name": "D3",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO0 boot strapping - avoid",
+          "voltage_note": null
+        },
+        {
+          "name": "D4",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO2 boot strapping, on-board LED - avoid",
+          "voltage_note": null
+        },
+        {
+          "name": "D5",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO14",
+          "voltage_note": null
+        },
+        {
+          "name": "D6",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO12",
+          "voltage_note": null
+        },
+        {
+          "name": "D7",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO13",
+          "voltage_note": null
+        },
+        {
+          "name": "D8",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO15 boot strapping - avoid",
+          "voltage_note": null
+        },
+        {
+          "name": "RX",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO3 USB serial - avoid",
+          "voltage_note": null
+        },
+        {
+          "name": "TX",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "GPIO1 USB serial - avoid",
+          "voltage_note": null
+        },
+        {
+          "name": "A0",
+          "kind": "adc",
+          "voltage": null,
+          "description": "The only analog input (board divider; check range)",
+          "voltage_note": null
+        },
+        {
+          "name": "3V3",
+          "kind": "power_out",
+          "voltage": 3.3,
+          "description": "3.3 V rail",
+          "voltage_note": "3.3"
+        },
+        {
+          "name": "VIN",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "5 V input (USB 5 V)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "EN",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Enable",
+          "voltage_note": null
+        },
+        {
+          "name": "RST",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Reset",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "logic_voltage": {
+          "value": 3.3,
+          "unit": null,
+          "condition": "Confirm in ESP8266EX datasheet",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "logic_voltage"
+        },
+        "wifi": {
+          "value": true,
+          "unit": null,
+          "condition": "ESP8266EX Wi-Fi SoC; confirm in datasheet",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "wifi"
+        },
+        "forbidden_pins": {
+          "value": [
+            "RX",
+            "TX"
+          ],
+          "unit": null,
+          "condition": "Project rule: USB serial",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "forbidden_pins"
+        },
+        "strapping_pins": {
+          "value": [
+            "D3",
+            "D4",
+            "D8"
+          ],
+          "unit": null,
+          "condition": "GPIO0, GPIO2, GPIO15 boot pins; confirm in ESP8266EX datasheet",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "strapping_pins"
+        },
+        "adc_pins": {
+          "value": [
+            "A0"
+          ],
+          "unit": null,
+          "condition": "Single ADC; confirm input range for YOUR board (divider)",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "adc_pins"
+        },
+        "i2c_sda_pin": {
+          "value": "D2",
+          "unit": null,
+          "condition": "GPIO4, Arduino-ESP8266 default; confirm",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "i2c_sda_pin"
+        },
+        "i2c_scl_pin": {
+          "value": "D1",
+          "unit": null,
+          "condition": "GPIO5, Arduino-ESP8266 default; confirm",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "i2c_scl_pin"
+        },
+        "gpio_max_current_ma": {
+          "value": 12,
+          "unit": "mA",
+          "condition": "ESP8266EX per-I/O maximum (IMAX); applies at the NodeMCU GPIO headers.",
+          "source_file": "nodemcu_esp8266__espressif_esp8266ex_soc_datasheet.pdf",
+          "source_page": 24,
+          "page_ref": "24",
+          "verified": false,
+          "source_field": "gpio_max_current_ma"
+        },
+        "chip_supply_min": {
+          "value": 2.5,
+          "unit": "V",
+          "condition": "ESP8266EX operating voltage. The NodeMCU board has a 3.3 V regulator fed from USB/VIN. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "nodemcu_esp8266__espressif_esp8266ex_soc_datasheet.pdf",
+          "source_page": 7,
+          "page_ref": "7",
+          "verified": false,
+          "source_field": "chip_supply_min"
+        },
+        "chip_supply_max": {
+          "value": 3.6,
+          "unit": "V",
+          "condition": "ESP8266EX operating voltage. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "nodemcu_esp8266__espressif_esp8266ex_soc_datasheet.pdf",
+          "source_page": 7,
+          "page_ref": "7",
+          "verified": false,
+          "source_field": "chip_supply_max"
+        },
+        "chip_operating_current_avg_ma": {
+          "value": 80,
+          "unit": "mA",
+          "condition": "ESP8266EX average operating current (Wi-Fi bursts are higher).",
+          "source_file": "nodemcu_esp8266__espressif_esp8266ex_soc_datasheet.pdf",
+          "source_page": 7,
+          "page_ref": "7",
+          "verified": false,
+          "source_field": "chip_operating_current_avg_ma"
+        },
+        "chip_adc_input_max_v": {
+          "value": 1,
+          "unit": "V",
+          "condition": "TOUT pin of the chip. NodeMCU boards add a divider so A0 accepts a higher range: check YOUR board.",
+          "source_file": "nodemcu_esp8266__espressif_esp8266ex_soc_datasheet.pdf",
+          "source_page": 22,
+          "page_ref": "22",
+          "verified": false,
+          "source_field": "chip_adc_input_max_v"
+        }
+      },
+      "subcategory": "ESP8266",
+      "family_id": "esp8266",
+      "form_factor": "dev_board",
+      "tier": "B",
+      "capabilities": [
+        "comm.wifi"
+      ],
+      "interface": "controller",
+      "i2c_address": null,
+      "signal_voltage": 3.3
+    },
+    {
+      "id": "lm2596_buck",
+      "name": "LM2596 adjustable buck converter module",
+      "category": "buck_converter",
+      "category_label": "Power",
+      "manufacturer": "Texas Instruments (IC)",
+      "part_number": "LM2596",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "lm2596_buck__ti_lm2596_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "IN+",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Input positive",
+          "voltage_note": null
+        },
+        {
+          "name": "IN-",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Input negative",
+          "voltage_note": null
+        },
+        {
+          "name": "OUT+",
+          "kind": "power_out",
+          "voltage": null,
+          "description": "Output positive (set by trimmer)",
+          "voltage_note": null
+        },
+        {
+          "name": "OUT-",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Output negative",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "IN+, IN-, OUT+, OUT-",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "chip_vin_min": {
+          "value": 4.5,
+          "unit": "V",
+          "condition": "LM2596 IC recommended supply. Module capacitors may limit the max lower. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "lm2596_buck__ti_lm2596_datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": false,
+          "source_field": "chip_vin_min"
+        },
+        "chip_vin_max": {
+          "value": 40,
+          "unit": "V",
+          "condition": "LM2596 IC recommended supply; modules often use 35 V input capacitors. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "lm2596_buck__ti_lm2596_datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": false,
+          "source_field": "chip_vin_max"
+        },
+        "chip_vout_min": {
+          "value": 1.2,
+          "unit": "V",
+          "condition": "Adjustable version output range.",
+          "source_file": "lm2596_buck__ti_lm2596_datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": false,
+          "source_field": "chip_vout_min"
+        },
+        "chip_vout_max": {
+          "value": 37,
+          "unit": "V",
+          "condition": "Adjustable version output range.",
+          "source_file": "lm2596_buck__ti_lm2596_datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": false,
+          "source_field": "chip_vout_max"
+        },
+        "chip_max_current_a": {
+          "value": 3,
+          "unit": "A",
+          "condition": "IC rating; cheap modules are usually good for ~2 A without a heatsink (not in this PDF). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "lm2596_buck__ti_lm2596_datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": false,
+          "source_field": "chip_max_current_a"
+        }
+      },
+      "subcategory": "DC-DC buck",
+      "family_id": "lm2596",
+      "form_factor": "power_module",
+      "tier": "B",
+      "capabilities": [
+        "power.regulate"
+      ],
+      "interface": "power",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "ams1117_3v3",
+      "name": "AMS1117 3.3 V regulator module",
+      "category": "regulator",
+      "category_label": "Power",
+      "manufacturer": "Advanced Monolithic Systems (IC)",
+      "part_number": "AMS1117-3.3",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "ams1117_3v3__ams_ams1117_regulator_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VIN",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Input",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "3V3",
+          "kind": "power_out",
+          "voltage": 3.3,
+          "description": "3.3 V output",
+          "voltage_note": "3.3"
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "VIN, GND, 3V3",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "chip_vin_abs_max_v": {
+          "value": 15,
+          "unit": "V",
+          "condition": "ABSOLUTE MAXIMUM input, not an operating limit.",
+          "source_file": "ams1117_3v3__ams_ams1117_regulator_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "chip_vin_abs_max_v"
+        },
+        "dropout_max_v": {
+          "value": 1.3,
+          "unit": "V",
+          "condition": "Max dropout at IOUT = 0.8 A (typ 1.1 V); needs VIN >= ~4.6 V for a 3.3 V output at that load.",
+          "source_file": "ams1117_3v3__ams_ams1117_regulator_datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": false,
+          "source_field": "dropout_max_v"
+        },
+        "chip_max_current_a": {
+          "value": 1,
+          "unit": "A",
+          "condition": "IC output current; linear: heat = (VIN - 3.3) x I. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "ams1117_3v3__ams_ams1117_regulator_datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": false,
+          "source_field": "chip_max_current_a"
+        }
+      },
+      "subcategory": "Linear regulator",
+      "family_id": "ams1117",
+      "form_factor": "power_module",
+      "tier": "B",
+      "capabilities": [
+        "power.regulate"
+      ],
+      "interface": "power",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "bh1750_module",
+      "name": "BH1750 light sensor module (GY-302)",
+      "category": "light_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "ROHM (IC)",
+      "part_number": "BH1750FVI",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "bh1750_module__rohm_bh1750fvi_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "SCL",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C clock",
+          "voltage_note": null
+        },
+        {
+          "name": "SDA",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C data",
+          "voltage_note": null
+        },
+        {
+          "name": "ADDR",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Address select: low 0x23, high 0x5C",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "VCC, GND, SCL, SDA",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "chip_supply_min": {
+          "value": 2.4,
+          "unit": "V",
+          "condition": "BH1750FVI operating conditions (typ 3.0 V). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "bh1750_module__rohm_bh1750fvi_datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": false,
+          "source_field": "chip_supply_min"
+        },
+        "chip_supply_max": {
+          "value": 3.6,
+          "unit": "V",
+          "condition": "BH1750FVI operating conditions (absolute max 4.5 V). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "bh1750_module__rohm_bh1750fvi_datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": false,
+          "source_field": "chip_supply_max"
+        },
+        "chip_supply_current_max_ua": {
+          "value": 190,
+          "unit": "µA",
+          "condition": "BH1750FVI measuring, VCC = 3.0 V, Ev = 100 lx (typ 120 µA). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "bh1750_module__rohm_bh1750fvi_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "chip_supply_current_max_ua"
+        }
+      },
+      "subcategory": "Light",
+      "family_id": "bh1750",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.light"
+      ],
+      "interface": "i2c_module",
+      "i2c_address": "0x23",
+      "signal_voltage": null
+    },
+    {
+      "id": "bme280_module",
+      "name": "BME280 breakout (GY-BME280)",
+      "category": "env_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "Bosch Sensortec (IC)",
+      "part_number": "BME280",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "bme280_module__bosch_bme280_product_flyer.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "SCL",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C clock",
+          "voltage_note": null
+        },
+        {
+          "name": "SDA",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C data",
+          "voltage_note": null
+        },
+        {
+          "name": "CSB",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Chip select (leave high/unconnected for I2C)",
+          "voltage_note": null
+        },
+        {
+          "name": "SDO",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Address select: GND 0x76, VCC 0x77",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "VCC, GND, SCL, SDA",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "chip_supply_min": {
+          "value": 1.71,
+          "unit": "V",
+          "condition": "BME280 VDD from the product flyer (no full datasheet locally). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "bme280_module__bosch_bme280_product_flyer.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": false,
+          "source_field": "chip_supply_min"
+        },
+        "chip_supply_max": {
+          "value": 3.6,
+          "unit": "V",
+          "condition": "BME280 VDD from the product flyer. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "bme280_module__bosch_bme280_product_flyer.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": false,
+          "source_field": "chip_supply_max"
+        }
+      },
+      "subcategory": "Environmental",
+      "family_id": "bme280",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.temperature",
+        "sense.humidity",
+        "sense.pressure"
+      ],
+      "interface": "i2c_module",
+      "i2c_address": "0x76",
+      "signal_voltage": null
+    },
+    {
+      "id": "bmp280_module",
+      "name": "BMP280 breakout",
+      "category": "pressure_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "Bosch Sensortec (IC)",
+      "part_number": "BMP280",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "bmp280_module__bosch_bmp280_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "SCL",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C clock",
+          "voltage_note": null
+        },
+        {
+          "name": "SDA",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C data",
+          "voltage_note": null
+        },
+        {
+          "name": "CSB",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Chip select (leave high/unconnected for I2C)",
+          "voltage_note": null
+        },
+        {
+          "name": "SDO",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Address select: GND 0x76, VCC 0x77",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "VCC, GND, SCL, SDA",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "chip_supply_min": {
+          "value": 1.71,
+          "unit": "V",
+          "condition": "BMP280 sensor supply VDD (typ 1.8 V). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "bmp280_module__bosch_bmp280_datasheet.pdf",
+          "source_page": 7,
+          "page_ref": "7",
+          "verified": false,
+          "source_field": "chip_supply_min"
+        },
+        "chip_supply_max": {
+          "value": 3.6,
+          "unit": "V",
+          "condition": "BMP280 sensor supply VDD. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "bmp280_module__bosch_bmp280_datasheet.pdf",
+          "source_page": 7,
+          "page_ref": "7",
+          "verified": false,
+          "source_field": "chip_supply_max"
+        },
+        "chip_peak_current_max_ua": {
+          "value": 1120,
+          "unit": "µA",
+          "condition": "BMP280 peak current during pressure measurement (typ 720 µA). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "bmp280_module__bosch_bmp280_datasheet.pdf",
+          "source_page": 7,
+          "page_ref": "7",
+          "verified": false,
+          "source_field": "chip_peak_current_max_ua"
+        }
+      },
+      "subcategory": "Pressure",
+      "family_id": "bmp280",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.temperature",
+        "sense.pressure"
+      ],
+      "interface": "i2c_module",
+      "i2c_address": "0x76",
+      "signal_voltage": null
+    },
+    {
+      "id": "vl53l0x_module",
+      "name": "VL53L0X time-of-flight distance module",
+      "category": "distance_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "STMicroelectronics (IC)",
+      "part_number": "VL53L0X",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "vl53l0x_module__st_vl53l0x_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VIN",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "SCL",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C clock",
+          "voltage_note": null
+        },
+        {
+          "name": "SDA",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C data",
+          "voltage_note": null
+        },
+        {
+          "name": "GPIO1",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Interrupt output (optional)",
+          "voltage_note": null
+        },
+        {
+          "name": "XSHUT",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Shutdown (optional; for multiple sensors)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "VIN, GND, SCL, SDA",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "chip_supply_min": {
+          "value": 2.6,
+          "unit": "V",
+          "condition": "VL53L0X AVDD recommended operating conditions (typ 2.8 V). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "vl53l0x_module__st_vl53l0x_datasheet.pdf",
+          "source_page": 19,
+          "page_ref": "19",
+          "verified": false,
+          "source_field": "chip_supply_min"
+        },
+        "chip_supply_max": {
+          "value": 3.5,
+          "unit": "V",
+          "condition": "VL53L0X AVDD recommended operating conditions. IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "vl53l0x_module__st_vl53l0x_datasheet.pdf",
+          "source_page": 19,
+          "page_ref": "19",
+          "verified": false,
+          "source_field": "chip_supply_max"
+        },
+        "chip_peak_current_ma": {
+          "value": 40,
+          "unit": "mA",
+          "condition": "VL53L0X peak current including VCSEL (note 3 of the current-consumption table). IC datasheet value, NOT the module: the breakout may add a regulator / level shifting. Module range still needed.",
+          "source_file": "vl53l0x_module__st_vl53l0x_datasheet.pdf",
+          "source_page": 20,
+          "page_ref": "20",
+          "verified": false,
+          "source_field": "chip_peak_current_ma"
+        }
+      },
+      "subcategory": "Distance",
+      "family_id": "vl53l0x",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.distance"
+      ],
+      "interface": "i2c_module",
+      "i2c_address": "0x29",
+      "signal_voltage": null
+    },
+    {
+      "id": "ws2812b_strip",
+      "name": "WS2812B addressable LED strip (5 V)",
+      "category": "led_strip",
+      "category_label": "Display",
+      "manufacturer": "Worldsemi (IC)",
+      "part_number": "WS2812B",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "ws2812b_strip__worldsemi_ws2812b-v5_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "+5V",
+          "kind": "power_in",
+          "voltage": 5.0,
+          "description": "5 V supply",
+          "voltage_note": "5"
+        },
+        {
+          "name": "DIN",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Data in (series ~330 ohm)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "+5V, DIN, GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "supply_min": {
+          "value": 3.7,
+          "unit": "V",
+          "condition": "Per-LED VDD. Printed in the table under the 'Absolute Maximum Ratings' heading: reviewer, confirm it is the operating range.",
+          "source_file": "ws2812b_strip__worldsemi_ws2812b-v5_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "supply_min"
+        },
+        "supply_max": {
+          "value": 5.3,
+          "unit": "V",
+          "condition": "Per-LED VDD (same caveat as supply_min).",
+          "source_file": "ws2812b_strip__worldsemi_ws2812b-v5_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "supply_max"
+        },
+        "quiescent_current_per_led_ma": {
+          "value": 0.6,
+          "unit": "mA",
+          "condition": "Per LED with all colours off, TA = 25 °C, VDD = 5 V.",
+          "source_file": "ws2812b_strip__worldsemi_ws2812b-v5_datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": false,
+          "source_field": "quiescent_current_per_led_ma"
+        },
+        "led_test_current_per_color_ma": {
+          "value": 12,
+          "unit": "mA",
+          "condition": "Brightness/wavelength TEST current per colour channel; not a guaranteed maximum. Full white per LED is not stated.",
+          "source_file": "ws2812b_strip__worldsemi_ws2812b-v5_datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": false,
+          "source_field": "led_test_current_per_color_ma"
+        },
+        "data_input_high_min_ratio_vdd": {
+          "value": 0.63,
+          "unit": null,
+          "condition": "DIN high threshold as a fraction of VDD (0.63 x 5 V = 3.15 V: 3.3 V data is marginal).",
+          "source_file": "ws2812b_strip__worldsemi_ws2812b-v5_datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": false,
+          "source_field": "data_input_high_min_ratio_vdd"
+        }
+      },
+      "subcategory": "Addressable LED",
+      "family_id": "ws2812b",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "act.light"
+      ],
+      "interface": "digital_output",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "level_shifter_4ch",
+      "name": "BSS138 4-channel bidirectional level shifter",
+      "category": "level_shifter",
+      "category_label": "Interface",
+      "manufacturer": "onsemi (MOSFET)",
+      "part_number": "BSS138",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "level_shifter_4ch__onsemi_bss138_mosfet_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "LV",
+          "kind": "power_in",
+          "voltage": 3.3,
+          "description": "Low-voltage reference",
+          "voltage_note": "3.3"
+        },
+        {
+          "name": "HV",
+          "kind": "power_in",
+          "voltage": 5.0,
+          "description": "High-voltage reference",
+          "voltage_note": "5"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground (both sides)",
+          "voltage_note": null
+        },
+        {
+          "name": "LV1",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Low side channel 1",
+          "voltage_note": null
+        },
+        {
+          "name": "LV2",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Low side channel 2",
+          "voltage_note": null
+        },
+        {
+          "name": "LV3",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Low side channel 3",
+          "voltage_note": null
+        },
+        {
+          "name": "LV4",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Low side channel 4",
+          "voltage_note": null
+        },
+        {
+          "name": "HV1",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "High side channel 1",
+          "voltage_note": null
+        },
+        {
+          "name": "HV2",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "High side channel 2",
+          "voltage_note": null
+        },
+        {
+          "name": "HV3",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "High side channel 3",
+          "voltage_note": null
+        },
+        {
+          "name": "HV4",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "High side channel 4",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "LV, HV, GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "chip_vgs_th_max_v": {
+          "value": 1.5,
+          "unit": "V",
+          "condition": "BSS138 gate threshold (min 0.8, typ 1.3 V): the LV side must sit comfortably above this.",
+          "source_file": "level_shifter_4ch__onsemi_bss138_mosfet_datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": false,
+          "source_field": "chip_vgs_th_max_v"
+        }
+      },
+      "subcategory": "Level shifter",
+      "family_id": "bss138_shifter",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "util.level_shift"
+      ],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "cap_100nf",
+      "name": "100 nF ceramic capacitor",
+      "category": "capacitor",
+      "category_label": "Passive component",
+      "manufacturer": "KEMET / Murata",
+      "part_number": "100nF 50V X7R",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "cap_100nf__murata_grm188r71h104ka93_mlcc_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Lead 1",
+          "voltage_note": null
+        },
+        {
+          "name": "2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Lead 2",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "1, 2",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        },
+        "voltage_rating_v": {
+          "value": 50,
+          "unit": "V",
+          "condition": "Only if the part you buy is this Murata GRM188R71H104KA93 (0603); other 100 nF parts differ.",
+          "source_file": "cap_100nf__murata_grm188r71h104ka93_mlcc_datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": false,
+          "source_field": "voltage_rating_v"
+        }
+      },
+      "subcategory": "Capacitor",
+      "family_id": "cap_ceramic",
+      "form_factor": "passive",
+      "tier": "B",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "cap_100uf",
+      "name": "100 uF electrolytic capacitor",
+      "category": "capacitor",
+      "category_label": "Passive component",
+      "manufacturer": "Panasonic / Nichicon",
+      "part_number": "100uF 16V+",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "cap_100uf__rs_pro_low_esr_electrolytic_datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "+",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Positive lead (longer)",
+          "voltage_note": null
+        },
+        {
+          "name": "-",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Negative lead (stripe side)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "+, -",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "Capacitor",
+      "family_id": "cap_electrolytic",
+      "form_factor": "passive",
+      "tier": "B",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "fan_5v_dc",
+      "name": "Small 5 V DC fan (e.g. 40 mm)",
+      "category": "fan",
+      "category_label": "Actuator",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "+",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Red lead",
+          "voltage_note": null
+        },
+        {
+          "name": "-",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Black lead (to driver)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "+, -",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "DC fan",
+      "family_id": "fan_dc",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "act.cool"
+      ],
+      "interface": "switched_load",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "npn_bc547",
+      "name": "BC547 NPN transistor",
+      "category": "transistor",
+      "category_label": "Driver",
+      "manufacturer": "onsemi / Diodes Inc",
+      "part_number": "BC547",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "C",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Collector (check pinout for your package)",
+          "voltage_note": null
+        },
+        {
+          "name": "B",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Base",
+          "voltage_note": null
+        },
+        {
+          "name": "E",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Emitter",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "C, B, E",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "Bipolar transistor",
+      "family_id": "npn_small_signal",
+      "form_factor": "bare_ic",
+      "tier": "B",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "npn_2n2222",
+      "name": "2N2222 NPN transistor",
+      "category": "transistor",
+      "category_label": "Driver",
+      "manufacturer": "onsemi",
+      "part_number": "PN2222A / 2N2222A",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "C",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Collector (check pinout for your package)",
+          "voltage_note": null
+        },
+        {
+          "name": "B",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Base",
+          "voltage_note": null
+        },
+        {
+          "name": "E",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Emitter",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "C, B, E",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "Bipolar transistor",
+      "family_id": "npn_small_signal",
+      "form_factor": "bare_ic",
+      "tier": "B",
+      "capabilities": [],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "reed_switch",
+      "name": "Reed switch with magnet (door sensor)",
+      "category": "reed_switch",
+      "category_label": "Input",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Lead 1",
+          "voltage_note": null
+        },
+        {
+          "name": "2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Lead 2",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "1, 2",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "Magnetic switch",
+      "family_id": "reed",
+      "form_factor": "passive",
+      "tier": "B",
+      "capabilities": [
+        "sense.door_open"
+      ],
+      "interface": "digital_sensor",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "ldr_module",
+      "name": "LDR light sensor module (LM393)",
+      "category": "light_sensor",
+      "category_label": "Sensor",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "AO",
+          "kind": "analog_out",
+          "voltage": null,
+          "description": "Analog light level",
+          "voltage_note": null
+        },
+        {
+          "name": "DO",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Threshold output (set by trimmer)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "VCC, GND, AO",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "Light",
+      "family_id": "ldr",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.light"
+      ],
+      "interface": "analog_sensor",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "tp4056_module",
+      "name": "TP4056 Li-ion charger module (with protection)",
+      "category": "charger",
+      "category_label": "Power",
+      "manufacturer": "NanJing Top Power (IC)",
+      "part_number": "TP4056 (+DW01A/FS8205A)",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "IN+",
+          "kind": "power_in",
+          "voltage": 5.0,
+          "description": "5 V input +",
+          "voltage_note": "5"
+        },
+        {
+          "name": "IN-",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Input -",
+          "voltage_note": null
+        },
+        {
+          "name": "B+",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Battery +",
+          "voltage_note": null
+        },
+        {
+          "name": "B-",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Battery -",
+          "voltage_note": null
+        },
+        {
+          "name": "OUT+",
+          "kind": "power_out",
+          "voltage": null,
+          "description": "Protected output +",
+          "voltage_note": null
+        },
+        {
+          "name": "OUT-",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Protected output -",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "IN+, IN-, B+, B-",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "Battery charger",
+      "family_id": "tp4056",
+      "form_factor": "power_module",
+      "tier": "B",
+      "capabilities": [
+        "power.charge"
+      ],
+      "interface": "power",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "holder_18650",
+      "name": "18650 battery holder (1 cell)",
+      "category": "battery_holder",
+      "category_label": "Power",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "+",
+          "kind": "power_out",
+          "voltage": null,
+          "description": "Cell positive",
+          "voltage_note": null
+        },
+        {
+          "name": "-",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Cell negative",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "+, -",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "Battery holder",
+      "family_id": "holder_18650",
+      "form_factor": "mechanical",
+      "tier": "B",
+      "capabilities": [
+        "power.battery"
+      ],
+      "interface": "power",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "solar_panel_6v",
+      "name": "Small 6 V solar panel",
+      "category": "solar_panel",
+      "category_label": "Power",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "+",
+          "kind": "power_out",
+          "voltage": null,
+          "description": "Panel positive",
+          "voltage_note": null
+        },
+        {
+          "name": "-",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Panel negative",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "+, -",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "Solar",
+      "family_id": "solar_small",
+      "form_factor": "power_module",
+      "tier": "B",
+      "capabilities": [
+        "power.solar"
+      ],
+      "interface": "power",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "dfplayer_mini",
+      "name": "DFPlayer Mini MP3 module",
+      "category": "audio_module",
+      "category_label": "Audio",
+      "manufacturer": "DFRobot",
+      "part_number": "DFR0299",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "RX",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Serial in (1 k series resistor)",
+          "voltage_note": null
+        },
+        {
+          "name": "TX",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Serial out",
+          "voltage_note": null
+        },
+        {
+          "name": "SPK_1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Speaker +",
+          "voltage_note": null
+        },
+        {
+          "name": "SPK_2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Speaker -",
+          "voltage_note": null
+        },
+        {
+          "name": "BUSY",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Low while playing",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "VCC, GND, RX, SPK_1, SPK_2",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "MP3 player",
+      "family_id": "dfplayer",
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "act.play_sound"
+      ],
+      "interface": "uart_module",
+      "i2c_address": null,
+      "signal_voltage": null
+    },
+    {
+      "id": "speaker_8ohm_3w",
+      "name": "8 ohm 3 W speaker",
+      "category": "speaker",
+      "category_label": "Audio",
+      "manufacturer": null,
+      "part_number": null,
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": null,
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "+",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Speaker +",
+          "voltage_note": null
+        },
+        {
+          "name": "-",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Speaker -",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "required_pins": {
+          "value": "+, -",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": false,
+          "source_field": "required_pins"
+        }
+      },
+      "subcategory": "Speaker",
+      "family_id": "speaker",
+      "form_factor": "passive",
+      "tier": "B",
+      "capabilities": [
+        "act.play_sound"
+      ],
+      "interface": "passive",
+      "i2c_address": null,
+      "signal_voltage": null
     }
   ]
 }

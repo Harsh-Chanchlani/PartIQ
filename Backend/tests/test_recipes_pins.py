@@ -86,12 +86,13 @@ def test_i2c_uses_the_controller_spec_and_is_reserved_first():
 
 
 def test_i2c_without_spec_is_unresolved_never_guessed():
-    assigned, unresolved = assign_pins_detailed(ESP32, [("SDA", "i2c_sda"), ("SCL", "i2c_scl")], wifi=False)
+    esp = ESP32.model_copy(update={"specs": {k: v for k, v in ESP32.specs.items() if not k.startswith("i2c_")}})
+    assigned, unresolved = assign_pins_detailed(esp, [("SDA", "i2c_sda"), ("SCL", "i2c_scl")], wifi=False)
     assert assigned == {}
     assert unresolved == {"SDA": "missing spec: i2c_sda_pin on esp32_devkit_v1",
                           "SCL": "missing spec: i2c_scl_pin on esp32_devkit_v1"}
     with pytest.raises(PinAssignmentError, match="i2c_sda_pin"):
-        assign_pins(ESP32, [("SDA", "i2c_sda")], wifi=False)
+        assign_pins(esp, [("SDA", "i2c_sda")], wifi=False)
 
 
 def test_i2c_spec_naming_a_forbidden_pin_is_unresolved():

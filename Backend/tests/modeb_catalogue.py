@@ -1,9 +1,9 @@
 """
 Mode B test catalogue: the real catalogue plus tests/fixtures/modeb_overlay.json.
 
-TEST DATA ONLY. The workbook has no capability/interface columns yet, so Mode B
-cannot select anything from the shipped catalogue. Used by the tests, by
-scripts/generate_dynamic.py and (opt-in, CATALOGUE_OVERLAY) by the demo.
+TEST DATA ONLY. The shipped catalogue now has capabilities and interfaces, but the
+overlay's test parts keep the Mode B tests independent of catalogue edits. Used by
+the tests, by scripts/generate_dynamic.py and (opt-in, CATALOGUE_OVERLAY) by the demo.
 """
 
 from pathlib import Path
