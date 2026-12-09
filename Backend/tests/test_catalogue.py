@@ -19,16 +19,20 @@ LED = {"id": "led", "name": "LED", "category": "indicator", "pins": [{"name": "A
 
 def test_shipped_catalogue_is_valid():
     cat = load_catalogue()
-    assert len(cat) == 52  # 20 original (Tier A) + 32 from the catalogue expansion (Tier B)
+    assert len(cat) == 52  # 20 original (Tier A) + 32 newer parts (Tier B)
     esp = cat.get("esp32_devkit_v1")
     assert esp.category == "microcontroller" and esp.category_label
-    supply = esp.specs["module_supply_max"]
-    assert supply.verified and supply.source_page and supply.source_field == "operating_voltage_max"
+    supply = esp.specs["chip_supply_max"]
+    assert supply.value == 3.6 and supply.unit == "V" and supply.source_page and supply.source_field == "chip_supply_max"
+    # data package provenance: the exact datasheet sentence and how it was extracted
+    assert supply.source_quote and supply.extraction_method == "pdf_text"
+    assert supply.source_file == "esp32_devkit_v1__espressif__esp32-series__datasheet.pdf"
+    # every row of the data package awaits manual verification
+    assert not any(s.verified for c in cat.all() for s in c.specs.values())
     # spec values keep their native types
     assert esp.specs["wifi"].value is True
-    assert isinstance(esp.specs["cpu_core_count"].value, int)
     assert "GPIO34" in esp.specs["input_only_pins"].value
-    assert esp.specs["adc1_pins"].page_ref == "9-10" and esp.specs["adc1_pins"].source_page == 9
+    assert esp.specs["adc1_pins"].source_page == 46
     assert esp.pin("GPIO6").kind == "reserved"
 
 

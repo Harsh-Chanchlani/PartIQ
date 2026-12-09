@@ -107,6 +107,20 @@ def ingest_pdf_for_component(pdf: Path, component_id: str, component_name: str |
     return store_chunks(client, collection, document_id, chunks, vectors)
 
 
+MIN_CHARS_PER_PAGE = 200  # below this a PDF is scanned or has a broken text layer: nothing to cite
+
+
+def chars_per_page(pdf: Path) -> float:
+    """Average extractable characters per page (0 if the PDF cannot be opened)."""
+    import pymupdf
+
+    try:
+        with pymupdf.open(pdf) as doc:
+            return sum(len(page.get_text()) for page in doc) / max(doc.page_count, 1)
+    except Exception:  # unreadable PDF: let the ingest step report the real error
+        return float(MIN_CHARS_PER_PAGE)
+
+
 def ingest_datasheets(datasheet_dir: Path, mapping: dict[str, list[str]], catalogue: Catalogue,
                       client: QdrantClient, embedder, collection: str) -> list[dict]:
     """Ingest every PDF in `datasheet_dir`; return one status row per (file, owning component)."""
@@ -117,6 +131,11 @@ def ingest_datasheets(datasheet_dir: Path, mapping: dict[str, list[str]], catalo
         if not ids:
             report.append({"file": pdf.name, "component_id": None, "status": "skipped: not in datasheet_map.json",
                            "chunks": 0})
+            continue
+        density = chars_per_page(pdf)
+        if density < MIN_CHARS_PER_PAGE:
+            report += [{"file": pdf.name, "component_id": cid, "chunks": 0,
+                        "status": f"skipped: almost no text ({density:.0f} chars/page; scanned?)"} for cid in ids]
             continue
         for component_id in ids:
             row = {"file": pdf.name, "component_id": component_id, "status": "", "chunks": 0}

@@ -44,7 +44,8 @@ def part_line(c: Component, max_pins: int | None = None) -> str:
         fields.append("caps: " + ",".join(c.capabilities))
     if c.interface:
         fields.append(f"if: {c.interface}")
-    low, high = _num(c, "supply_min", "module_supply_min"), _num(c, "supply_max", "module_supply_max")
+    low = _num(c, "supply_min", "module_supply_min", "vin_min", "chip_supply_min", "logic_supply_min")
+    high = _num(c, "supply_max", "module_supply_max", "vin_max", "chip_supply_max", "logic_supply_max")
     if low is not None or high is not None:
         fields.append(f"supply: {'' if low is None else f'{low:g}'}-{'' if high is None else f'{high:g}'}V")
     logic = _num(c, "logic_voltage")

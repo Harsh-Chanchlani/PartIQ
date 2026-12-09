@@ -56,6 +56,10 @@ class Spec(BaseModel):
     page_ref: str | None = None  # page as written in the sheet, e.g. "9-10"
     verified: bool = False
     source_field: str  # original workbook field name before FIELD_MAP renaming
+    # provenance from the workbook's specs tab (absent in older catalogues)
+    source_quote: str | None = None  # the exact datasheet sentence the value comes from
+    extraction_method: str | None = None  # e.g. "pdf_text", "carried_over", "project_rule"
+    reviewer_notes: str | None = None
 
     @model_validator(mode="after")
     def _verified_needs_source(self) -> "Spec":
@@ -99,6 +103,7 @@ class Component(BaseModel):
     datasheet_url: str | None = None
     i2c_address: str | None = Field(default=None, pattern=r"^0x[0-9a-fA-F]{2}$")
     signal_voltage: float | None = Field(default=None, gt=0)  # logic output level if it differs from supply
+    notes: str | None = None
     # "upload": created from an uploaded datasheet (Tier B, unreviewed); never selectable for circuits
     origin: Literal["catalogue", "upload"] = "catalogue"
 

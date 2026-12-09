@@ -25,17 +25,26 @@ from Backend.app.pins import PinCapabilities
 from Backend.app.schemas import CheckResult, Component, Connection, Pin
 
 SUPPLY_MIN, SUPPLY_MAX = ("supply_min",), ("supply_max",)
-LOAD_CURRENT = ("rated_current_ma", "operating_current_ma", "coil_current_ma", "rated_current")
+VIN_MIN, VIN_MAX = ("vin_min",), ("vin_max",)  # board VIN input range (Uno 7–12 V); used for a pin named VIN
+VIN_PINS = {"VIN"}
+# the bare chip's range (e.g. ESP32 3.0–3.6 V, SSD1306 logic 1.65–3.3 V): used only when the part's own range is
+# missing; out of range is a WARN, not a FAIL, because a module may regulate its chip from a higher rail
+CHIP_SUPPLY_MIN, CHIP_SUPPLY_MAX = ("chip_supply_min", "logic_supply_min"), ("chip_supply_max", "logic_supply_max")
+LOAD_CURRENT = ("rated_current_ma", "operating_current_ma", "coil_current_ma", "current_max_ma", "current_ma",
+                "rated_current")
 SUPPLY_CAPACITY = ("max_current_a", "output_current_max", "max_current_ma")
 DRIVER_CURRENT = ("max_current_a", "id_max_a")
 GATE_THRESHOLD = ("vgs_th_max",)
 GPIO_MAX_CURRENT = ("gpio_max_current_ma",)
+GPIO_TYPICAL_CURRENT = ("gpio_source_current_typical_ma",)  # a typical value, not a limit
+GPIO_SAFE_MA = 20.0  # used as the limit when only the typical source current is known (above it: WARN)
 OUTPUT_HIGH = {"digital_out": ("output_high_v",), "analog_out": ("output_max_v", "output_high_v")}
 DIVIDER_RATIO = (("r_top_ohm",), ("r_bottom_ohm",))
 __doc__ += "\n".join(f"    {n}: {', '.join(f)}" for n, f in [
-    ("supply range", SUPPLY_MIN + SUPPLY_MAX), ("load current", LOAD_CURRENT),
+    ("supply range", SUPPLY_MIN + SUPPLY_MAX + VIN_MIN + VIN_MAX), ("chip supply range (WARN only)",
+     CHIP_SUPPLY_MIN + CHIP_SUPPLY_MAX), ("load current", LOAD_CURRENT),
     ("supply capacity", SUPPLY_CAPACITY), ("driver current", DRIVER_CURRENT),
-    ("gate threshold", GATE_THRESHOLD), ("GPIO current", GPIO_MAX_CURRENT),
+    ("gate threshold", GATE_THRESHOLD), ("GPIO current", GPIO_MAX_CURRENT + GPIO_TYPICAL_CURRENT),
     ("output voltage", OUTPUT_HIGH["analog_out"]), ("divider", DIVIDER_RATIO[0] + DIVIDER_RATIO[1]),
     ("flyback", ("has_flyback",)), ("required pins", ("required_pins",)),
 ])
@@ -226,6 +235,23 @@ def _net(circuit, parts, ctx) -> Netlist:
 
 
 # ── rules ────────────────────────────────────────────────────────────────────
+def supply_range(component: Component, pin: str) -> tuple[float | None, float | None, bool, tuple[str, ...]]:
+    """(low, high, chip_only, missing field names) for a power_in pin.
+
+    A pin named VIN uses the board's VIN range first; otherwise the part's supply range. When that is missing,
+    the bare chip's range is used and `chip_only` is True (the caller reports out of range as WARN)."""
+    lows, highs = (VIN_MIN + SUPPLY_MIN, VIN_MAX + SUPPLY_MAX) if pin.upper() in VIN_PINS else (SUPPLY_MIN, SUPPLY_MAX)
+    low, _ = spec_number(component, lows)
+    high, _ = spec_number(component, highs)
+    if low is not None and high is not None:
+        return low, high, False, ()
+    chip_low, _ = spec_number(component, CHIP_SUPPLY_MIN)
+    chip_high, _ = spec_number(component, CHIP_SUPPLY_MAX)
+    if chip_low is not None and chip_high is not None:
+        return chip_low, chip_high, True, ()
+    return low, high, False, lows if low is None else highs
+
+
 @rule("R01_supply_voltage")
 def supply_voltage(circuit, parts, ctx):
     """Every connected power_in pin sits on a net whose voltage is inside the part's supply range."""
@@ -235,15 +261,19 @@ def supply_voltage(circuit, parts, ctx):
             continue
         ref, component = node[0], parts[node[0]]
         volts = nl.net_voltage(nl.net(node))
-        low, _ = spec_number(component, SUPPLY_MIN)
-        high, _ = spec_number(component, SUPPLY_MAX)
+        low, high, chip_only, field_names = supply_range(component, node[1])
+        chip = " (chip limit)" if chip_only else ""
         if volts is None:
             out.append(_result("R01_supply_voltage", "UNKNOWN", [ref], f"{ref}.{node[1]}: voltage of net {nl.name(nl.net(node))} is unknown"))
         elif low is None or high is None:
-            field_names = SUPPLY_MIN if low is None else SUPPLY_MAX
             out.append(_result("R01_supply_voltage", "UNKNOWN", [ref], missing(field_names, ref, component)))
         elif low - TOLERANCE_V <= volts <= high + TOLERANCE_V:
-            out.append(_result("R01_supply_voltage", "PASS", [ref], f"{ref} gets {volts:g} V (allowed {low:g}–{high:g} V)"))
+            out.append(_result("R01_supply_voltage", "PASS", [ref], f"{ref} gets {volts:g} V (allowed {low:g}–{high:g} V{chip})"))
+        elif chip_only:
+            out.append(_result("R01_supply_voltage", "WARN", [ref],
+                               f"{ref} gets {volts:g} V; its chip is rated {low:g}–{high:g} V and the catalogue has no "
+                               "module supply range", fix=f"check that the {ref} module regulates {volts:g} V, or power "
+                               f"it from a {low:g}–{high:g} V rail"))
         else:
             out.append(_result("R01_supply_voltage", "FAIL", [ref], f"{ref} gets {volts:g} V but needs {low:g}–{high:g} V",
                                fix=f"power {ref} from a {low:g}–{high:g} V rail"))
@@ -324,8 +354,15 @@ def gpio_current(circuit, parts, ctx):
             elif nl.kind(node) == "power_in":
                 load = current_ma(component, LOAD_CURRENT)
                 limit = current_ma(controller, GPIO_MAX_CURRENT)
+                typical_only = limit is None and current_ma(controller, GPIO_TYPICAL_CURRENT) is not None
+                if typical_only:
+                    limit = GPIO_SAFE_MA
                 if load is None:
                     out.append(_result("R03_gpio_current", "UNKNOWN", [ref], missing(LOAD_CURRENT, ref, component)))
+                elif typical_only and load > limit:
+                    out.append(_result("R03_gpio_current", "WARN", [ref, cnode[0]],
+                                       f"{label}: {load:g} mA > {limit:g} mA (the catalogue has only a typical GPIO "
+                                       "source current, no rated limit)", fix="add a MOSFET/transistor driver"))
                 elif limit is None:
                     out.append(_result("R03_gpio_current", "UNKNOWN", [cnode[0]], missing(GPIO_MAX_CURRENT, cnode[0], controller)))
                 elif load <= limit:

@@ -151,9 +151,11 @@ def test_r03_small_load_on_gpio_uses_controller_limit():
     assert statuses(circuit, {"U1": UNO, "BZ1": buzzer}, "R03_gpio_current") == {"UNKNOWN"}
     assert statuses(circuit, {"U1": UNO, "BZ1": with_specs(buzzer, rated_current_ma=(15, "mA"))}, "R03_gpio_current") == {"PASS"}
     assert statuses(circuit, {"U1": UNO, "BZ1": with_specs(buzzer, rated_current_ma=(30, "mA"))}, "R03_gpio_current") == {"FAIL"}
-    # ESP32 has only a *typical* source current in the catalogue, not a max → unknown
+    # ESP32 has only a *typical* source current in the catalogue: 20 mA is used as a safe limit, above it WARN
     esp = [w("BZ1.+", "U1.GPIO4", "BUZZER")]
-    assert statuses(esp, {"U1": ESP32, "BZ1": with_specs(buzzer, rated_current_ma=(15, "mA"))}, "R03_gpio_current") == {"UNKNOWN"}
+    assert "gpio_max_current_ma" not in ESP32.specs and "gpio_source_current_typical_ma" in ESP32.specs
+    assert statuses(esp, {"U1": ESP32, "BZ1": with_specs(buzzer, rated_current_ma=(15, "mA"))}, "R03_gpio_current") == {"PASS"}
+    assert statuses(esp, {"U1": ESP32, "BZ1": with_specs(buzzer, rated_current_ma=(30, "mA"))}, "R03_gpio_current") == {"WARN"}
 
 
 # ── R04 driver rating ────────────────────────────────────────────────────────
