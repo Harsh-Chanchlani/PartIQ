@@ -15,8 +15,10 @@ from Backend.app.selector import SelectionError, select_parts
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "nextgen_parts.json"
 SHIPPED = load_catalogue()
+# tier/capability logic is tested on a frozen catalogue (20 Tier A, 32 Tier B), independent of catalogue edits
+FROZEN = load_catalogue(Path(__file__).resolve().parent / "fixtures" / "modeb_base_components.json")
 TEST_PARTS = [Component.model_validate(p) for p in json.loads(FIXTURE.read_text(encoding="utf-8"))]
-CAT = Catalogue(SHIPPED.all() + TEST_PARTS)
+CAT = Catalogue(FROZEN.all() + TEST_PARTS)
 
 
 # ── by_capability ────────────────────────────────────────────────────────────
@@ -33,13 +35,11 @@ def test_by_capability_other_tiers():
 
 
 def test_shipped_tiers_and_capabilities():
-    """The 20 original parts stay Tier A (now with capabilities); the 32 expansion parts start as Tier B."""
-    original = {"esp32_devkit_v1", "arduino_uno_r3", "soil_cap_v12", "hc_sr04", "float_switch", "pir_hc_sr501",
-                "pump_mini_5v", "buzzer_active_5v", "led_5mm_red", "res_220", "res_1k_2k", "res_10k", "irlz44n",
-                "irf520_module", "relay_1ch_5v", "diode_1n4007", "psu_5v_2a", "batt_4aa", "breadboard_830", "jumper_set"}
-    assert all((c.tier == "A") == (c.id in original) for c in SHIPPED.all())
+    """After manual verification (Datasheet Extraction Workflow) every shipped part is Tier A."""
+    assert len(SHIPPED) == 52 and all(c.tier == "A" for c in SHIPPED.all())
     assert SHIPPED.get("pir_hc_sr501").capabilities == ["sense.motion"]
-    assert all(c.tier == "B" for c in SHIPPED.all() if c.id not in original)
+    # the frozen test catalogue keeps the earlier split: the 20 original parts A, the 32 expansion parts B
+    assert sum(c.tier == "A" for c in FROZEN.all()) == 20 and sum(c.tier == "B" for c in FROZEN.all()) == 32
 
 
 # ── search ───────────────────────────────────────────────────────────────────
@@ -113,7 +113,7 @@ def test_api_routes_on_shipped_catalogue():
 
 def test_module_shortcuts_use_default_catalogue():
     catalogue_module.default_catalogue.cache_clear()
-    assert catalogue_module.by_capability("sense.temperature") == []
+    assert {"dht22", "ds18b20_probe"} <= {c.id for c in catalogue_module.by_capability("sense.temperature")}
     assert [h.id for h in catalogue_module.search("1N4007")] == ["diode_1n4007"]
     assert "pump" in catalogue_module.tree()
 

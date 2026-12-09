@@ -32,7 +32,8 @@ def test_missing_roles_name_cheapest_option():
     missing = {m.role: m for m in water.missing_roles}
     assert set(missing) == {"level_sensor", "echo_divider", "buzzer"}  # ESP32 is 3.3 V → divider needed
     assert missing["level_sensor"].cheapest_option == "hc_sr04" and missing["echo_divider"].cheapest_option == "res_1k_2k"
-    assert water.extra_cost_inr is None and water.extra_cost_partial  # catalogue has no prices yet
+    cost = sum(CAT.get(m.cheapest_option).price_inr for m in water.missing_roles)
+    assert not water.extra_cost_partial and water.extra_cost_inr == pytest.approx(cost)
 
 
 def test_conditional_role_follows_owned_controller():

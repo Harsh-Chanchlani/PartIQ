@@ -50,7 +50,8 @@ from Backend.app.pins import assign_pins_detailed, logic_condition
 from Backend.app.projects import CONTROLLER_ROLE, CircuitTemplate, ConnectionSpec, parse_optional_if
 from Backend.app.rules import run_checks
 from Backend.app.schemas import Component, Connection, GenerateResponse, SelectedPart
-from Backend.app.selector import CITATION_QUERIES, DEFAULT_QUERY, controller_ok, evidence_key, supply_check
+from Backend.app.selector import (CITATION_QUERIES, DEFAULT_QUERY, buildable_first, controller_ok, evidence_key,
+                                  supply_check)
 
 FIRMWARE_NOTE = "Firmware is only generated for verified template projects in this version."
 WOKWI_NOTE = "Wokwi diagrams are only generated for verified template projects in this version."
@@ -99,6 +100,18 @@ def _num(component: Component, name: str) -> float | None:
 
 def _uses_supply(recipe: Recipe) -> bool:
     return any(SUPPLY_TOKEN in str(item) for line in recipe.connections for item in line[:2])
+
+
+def _wireable(component: Component) -> bool:
+    """Has a wiring recipe and every pin the recipe connects on the part itself (self.<PIN>) exists in the
+    catalogue. A part that fails this can still be chosen, but its wires would be UNRESOLVED."""
+    if not has_recipe(component.interface):
+        return False
+    recipe = get_recipe(component.interface)
+    names = {p.name for p in component.pins}
+    needed = {str(item).split(".", 1)[1] for line in recipe.connections for item in line[:2]
+              if str(item).startswith("self.")}
+    return needed <= names
 
 
 def _inductive(component: Component) -> bool:
@@ -158,7 +171,7 @@ class _Builder:
         everything = self.catalogue.by_category("microcontroller")
         valid = [c for c in everything if selectable(c) and controller_ok(c, pref, self.wifi)
                  and (not bluetooth or "comm.bluetooth" in c.capabilities)]
-        ranked = self._rank(valid)
+        ranked = buildable_first(self._rank(valid))
         role = _Role(role_id=CONTROLLER_ROLE, ref=self._ref("U"), category="microcontroller",
                      component=ranked[0] if ranked else None, candidates=ranked,
                      suggestions=[c.id for c in everything if c.tier == "B"])
@@ -218,7 +231,7 @@ class _Builder:
 
         def key(c: Component) -> tuple:
             ok, _, supply_known = self._compatible(c)
-            return (not ok, -len(set(c.capabilities) & wanted), not supply_known)
+            return (not ok, not _wireable(c), -len(set(c.capabilities) & wanted), not supply_known)
 
         ranked = self._rank([c for c in self.catalogue.by_capability(capability, tier="A") if selectable(c)], key)
         suggestions = [c.id for c in self.catalogue.by_capability(capability, tier="B")]

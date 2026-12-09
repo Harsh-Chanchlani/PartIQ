@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from Backend.app import citations
+from Backend.app.catalogue import Catalogue
 from Backend.app.config import Settings
 from Backend.app.design import decompose as decompose_module
 from Backend.app.design.decompose import (
@@ -45,7 +46,7 @@ def test_enum_is_capabilities_offered_by_tier_a_parts():
     assert "sense.pressure" not in offered  # only a Tier B part offers it
     shipped = offered_capabilities()  # shipped catalogue: capabilities of the Tier A parts only
     assert {"sense.soil_moisture", "sense.motion", "act.pump_water", "comm.wifi"} <= set(shipped)
-    assert "sense.temperature" not in shipped  # temperature sensors are Tier B until reviewed
+    assert "sense.temperature" in shipped  # the temperature sensors are Tier A since the manual review
 
 
 def test_reply_schema_rejects_capabilities_outside_the_enum():
@@ -73,9 +74,12 @@ def test_mock_decompose_plant_monitor():
 
 
 def test_mock_fixture_outside_the_enum_fails_validation():
-    """With the shipped catalogue nothing is offered yet, so the plant-monitor answer is invalid."""
+    """A catalogue that offers none of the plant-monitor capabilities makes the mock answer invalid."""
+    soil_only = Catalogue([c for c in CAT.all() if not set(c.capabilities) & {
+        "sense.temperature", "sense.humidity", "sense.light"}])
     with pytest.raises(LLMError, match="does not match"):
-        decompose("monitor my plant")
+        decompose("monitor my plant", catalogue=soil_only)
+    assert decompose("monitor my plant").blocks  # the shipped catalogue now offers all of them
 
 
 # ── live mode: structured output and one retry ───────────────────────────────

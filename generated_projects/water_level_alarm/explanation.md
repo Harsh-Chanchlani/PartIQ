@@ -1,4 +1,4 @@
-This project warns you when a tank is running low. An ultrasonic sensor above the tank measures the distance to the water, and the controller sounds a buzzer and lights an LED when the water is too far away
+This project warns you when a tank is running low. An ultrasonic sensor above the tank measures the distance to the water, and the controller sounds a buzzer and lights an LED when the water is too far away.
 
 Why each part is needed:
 - The controller times the sensor's echo and decides when to raise the alarm.

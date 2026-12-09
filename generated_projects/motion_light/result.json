@@ -6,14 +6,13 @@
       "component_id": "esp32_devkit_v1",
       "ref": "U1",
       "quantity": 1,
-      "reason": "Chosen because it uses 3.3 V logic, is first of 2 candidates (prices not yet in catalogue).",
+      "reason": "Chosen because it uses 3.3 V logic, is the cheapest suitable option.",
       "citations": [],
       "alternatives": [
-        "arduino_uno_r3"
+        "arduino_uno_r3",
+        "nodemcu_esp8266"
       ],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "motion_sensor",
@@ -23,9 +22,7 @@
       "reason": "Chosen because it works at 5 V (supply 5–20 V), provides the digital signal this project reads.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "led",
@@ -35,9 +32,7 @@
       "reason": "Only catalogue part in this category.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "led_resistor",
@@ -47,9 +42,7 @@
       "reason": "Chosen because it is the value this circuit needs.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     }
   ],
   "bom": [
@@ -57,53 +50,53 @@
       "component_id": "esp32_devkit_v1",
       "name": "ESP32 DevKit V1 (ESP32-WROOM-32 module reference)",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 495.0,
+      "line_total_inr": 495.0,
+      "price_source": "Amazon"
     },
     {
       "component_id": "pir_hc_sr501",
       "name": "HC-SR501 PIR sensor",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 85.0,
+      "line_total_inr": 85.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "led_5mm_red",
       "name": "5 mm red LED",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 19.0,
+      "line_total_inr": 19.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "res_220",
       "name": "220 Ω resistor",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 0.8,
+      "line_total_inr": 0.8,
+      "price_source": "robo.in"
     },
     {
       "component_id": "breadboard_830",
       "name": "830-point breadboard",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 69.0,
+      "line_total_inr": 69.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "jumper_set",
       "name": "Jumper wire set",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 329.0,
+      "line_total_inr": 329.0,
+      "price_source": "robo.in"
     }
   ],
-  "bom_total_inr": null,
-  "bom_partial": true,
+  "bom_total_inr": 997.8,
+  "bom_partial": false,
   "pin_map": {
     "MOTION": "GPIO4",
     "LIGHT": "GPIO13"
@@ -404,16 +397,16 @@
   "questions": [],
   "notes": [],
   "timings_ms": {
-    "template": 1.2,
-    "select": 0.0,
+    "template": 1.5,
+    "select": 0.1,
     "pins": 0.1,
     "circuit": 0.0,
-    "checks": 0.2,
-    "firmware": 1.1,
+    "checks": 0.3,
+    "firmware": 1.2,
     "wokwi": 0.0,
     "bom": 0.0,
-    "explain": 0.2,
-    "total": 2.8
+    "explain": 0.3,
+    "total": 3.5
   },
   "mode": "template",
   "design": {
@@ -449,7 +442,8 @@
         "selected_component_id": "esp32_devkit_v1",
         "candidates": [
           "esp32_devkit_v1",
-          "arduino_uno_r3"
+          "arduino_uno_r3",
+          "nodemcu_esp8266"
         ],
         "suggestions": [],
         "selection_status": "SELECTED",

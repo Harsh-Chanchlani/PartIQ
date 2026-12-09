@@ -1,9 +1,9 @@
 component_id,name,quantity,unit_price_inr,line_total_inr,price_source
-arduino_uno_r3,Arduino Uno R3,1,,,
-hc_sr04,HC-SR04 ultrasonic sensor,1,,,
-buzzer_active_5v,Active buzzer 5 V,1,,,
-led_5mm_red,5 mm red LED,1,,,
-res_220,220 Ω resistor,1,,,
-breadboard_830,830-point breadboard,1,,,
-jumper_set,Jumper wire set,1,,,
-TOTAL,partial: some prices unknown,,,,
+arduino_uno_r3,Arduino Uno R3,1,2400,2400,Amazon
+hc_sr04,HC-SR04 ultrasonic sensor,1,78,78,roboCraze
+buzzer_active_5v,Active buzzer 5 V,1,49,49,robo.in
+led_5mm_red,5 mm red LED,1,19,19,robo.in
+res_220,220 Ω resistor,1,0.8,0.8,robo.in
+breadboard_830,830-point breadboard,1,69,69,robo.in
+jumper_set,Jumper wire set,1,329,329,robo.in
+TOTAL,,,,2944.8,

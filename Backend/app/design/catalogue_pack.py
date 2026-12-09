@@ -60,6 +60,8 @@ def part_line(c: Component, max_pins: int | None = None) -> str:
         fields.append(f"I: {current:g}mA")
     if _num(c, "wifi") is not None or (c.specs.get("wifi") and c.specs["wifi"].value is True):
         fields.append("wifi")
+    if c.price_inr is not None:
+        fields.append(f"price: Rs {c.price_inr:g}")
     pins = [f"{p.name}({p.kind})" for p in c.pins]
     if pins:
         shown = pins if max_pins is None or len(pins) <= max_pins else [*pins[:max_pins], f"+{len(pins) - max_pins} more"]

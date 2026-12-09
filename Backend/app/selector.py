@@ -10,6 +10,7 @@ become warnings on the part instead of silently passing.
 
 from Backend.app import citations
 from Backend.app.catalogue import Catalogue, default_catalogue, selectable
+from Backend.app.firmware import BOARDS
 from Backend.app.pins import logic_condition
 from Backend.app.projects import CONTROLLER_ROLE, ProjectTemplate, RoleSpec, parse_optional_if
 from Backend.app.schemas import Component, Requirements, SelectedPart
@@ -58,6 +59,17 @@ def role_candidates(role: RoleSpec, catalogue: Catalogue) -> list[Component]:
             raise SelectionError(f"{role.component} is Tier {component.tier} ({component.origin}) and cannot be auto-selected")
         return [component]
     return [c for c in catalogue.by_category(role.category) if selectable(c)]
+
+
+def buildable_controller(component: Component) -> bool:
+    """A board the pipeline can generate firmware, pin maps and Wokwi diagrams for (firmware.BOARDS)."""
+    return any(component.id == key or component.id.startswith(key) for key in BOARDS)
+
+
+def buildable_first(controllers: list[Component]) -> list[Component]:
+    """Ranked controllers with the buildable boards first (stable: price order is kept within each group), so a
+    cheaper board without firmware support (NodeMCU, Nano) is never auto-picked over the ESP32 or Uno."""
+    return sorted(controllers, key=lambda c: not buildable_controller(c))
 
 
 def controller_ok(component: Component, controller: str | None, wifi: bool) -> bool:
@@ -166,6 +178,8 @@ def select_parts(req: Requirements, template: ProjectTemplate, catalogue: Catalo
                 + (f": no {wanted}{' with Wi-Fi' if req.wifi else ''} in the catalogue" if name == CONTROLLER_ROLE else "")
             )
         ranked = _rank(valid, pool)
+        if name == CONTROLLER_ROLE:
+            ranked = buildable_first(ranked)
         component = ranked[0]
         chosen[name] = component
 

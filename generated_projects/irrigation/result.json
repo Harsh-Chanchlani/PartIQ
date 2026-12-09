@@ -9,9 +9,7 @@
       "reason": "Chosen because it matches your controller choice, has built-in Wi-Fi, uses 3.3 V logic.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "moisture_sensor",
@@ -22,8 +20,7 @@
       "citations": [],
       "alternatives": [],
       "warnings": [
-        "supply range not in catalogue: cannot confirm Capacitive soil moisture sensor v1.2 works at 3.3 V",
-        "price not in catalogue"
+        "supply range not in catalogue: cannot confirm Capacitive soil moisture sensor v1.2 works at 3.3 V"
       ]
     },
     {
@@ -34,23 +31,19 @@
       "reason": "Only catalogue part in this category.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "driver",
       "component_id": "irlz44n",
       "ref": "Q1",
       "quantity": 1,
-      "reason": "Chosen because it is a logic-level MOSFET (V_GS(th) ≤ 2 V), switches the pump, is first of 2 candidates (prices not yet in catalogue).",
+      "reason": "Chosen because it is a logic-level MOSFET (V_GS(th) ≤ 2 V), switches the pump, is the cheapest suitable option.",
       "citations": [],
       "alternatives": [
         "irf520_module"
       ],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "gate_resistor",
@@ -60,9 +53,7 @@
       "reason": "Chosen because it is the value this circuit needs.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "gate_pulldown",
@@ -72,9 +63,7 @@
       "reason": "Chosen because it is the value this circuit needs.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "flyback",
@@ -84,9 +73,7 @@
       "reason": "Only catalogue part in this category.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "power",
@@ -96,9 +83,7 @@
       "reason": "Only catalogue part in this category.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     }
   ],
   "bom": [
@@ -106,85 +91,85 @@
       "component_id": "esp32_devkit_v1",
       "name": "ESP32 DevKit V1 (ESP32-WROOM-32 module reference)",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 495.0,
+      "line_total_inr": 495.0,
+      "price_source": "Amazon"
     },
     {
       "component_id": "soil_cap_v12",
       "name": "Capacitive soil moisture sensor v1.2",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 220.0,
+      "line_total_inr": 220.0,
+      "price_source": "Amazon"
     },
     {
       "component_id": "pump_mini_5v",
       "name": "Mini submersible pump 3–6 V",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 139.0,
+      "line_total_inr": 139.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "irlz44n",
       "name": "IRLZ44N logic-level MOSFET",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 41.0,
+      "line_total_inr": 41.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "res_220",
       "name": "220 Ω resistor",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 0.8,
+      "line_total_inr": 0.8,
+      "price_source": "robo.in"
     },
     {
       "component_id": "res_10k",
       "name": "10 kΩ resistor (MOSFET gate)",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 2.44,
+      "line_total_inr": 2.44,
+      "price_source": "robo.in"
     },
     {
       "component_id": "diode_1n4007",
       "name": "1N4007 rectifier diode",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 16.0,
+      "line_total_inr": 16.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "psu_5v_2a",
       "name": "5 V 2 A adapter / USB power supply",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 625.0,
+      "line_total_inr": 625.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "breadboard_830",
       "name": "830-point breadboard",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 69.0,
+      "line_total_inr": 69.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "jumper_set",
       "name": "Jumper wire set",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 329.0,
+      "line_total_inr": 329.0,
+      "price_source": "robo.in"
     }
   ],
-  "bom_total_inr": null,
-  "bom_partial": true,
+  "bom_total_inr": 1937.24,
+  "bom_partial": false,
   "pin_map": {
     "MOISTURE": "GPIO32",
     "PUMP_CTRL": "GPIO4"
@@ -625,19 +610,19 @@
   "explanation": "This project waters a plant automatically. The soil moisture sensor tells the controller how dry the soil is, and the controller switches the pump on through the MOSFET when the soil is dry.\n\nWhy each part is needed:\n- The controller reads the sensor, decides when to water and runs the status page over Wi-Fi.\n- The soil moisture sensor gives an analog reading that rises as the soil dries.\n- The MOSFET lets the small controller pin switch the much bigger pump current.\n- The gate resistor and pull-down resistor keep the MOSFET under control and the pump off while the board starts.\n- The diode protects the MOSFET from the voltage spike the pump motor makes when it switches off.\n- The power supply runs the pump separately from the controller.\n\nBuild steps:\n1. Unplug all power.\n2. Place the parts on the breadboard.\n3. Wire all grounds together first, including the pump supply ground.\n4. Wire the signals: sensor output to the analog pin, control pin to the gate resistor.\n5. Wire power: sensor to the controller's logic power pin, pump to the supply through the MOSFET, diode across the pump with the band towards the pump's + wire.\n6. Upload the sketch and open Serial Monitor.\n7. Test with the sensor in dry and wet soil, then calibrate the thresholds.\n\nSome checks could not be confirmed because the catalogue is missing data, so double-check the pump and sensor ratings before powering up.",
   "questions": [],
   "notes": [
-    "Cannot confirm the ₹1500 budget: 8 part(s) have no price yet (known so far ₹0)."
+    "Estimated total ₹1539.24 exceeds your budget of ₹1500 (no parts were dropped)."
   ],
   "timings_ms": {
-    "template": 3.0,
+    "template": 3.1,
     "select": 0.1,
     "pins": 0.1,
     "circuit": 0.0,
-    "checks": 0.4,
-    "firmware": 2.0,
+    "checks": 0.6,
+    "firmware": 2.2,
     "wokwi": 0.4,
     "bom": 0.1,
-    "explain": 0.4,
-    "total": 6.5
+    "explain": 0.3,
+    "total": 6.9
   },
   "mode": "template",
   "design": {

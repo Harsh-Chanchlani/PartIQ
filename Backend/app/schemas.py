@@ -45,6 +45,10 @@ class Requirements(BaseModel):
     missing_questions: list[str] = Field(default_factory=list)
 
 
+# extraction methods whose rows have no datasheet page by nature; they may still be marked verified
+SOURCELESS_METHODS = {"project_rule", "board_pinout_draft"}
+
+
 class Spec(BaseModel):
     """One component parameter with its datasheet source (see scripts/sheet_to_catalogue.py)."""
 
@@ -63,9 +67,14 @@ class Spec(BaseModel):
 
     @model_validator(mode="after")
     def _verified_needs_source(self) -> "Spec":
-        if self.verified and (
-            self.value is None or not self.source_file or (self.source_page is None and not self.page_ref)
-        ):
+        if not self.verified:
+            return self
+        if self.value is None:
+            raise ValueError("verified spec needs a value")
+        # project rules (forbidden pins, required pins) and board pin lists are reviewed by hand: no PDF page to cite
+        if self.extraction_method in SOURCELESS_METHODS:
+            return self
+        if not self.source_file or (self.source_page is None and not self.page_ref):
             raise ValueError("verified spec needs a value, source_file and a page")
         return self
 

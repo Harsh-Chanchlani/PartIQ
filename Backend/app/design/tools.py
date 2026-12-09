@@ -176,6 +176,7 @@ def get_part(catalogue: Catalogue, component_id: str) -> dict:
         "category": c.category, "manufacturer": c.manufacturer, "part_number": c.part_number,
         "capabilities": c.capabilities, "interface": c.interface, "i2c_address": c.i2c_address,
         "signal_voltage": c.signal_voltage, "datasheet_file": c.datasheet_file,
+        "price_inr": c.price_inr, "price_source": c.price_source,
         "specs": {k: {"value": s.value, "unit": s.unit, "condition": s.condition, "source_file": s.source_file,
                       "page": s.source_page, "verified": s.verified} for k, s in c.specs.items()},
         "pins": [{"name": p.name, "kind": p.kind, "voltage": p.voltage} for p in c.pins],

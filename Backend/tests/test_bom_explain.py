@@ -40,10 +40,12 @@ def test_bom_unknown_price_marks_partial():
     assert next(line for line in lines if line.component_id == "pump").line_total_inr is None
 
 
-def test_bom_real_catalogue_all_unknown():
+def test_bom_real_catalogue_uses_prices():
     lines, total, partial = build_bom([_sp("esp32_devkit_v1"), _sp("res_220")], CAT)
-    assert {line.component_id for line in lines} >= {"breadboard_830", "jumper_set"}
-    assert total is None and partial is True
+    ids = {line.component_id for line in lines}
+    assert ids >= {"breadboard_830", "jumper_set"}
+    assert partial is False and total == round(sum(CAT.get(i).price_inr for i in ids), 2)
+    assert all(line.price_source for line in lines)
 
 
 def test_export_csv():

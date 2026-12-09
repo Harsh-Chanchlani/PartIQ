@@ -168,5 +168,13 @@ def test_budget_note():
 
 
 def test_budget_note_with_unknown_prices():
-    parts = select_parts(_req(budget_inr=1500), IRRIGATION, load_catalogue(), cite=False)
-    assert "no price yet" in budget_note(_req(budget_inr=1500), parts)
+    unpriced = Catalogue([c.model_copy(update={"price_inr": None, "price_source": None})
+                          for c in load_catalogue().all()])
+    parts = select_parts(_req(budget_inr=1500), IRRIGATION, unpriced, cite=False)
+    assert "no price yet" in budget_note(_req(budget_inr=1500), parts, unpriced)
+
+
+def test_budget_note_with_shipped_prices():
+    parts = select_parts(_req(budget_inr=100_000), IRRIGATION, load_catalogue(), cite=False)
+    assert budget_note(_req(budget_inr=100_000), parts) is None
+    assert "exceeds your budget of ₹100" in budget_note(_req(budget_inr=100), parts)

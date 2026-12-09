@@ -27,8 +27,11 @@ def test_shipped_catalogue_is_valid():
     # data package provenance: the exact datasheet sentence and how it was extracted
     assert supply.source_quote and supply.extraction_method == "pdf_text"
     assert supply.source_file == "esp32_devkit_v1__espressif__esp32-series__datasheet.pdf"
-    # every row of the data package awaits manual verification
-    assert not any(s.verified for c in cat.all() for s in c.specs.values())
+    # every row was checked by hand (Datasheet Extraction Workflow); rule rows have no PDF page to cite
+    assert all(s.verified for c in cat.all() for s in c.specs.values())
+    rules = [s for c in cat.all() for s in c.specs.values() if s.extraction_method == "project_rule"]
+    assert rules and any(not s.source_file for s in rules)  # verified without a datasheet page: allowed for rules
+    assert esp.price_inr == 495 and esp.price_source
     # spec values keep their native types
     assert esp.specs["wifi"].value is True
     assert "GPIO34" in esp.specs["input_only_pins"].value

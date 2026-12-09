@@ -9,21 +9,20 @@
       "reason": "Chosen because it matches your controller choice, uses 5 V logic.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "level_sensor",
       "component_id": "hc_sr04",
       "ref": "US1",
       "quantity": 1,
-      "reason": "Chosen because it provides the digital signal this project reads.",
+      "reason": "Chosen because it provides the digital signal this project reads, is the cheapest suitable option.",
       "citations": [],
-      "alternatives": [],
+      "alternatives": [
+        "vl53l0x_module"
+      ],
       "warnings": [
-        "supply range not in catalogue: cannot confirm HC-SR04 ultrasonic sensor works at 5 V",
-        "price not in catalogue"
+        "supply range not in catalogue: cannot confirm HC-SR04 ultrasonic sensor works at 5 V"
       ]
     },
     {
@@ -34,9 +33,7 @@
       "reason": "Only catalogue part in this category.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "led",
@@ -46,9 +43,7 @@
       "reason": "Only catalogue part in this category.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     },
     {
       "role": "led_resistor",
@@ -58,9 +53,7 @@
       "reason": "Chosen because it is the value this circuit needs.",
       "citations": [],
       "alternatives": [],
-      "warnings": [
-        "price not in catalogue"
-      ]
+      "warnings": []
     }
   ],
   "bom": [
@@ -68,61 +61,61 @@
       "component_id": "arduino_uno_r3",
       "name": "Arduino Uno R3",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 2400.0,
+      "line_total_inr": 2400.0,
+      "price_source": "Amazon"
     },
     {
       "component_id": "hc_sr04",
       "name": "HC-SR04 ultrasonic sensor",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 78.0,
+      "line_total_inr": 78.0,
+      "price_source": "roboCraze"
     },
     {
       "component_id": "buzzer_active_5v",
       "name": "Active buzzer 5 V",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 49.0,
+      "line_total_inr": 49.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "led_5mm_red",
       "name": "5 mm red LED",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 19.0,
+      "line_total_inr": 19.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "res_220",
       "name": "220 Ω resistor",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 0.8,
+      "line_total_inr": 0.8,
+      "price_source": "robo.in"
     },
     {
       "component_id": "breadboard_830",
       "name": "830-point breadboard",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 69.0,
+      "line_total_inr": 69.0,
+      "price_source": "robo.in"
     },
     {
       "component_id": "jumper_set",
       "name": "Jumper wire set",
       "quantity": 1,
-      "unit_price_inr": null,
-      "line_total_inr": null,
-      "price_source": null
+      "unit_price_inr": 329.0,
+      "line_total_inr": 329.0,
+      "price_source": "robo.in"
     }
   ],
-  "bom_total_inr": null,
-  "bom_partial": true,
+  "bom_total_inr": 2944.8,
+  "bom_partial": false,
   "pin_map": {
     "ECHO": "D2",
     "TRIG": "D3",
@@ -486,19 +479,19 @@
   "explanation": "This project warns you when a tank is running low. An ultrasonic sensor above the tank measures the distance to the water, and the controller sounds a buzzer and lights an LED when the water is too far away.\n\nWhy each part is needed:\n- The controller times the sensor's echo and decides when to raise the alarm.\n- The ultrasonic sensor measures the distance down to the water surface.\n- The buzzer and LED are the alarm you hear and see.\n- The resistor limits the current through the LED.\n\nBuild steps:\n1. Unplug all power.\n2. Place the parts on the breadboard.\n3. Wire all grounds together.\n4. Wire the signals: trigger, echo, buzzer and LED pins as listed in the wiring table.\n5. Wire power to the sensor.\n6. Upload the sketch and open Serial Monitor.\n7. Test with the tank full and low, then set the alarm distance.\n\nSome checks could not be confirmed because the catalogue is missing data, so check the buzzer and sensor ratings before powering up.",
   "questions": [],
   "notes": [
-    "Cannot confirm the ₹800 budget: 5 part(s) have no price yet (known so far ₹0)."
+    "Estimated total ₹2546.8 exceeds your budget of ₹800 (no parts were dropped)."
   ],
   "timings_ms": {
-    "template": 2.1,
+    "template": 2.7,
     "select": 0.1,
     "pins": 0.1,
     "circuit": 0.0,
     "checks": 0.3,
-    "firmware": 1.5,
+    "firmware": 2.7,
     "wokwi": 0.1,
-    "bom": 0.0,
-    "explain": 0.2,
-    "total": 4.4
+    "bom": 0.1,
+    "explain": 0.3,
+    "total": 6.4
   },
   "mode": "template",
   "design": {
@@ -561,7 +554,8 @@
         "category": "distance_sensor",
         "selected_component_id": "hc_sr04",
         "candidates": [
-          "hc_sr04"
+          "hc_sr04",
+          "vl53l0x_module"
         ],
         "suggestions": [],
         "selection_status": "SELECTED",

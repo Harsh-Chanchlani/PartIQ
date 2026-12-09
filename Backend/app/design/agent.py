@@ -318,6 +318,9 @@ Rules:
 - A relay may only switch low-voltage DC loads, never mains.
 - Check that the power source suits the controller and every module's supply range (look the ranges up when the
   catalogue table does not show them).
+- Prices: the catalogue table shows "price: Rs N" where known (get_part gives price_inr and price_source). When
+  two parts do the job equally well, pick the cheaper one. If the user gives a budget, keep the total of the known
+  prices within it and say which picks have no price. Never invent a price.
 - Give each pick a short reason a beginner understands, and up to 2 alternative catalogue ids."""
 
 
