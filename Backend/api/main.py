@@ -73,7 +73,7 @@ def llm_health():
         "available_models": [settings.llm_model] if reachable else [],
         "model_loaded": reachable,
         "latency_ms": None,
-        "endpoint": settings.llm_base_url,
+        "endpoint": None,  # never expose the base URL
         "max_context_tokens": settings.llm_max_context_tokens,
         "error": None if reachable else "LLM server is unreachable.",
     }

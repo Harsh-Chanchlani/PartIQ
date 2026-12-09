@@ -51,11 +51,18 @@ def test_unknown_id_is_still_a_problem_without_allow_pending(tmp_path):
     assert pending_components({"typo_id": ["x.pdf"], "led_a": ["x.pdf"]}, cat) == ["typo_id"]
 
 
-def test_esp32_combined_page_resolves_to_soc_datasheet():
-    files = load_datasheet_map()["esp32_devkit_v1"]
+def test_two_pdf_part_combined_page_resolves_to_second_pdf():
+    files = load_datasheet_map()["lcd1602_i2c"]  # PCF8574 backpack (39 pages), then HD44780 controller
     datasheets = get_settings().data_dir / "datasheets"
-    assert resolve_page(files, 2, datasheets) == (files[0], 2)  # WROOM module
-    assert resolve_page(files, 98, datasheets) == (files[1], 52)  # SoC DC characteristics
+    assert resolve_page(files, 2, datasheets) == (files[0], 2)
+    assert resolve_page(files, 39 + 52, datasheets) == (files[1], 52)
+
+
+def test_shared_resistor_pdf_maps_to_every_resistor():
+    mapping = load_datasheet_map()
+    shared = "resistors__yageo__cfr-series__datasheet.pdf"
+    assert {cid for cid, files in mapping.items() if shared in files} == {
+        "res_220", "res_330", "res_1k", "res_4k7", "res_10k", "res_1k_2k"}
 
 
 # ── loader ───────────────────────────────────────────────────────────────────

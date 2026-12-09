@@ -16,7 +16,8 @@ def test_health():
 def test_ai_health_mock():
     response = client.get("/api/ai/health")
     assert response.status_code == 200
-    assert response.json() == {"mode": "mock", "ok": True, "model": "mock", "error": None}
+    assert response.json() == {"mode": "mock", "ok": True, "model": "mock", "error": None,
+                                   "primary": None, "fallback": None, "active": "none"}
 
 
 def test_ai_health_live_unreachable_hides_url():
@@ -27,7 +28,8 @@ def test_ai_health_live_unreachable_hides_url():
         body = client.get("/api/ai/health").json()
     finally:
         app.dependency_overrides.clear()
-    assert set(body) == {"mode", "ok", "model", "error"}
+    assert set(body) == {"mode", "ok", "model", "error", "primary", "fallback", "active"}
+    assert body["active"] == "none"
     assert body["ok"] is False and body["mode"] == "live"
     assert "59999" not in str(body) and "secret-key-123" not in str(body)
 

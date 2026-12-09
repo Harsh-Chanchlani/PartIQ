@@ -1,11 +1,11 @@
 """
 Centralized LLM provider abstraction.
 
-Supports:
-  - vLLM on University HPC via SSH tunnel (default: http://127.0.0.1:8000/v1, Qwen3-32B)
-  - Any OpenAI-compatible local server (e.g., Ollama) when LLM_PROVIDER is set accordingly
+The PartIQ RAG (`services.get("llm")`) now uses `UnifiedLLMProvider`, a thin adapter over the app's single
+LLM client (`Backend.app.llm`): HPC vLLM first, the NVIDIA/Grok/Groq backup when it is down (only if configured;
+Docs/LLM_FALLBACK.md). The older direct providers below are kept for scripts that build one explicitly.
 
-Never logs or exposes API keys, and never silently falls back to cloud APIs.
+Never logs or exposes API keys or base URLs.
 """
 
 from __future__ import annotations
@@ -338,3 +338,56 @@ def create_llm_provider(cfg) -> BaseLLMProvider:
             provider_name=provider,
         )
     raise ValueError(f"Unsupported LLM_PROVIDER: '{provider}'. Expected 'vllm' or 'ollama'.")
+
+
+class UnifiedLLMProvider(BaseLLMProvider):
+    """The PartIQ provider interface (`chat`, `chat_json`, `health_check`) on top of `Backend.app.llm.LLMClient`,
+    so PartIQ RAG answers and metadata extraction use the same primary → backup chain as the rest of the app."""
+
+    provider_name = "vllm"
+
+    def __init__(self, temperature: float = 0.2, max_tokens: int = 512, max_context_tokens: int = 4096, llm=None):
+        from Backend.app.llm import get_llm
+
+        self._llm = llm or get_llm()
+        self.temperature = temperature
+        self.max_tokens = max_tokens
+        self.max_context_tokens = max_context_tokens
+        self.model = self._llm.settings.primary_model
+        self.last_latency_ms: float | None = None
+        self.last_usage: dict[str, int] | None = None
+
+    def chat(self, messages: list[dict], json_mode: bool = False, max_tokens: int | None = None) -> str:
+        from Backend.app.llm import LLMError as AppLLMError
+
+        t0 = time.perf_counter()
+        try:
+            text = self._llm.chat_messages(messages, json_mode=json_mode, max_tokens=max_tokens or self.max_tokens,
+                                           temperature=self.temperature)
+        except AppLLMError as exc:
+            raise LLMConnectionError(f"{HPC_UNREACHABLE_MSG} ({exc})") from exc
+        finally:
+            self.last_latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+        served = self._llm.last_served or {}
+        self.provider_name = "vllm" if served.get("provider") in (None, "primary", "mock") else served["provider"]
+        self.model = served.get("model") or self.model
+        return _strip_reasoning(text)
+
+    def chat_json(self, messages: list[dict], max_tokens: int | None = None) -> dict | None:
+        return parse_json_object(self.chat(messages, json_mode=True, max_tokens=max_tokens))
+
+    def health_check(self) -> dict[str, Any]:
+        h = self._llm.health()
+        active = h.get("active")
+        return {
+            "status": "connected" if h.get("ok") else "disconnected",
+            "provider": self._llm.settings.llm_fallback_provider if active == "fallback" else "vllm",
+            "configured_model": h.get("model"),
+            "available_models": [h["model"]] if h.get("ok") and h.get("model") else [],
+            "model_loaded": bool(h.get("ok")),
+            "latency_ms": (h.get("primary") or {}).get("latency_ms"),
+            "endpoint": None,  # never expose the base URL
+            "max_context_tokens": self.max_context_tokens,
+            "error": h.get("error"),
+            "active": active,
+        }

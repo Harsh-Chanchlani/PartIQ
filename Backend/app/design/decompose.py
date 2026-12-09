@@ -49,7 +49,7 @@ def reply_schema(capabilities: list[str]) -> type[BaseModel]:
 
 
 def system_prompt(capabilities: list[str]) -> str:
-    labels = {c.id: f"{c.label}: {c.description}" for c in load_capabilities()}
+    labels = {c.id: f"{c.label}: {c.description}" if c.description else c.label for c in load_capabilities()}
     caps = "\n".join(f"- {c}: {labels[c]}" for c in capabilities) or "- (none available)"
     templates = "\n".join(f"- {t}: {get_template(t).name} ({', '.join(get_template(t).capabilities)})"
                           for t in TEMPLATE_IDS)

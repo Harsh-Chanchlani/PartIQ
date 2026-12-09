@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from qdrant_client import QdrantClient, models
 
-from Backend.app import citations
+from Backend.app import citations, ingest
 from Backend.app.catalogue import Catalogue
 from Backend.app.citations import find_citation
 from Backend.app.ingest import file_owners, file_to_component, ingest_datasheets
@@ -41,7 +41,8 @@ def _pdf(path, *pages):
 
 
 @pytest.fixture
-def env(tmp_path):
+def env(tmp_path, monkeypatch):
+    monkeypatch.setattr(ingest, "MIN_CHARS_PER_PAGE", 0)  # the fixture PDFs hold one short line per page
     _pdf(tmp_path / "relay.pdf", "SRD-05VDC relay datasheet", "Coil voltage 5 VDC, coil current 71.4 mA")
     _pdf(tmp_path / "pump.pdf", "Mini submersible pump 3-6 V, 120 L/h")
     _pdf(tmp_path / "stray.pdf", "Not mapped to any component")
@@ -136,3 +137,11 @@ def test_find_citation_end_to_end_filters_component(env, monkeypatch):
     assert find_citation("esp32_devkit_v1", "anything") == []
     flt = models.Filter(must=[models.FieldCondition(key="component_id", match=models.MatchValue(value="pump_mini_5v"))])
     assert client.count(COLLECTION, count_filter=flt).count >= 1
+
+
+def test_pdf_with_almost_no_text_is_skipped(env, monkeypatch):
+    tmp_path, mapping, catalogue, client = env
+    monkeypatch.setattr(ingest, "MIN_CHARS_PER_PAGE", 200)  # the real threshold: these pages are ~60 chars
+    report = ingest.ingest_datasheets(tmp_path, mapping, catalogue, client, object(), COLLECTION)
+    rows = {r["file"]: r for r in report}
+    assert rows["relay.pdf"]["status"].startswith("skipped: almost no text") and rows["relay.pdf"]["chunks"] == 0

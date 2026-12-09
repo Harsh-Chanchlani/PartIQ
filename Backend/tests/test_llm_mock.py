@@ -54,7 +54,8 @@ def test_mock_missing_or_unsafe_fixture_raises():
 
 
 def test_mock_health():
-    assert LLMClient().health() == {"mode": "mock", "ok": True, "model": "mock", "error": None}
+    assert LLMClient().health() == {"mode": "mock", "ok": True, "model": "mock", "error": None,
+                                    "primary": None, "fallback": None, "active": "none"}
 
 
 # ── parsing helpers ──────────────────────────────────────────────────────────

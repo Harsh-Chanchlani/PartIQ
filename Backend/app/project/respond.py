@@ -48,6 +48,7 @@ class TurnResult(BaseModel):
     lookups: list[str] = Field(default_factory=list)  # what the model looked up, with [file p.N] citations
     trace: list[dict] = Field(default_factory=list, exclude=True)  # full tool trace (stored, not sent to the writer)
     evidence_text: str = Field(default="", exclude=True)  # raw lookup results: numbers in them are not "invented"
+    served_by: dict | None = Field(default=None, exclude=True)  # which LLM answered (stored on the message)
 
 
 SYSTEM = f"""You write the assistant's chat reply for an electronics design tool, for a beginner.

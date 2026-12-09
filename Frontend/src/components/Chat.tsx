@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ApiError, cancelRequest, createProject, getProjectMessages, postProjectMessage } from "../api";
-import type { MessageOut, NextAction, Outcome, TraceEntry } from "../types";
+import type { MessageOut, NextAction, Outcome, ServedBy, TraceEntry } from "../types";
+import { BACKUP_LABELS } from "../types";
 import CitationChip from "./Citation";
 import ErrorBox from "./ErrorBox";
 import ImpactCard from "./ImpactCard";
@@ -189,7 +190,26 @@ function MessageBubble({ message }: { message: MessageOut }) {
     <Bubble text={message.content} tone={tone}>
       {data?.impact && <ImpactCard impact={data.impact} />}
       {data?.trace && data.trace.length > 0 && <HowIDecided trace={data.trace} />}
+      {data?.served_by && <ServedByBadge served={data.served_by} />}
     </Bubble>
+  );
+}
+
+/** Which model wrote this reply: the HPC Qwen (primary) or the backup (NVIDIA / Grok / Groq). */
+function ServedByBadge({ served }: { served: ServedBy }) {
+  const backup = served.provider !== "primary" && served.provider !== "mock";
+  const name = BACKUP_LABELS[served.provider] ?? served.provider;
+  const label = backup ? `Backup: ${name} ${served.model.replace(/^models\//, "")}`
+    : served.provider === "primary" ? `HPC ${served.model}` : "Mock replies";
+  const mixed = served.calls && Object.keys(served.calls).length > 1;
+  const title = mixed
+    ? `LLM calls this turn: ${Object.entries(served.calls!).map(([p, n]) => `${p === "primary" ? "HPC" : p} ${n}`).join(", ")}`
+    : backup ? `The HPC model was unavailable, so the ${name} backup answered` : undefined;
+  return (
+    <div className="mt-1.5">
+      <span title={title} className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${backup
+        ? "bg-amber-100 text-amber-900" : "bg-slate-200/70 text-slate-500"}`}>{label}{mixed ? " (mixed)" : ""}</span>
+    </div>
   );
 }
 

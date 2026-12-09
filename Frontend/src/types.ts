@@ -303,6 +303,7 @@ export interface Outcome {
   next_actions?: NextAction[];
   intent?: string | null;
   trace?: TraceEntry[];
+  served_by?: ServedBy | null;
 }
 
 export interface MessageOut {
@@ -318,6 +319,7 @@ export interface MessageOut {
     intent?: string;
     design_status?: DesignStatus | null;
     trace?: TraceEntry[];
+    served_by?: ServedBy | null;
   } | null;
   created_at: string;
 }
@@ -406,6 +408,25 @@ export interface AIHealth {
   ok: boolean;
   model: string | null;
   error: string | null;
+  /** Which provider the next request goes to (live mode). */
+  active?: "primary" | "fallback" | "none";
+  primary?: { ok: boolean; model: string | null; latency_ms: number | null; last_error: string | null } | null;
+  fallback?: {
+    provider: BackupProvider; enabled: boolean; ok: boolean; model: string | null;
+    requests_today: number; limit: number; error: string | null;
+  } | null;
+}
+
+/** The backup LLM providers (LLM_FALLBACK_PROVIDER). */
+export type BackupProvider = "nvidia" | "grok" | "groq";
+
+export const BACKUP_LABELS: Record<string, string> = { nvidia: "NVIDIA", grok: "Grok", groq: "Groq" };
+
+/** Which LLM produced a reply: the HPC primary, the backup (NVIDIA / Grok / Groq), or mock fixtures. */
+export interface ServedBy {
+  provider: "primary" | BackupProvider | "mock" | string;
+  model: string;
+  calls?: Record<string, number>;
 }
 
 export interface CoveredRole {

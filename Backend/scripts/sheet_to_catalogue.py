@@ -11,9 +11,12 @@ Raw field names stay unchanged in the workbook; FIELD_MAP renames them for the r
 and the original name is kept in `source_field`.
 
 Optional parts-tab columns (subcategory, family_id, form_factor, tier,
-capabilities, interface, datasheet_url, i2c_address, signal_voltage) are
+capabilities, interface, datasheet_url, i2c_address, signal_voltage, notes) and
+specs-tab columns (source_quote, extraction_method, reviewer_notes) are
 validated and copied only when the column exists, so an older workbook converts
 exactly as before. Capability ids must be listed in data/capabilities.yaml.
+Field names in the current workbook are already the rule names; FIELD_MAP only
+renames the raw names of older workbooks.
 
 Standard library plus PyYAML (for capabilities.yaml). Run from Backend/:
     python scripts/sheet_to_catalogue.py
@@ -60,7 +63,7 @@ CATEGORIES = {
     "microcontroller", "soil_sensor", "distance_sensor", "level_switch", "motion_sensor",
     "pump", "buzzer", "led", "resistor", "mosfet", "mosfet_module", "relay_module",
     "diode", "power_supply", "battery", "breadboard", "jumper_set",
-    # catalogue expansion (data/raw/catalogue_additions.xlsx)
+    # expanded catalogue (52 parts)
     "servo", "temp_humidity_sensor", "temperature_sensor", "touch_sensor", "button", "display",
     "buck_converter", "regulator", "light_sensor", "env_sensor", "pressure_sensor", "led_strip",
     "level_shifter", "capacitor", "fan", "transistor", "reed_switch", "charger", "battery_holder",
@@ -74,8 +77,10 @@ PIN_KINDS = {
 # optional parts-tab columns, in output order (keep in sync with app/schemas.py)
 OPTIONAL_PART_COLUMNS = (
     "subcategory", "family_id", "form_factor", "tier", "capabilities",
-    "interface", "datasheet_url", "i2c_address", "signal_voltage",
+    "interface", "datasheet_url", "i2c_address", "signal_voltage", "notes",
 )
+# optional specs-tab columns: provenance text carried into each spec (keep in sync with app/schemas.py Spec)
+OPTIONAL_SPEC_COLUMNS = ("source_quote", "extraction_method", "reviewer_notes")
 FORM_FACTORS = {"dev_board", "module", "bare_ic", "passive", "mechanical", "power_module"}
 TIERS = {"A", "B", "C"}
 INTERFACES = {
@@ -86,10 +91,13 @@ CAPABILITIES_FILE = Path(__file__).resolve().parents[1] / "data" / "capabilities
 
 
 def load_capability_ids(path: Path = CAPABILITIES_FILE) -> set[str]:
-    """Capability ids from capabilities.yaml (a list of {id, label, description})."""
+    """Capability ids from capabilities.yaml (a list of {id, label, description}, or that list under
+    a top-level `capabilities:` key as in the data package)."""
     import yaml  # only needed here; keeps the xlsx reader standard-library only
 
     entries = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    if isinstance(entries, dict) and isinstance(entries.get("capabilities"), list):
+        entries = entries["capabilities"]
     if not isinstance(entries, list) or not all(isinstance(e, dict) and e.get("id") for e in entries):
         raise ValueError(f"{Path(path).name} must be a list of entries with an 'id'")
     return {str(e["id"]) for e in entries}
@@ -293,6 +301,8 @@ def build_catalogue(sheets, capability_ids: set[str] | None = None) -> tuple[dic
         errors.append(f"duplicate component_id in parts: {sorted(dupes)}")
     known = set(ids)
 
+    spec_columns_present = {key for row in sheets["specs"] for key in row}
+    optional_spec_columns = [c for c in OPTIONAL_SPEC_COLUMNS if c in spec_columns_present]
     specs_by_id: dict[str, dict] = {cid: {} for cid in ids}
     for n, row in enumerate(sheets["specs"], start=2):
         cid = str(row.get("component_id") or "").strip()
@@ -325,6 +335,7 @@ def build_catalogue(sheets, capability_ids: set[str] | None = None) -> tuple[dic
             "page_ref": page_ref,
             "verified": to_bool_cell(row.get("verified")),
             "source_field": field,
+            **{c: _text(row.get(c)) for c in optional_spec_columns},
         }
 
     pins_by_id: dict[str, list] = {cid: [] for cid in ids}

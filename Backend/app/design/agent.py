@@ -642,7 +642,8 @@ class _Assembly:
         component = self._component(other_key)
         logic = _num(self.controller, "logic_voltage")
         if component is not None and logic is not None:
-            low, high = _num(component, "supply_min", "module_supply_min"), _num(component, "supply_max", "module_supply_max")
+            low = _num(component, "supply_min", "module_supply_min", "chip_supply_min", "logic_supply_min")
+            high = _num(component, "supply_max", "module_supply_max", "chip_supply_max", "logic_supply_max")
             if low is not None and high is not None and low - 0.05 <= logic <= high + 0.05:
                 return rail_pin(self.controller, "@VLOGIC")
         return rail_pin(self.controller, "@5V") or rail_pin(self.controller, "@VLOGIC")
