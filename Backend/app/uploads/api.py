@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
-from Backend.app.llm import LLMClient, LLMError, get_llm
+from Backend.app.llm import LLMClient, LLMError, get_llm, served_by, served_scope
 from Backend.app.project.api import get_service as get_project_service
 from Backend.app.project.db import UploadedDatasheet
 from Backend.app.uploads import qa
@@ -104,7 +104,10 @@ def ask_datasheet(body: AskIn, llm: LLMClient = Depends(get_llm)) -> dict:
         raise UploadProblem(503, "VECTOR_DB_UNAVAILABLE", "Datasheet search is unavailable (Qdrant or the "
                             "embedding model is not ready).") from exc
     try:
-        return qa.answer(body.component_id, body.question, llm, passages)
+        with served_scope():
+            result = qa.answer(body.component_id, body.question, llm, passages)
+            served = served_by()
+        return {**result, "served_by": served} if served and isinstance(result, dict) else result
     except LLMError as exc:
         raise UploadProblem(503, "llm_unavailable", "The AI service is unavailable right now. Please try again.") from exc
 

@@ -17,6 +17,7 @@ from Backend.generation.llm_provider import (  # noqa: F401
     LLMServerError,
     LLMTimeoutError,
     OpenAICompatibleProvider,
+    UnifiedLLMProvider,
     VLLMProvider,
     _strip_reasoning,
     create_llm_provider,

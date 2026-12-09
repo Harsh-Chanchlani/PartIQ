@@ -41,7 +41,7 @@ from Backend.app.design.catalogue_pack import agent_catalogue
 from Backend.app.design.tools import ToolBox
 from Backend.app.design.decompose import decompose
 from Backend.app.design.models import Decomposition
-from Backend.app.llm import LLMClient, LLMError
+from Backend.app.llm import LLMClient, LLMError, served_by, served_scope
 from Backend.app.project.artifacts import (
     EXTENSIONS,
     GENERATOR_VERSIONS,
@@ -109,6 +109,7 @@ class Outcome:
     next_actions: list[dict] = field(default_factory=list)  # follow-up buttons
     intent: str | None = None
     trace: list[dict] = field(default_factory=list)  # lookups the model made this turn ("How I decided")
+    served_by: dict | None = None  # which LLM answered: {provider: primary|nvidia|grok|groq|mock, ...}
 
 
 def _uuid(value: str) -> str:
@@ -276,6 +277,9 @@ class ProjectService:
 
     @staticmethod
     def _say(session: Session, project: Project, role: str, content: str, data: Any = None) -> None:
+        served = served_by() if role == "assistant" else None
+        if served:  # every assistant message records which LLM (HPC primary or the backup) produced it
+            data = {**(data or {}), "served_by": served}
         session.add(Message(project_id=project.id, role=role, content=content, structured_data=data))
 
     # ── create ───────────────────────────────────────────────────────────────
@@ -301,6 +305,13 @@ class ProjectService:
         return Outcome("UPDATED", project, version, result=regen.result)
 
     def create(self, message: str, llm: LLMClient | None = None) -> Outcome:
+        """Create a project from the first message (see `_create`); records which LLM answered."""
+        with served_scope():
+            outcome = self._create(message, llm)
+            outcome.served_by = served_by()
+            return outcome
+
+    def _create(self, message: str, llm: LLMClient | None = None) -> Outcome:
         """Plan and build v1 with the design agent (or, with DESIGN_AGENT=false, the decomposition flow).
         503 if the LLM is down: nothing is stored."""
         if get_settings().design_agent:
@@ -332,6 +343,13 @@ class ProjectService:
 
     # ── change by chat ───────────────────────────────────────────────────────
     def post_message(self, project_id: str, message: str, llm: LLMClient | None = None) -> Outcome:
+        """One chat message in a project (see `_post_message`); records which LLM answered."""
+        with served_scope():
+            outcome = self._post_message(project_id, message, llm)
+            outcome.served_by = served_by()
+            return outcome
+
+    def _post_message(self, project_id: str, message: str, llm: LLMClient | None = None) -> Outcome:
         """Modification flow (or, before v1 exists, the continued creation chat)."""
         with self.sessions() as session:
             project = self._project(session, project_id)
@@ -429,6 +447,7 @@ class ProjectService:
     def _reply(self, session: Session, project: Project, turn: TurnResult, llm: LLMClient | None,
                data: dict) -> tuple[str, list[dict]]:
         text = write_reply(turn, llm)
+        turn.served_by = served_by()
         actions = [a.model_dump() for a in turn.next_steps]
         self._say(session, project, "assistant", text, {**data, "intent": turn.intent, "next_actions": actions,
                                                          "trace": turn.trace})

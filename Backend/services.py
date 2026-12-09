@@ -39,9 +39,11 @@ def get_store():
 
 @lru_cache
 def get_llm():
-    from Backend.generation.llm_provider import create_llm_provider
+    """The PartIQ RAG's LLM: an adapter over the app's single client (HPC vLLM first, then the NVIDIA/Grok/Groq backup)."""
+    from Backend.generation.llm_provider import UnifiedLLMProvider
 
-    return create_llm_provider(settings)
+    return UnifiedLLMProvider(temperature=settings.llm_temperature, max_tokens=settings.llm_max_tokens,
+                              max_context_tokens=settings.llm_max_context_tokens)
 
 
 @lru_cache

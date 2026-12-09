@@ -8,13 +8,28 @@ tests run in `LLM_MODE=mock` with no configuration at all.
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = BACKEND_DIR.parent
+
+# Backup LLM providers (all OpenAI-compatible). `model` is the default when LLM_FALLBACK_MODEL is empty: check it
+# with `python scripts/list_fallback_models.py`, providers retire ids. effort_* None = no reasoning_effort sent.
+FALLBACK_PRESETS: dict[str, dict[str, Any]] = {
+    # NVIDIA API catalog (build.nvidia.com, keys start with nvapi-)
+    "nvidia": {"label": "NVIDIA", "base_url": "https://integrate.api.nvidia.com/v1", "model": "moonshotai/kimi-k3.1-pro",
+               "key_fields": ("nvidia_api_key",), "effort_think": "low", "effort_structured": "low"},
+    # xAI Grok: the grok-4 family reasons on its own and rejects reasoning_effort
+    "grok": {"label": "Grok", "base_url": "https://api.x.ai/v1", "model": "grok-4-1-fast-reasoning",
+             "key_fields": ("xai_api_key", "grok_api_key"), "effort_think": None, "effort_structured": None},
+    # Groq (LPU inference, keys start with gsk_). qwen/qwen3-32b was retired; gpt-oss-120b passed our reasoning,
+    # json_schema and tool-call checks in < 1 s each (2026-12-09)
+    "groq": {"label": "Groq", "base_url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b",
+             "key_fields": ("groq_api_key",), "effort_think": "medium", "effort_structured": "low"},
+}
 
 
 class Settings(BaseSettings):
@@ -27,13 +42,41 @@ class Settings(BaseSettings):
         extra="ignore",  # the root .env also holds PartIQ-only variables
     )
 
-    # LLM
+    # LLM. Live mode tries the PRIMARY (HPC vLLM Qwen3-32B) first and fails over to the FALLBACK (NVIDIA, Grok or Groq;
+    # OpenAI-compatible endpoint) when the primary is unreachable, times out, returns 5xx or does not serve the
+    # model (Docs/LLM_FALLBACK.md). The older LLM_BASE_URL / LLM_MODEL / LLM_API_KEY / LLM_TIMEOUT_SECONDS names
+    # still work: they are the primary's settings unless the LLM_PRIMARY_* names are set.
     llm_mode: Literal["mock", "live"] = "mock"
     llm_base_url: str | None = None
     llm_api_key: SecretStr | None = None
     llm_model: str | None = None
     llm_timeout_seconds: float = 120.0
-    llm_max_retries: int = 2
+    llm_max_retries: int = 2  # primary transport retries when no fallback is configured (0 with a fallback)
+    vllm_base_url: str | None = None  # the PartIQ RAG's older names, used last
+    vllm_model: str | None = None
+    vllm_api_key: SecretStr | None = None
+    llm_primary_base_url: str | None = None
+    llm_primary_model: str | None = None
+    llm_primary_api_key: SecretStr | None = None
+    llm_primary_connect_timeout_s: float = 4.0
+    llm_primary_timeout_s: float | None = None  # None: LLM_TIMEOUT_SECONDS
+    llm_primary_retry_after_s: float = 60.0  # circuit breaker: skip the primary this long after it fails
+    # backup: any OpenAI-compatible provider from FALLBACK_PRESETS (nvidia, grok = xAI, groq). Base URL, model and
+    # reasoning effort default to the provider's preset; set them here only to override it.
+    llm_fallback_enabled: bool = True  # only used when the provider's API key is set too
+    llm_fallback_provider: Literal["nvidia", "grok", "groq"] = "nvidia"
+    llm_fallback_base_url: str | None = None  # None: the provider's preset URL
+    llm_fallback_model: str | None = None  # None: the provider's preset model
+    llm_fallback_api_key: SecretStr | None = None  # None: the provider's own key name below
+    nvidia_api_key: SecretStr | None = None
+    xai_api_key: SecretStr | None = None  # Grok (xAI); GROK_API_KEY also works
+    grok_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+    llm_fallback_timeout_s: float = 90.0
+    llm_fallback_reasoning_effort_think: str | None = None  # None: preset; "off": never send reasoning_effort
+    llm_fallback_reasoning_effort_structured: str | None = None
+    llm_fallback_max_tokens: int = 4096  # floor for the backup's max_tokens (thinking tokens count against it)
+    llm_fallback_daily_request_limit: int = 500
     llm_think_max_tokens: int = 4096  # think(): Qwen3 thinking on (reasoning + answer)
     llm_structured_max_tokens: int = 2048  # structured(): thinking off, JSON only
     llm_probe_on_startup: bool = True  # live mode: check json_schema / tool calls / reasoning_content support
@@ -92,6 +135,60 @@ class Settings(BaseSettings):
 
     def resolved_runtime_dir(self) -> Path:
         return self.runtime_dir if self.runtime_dir.is_absolute() else BACKEND_DIR / self.runtime_dir
+
+    # ── LLM providers (new LLM_PRIMARY_* names win over the older LLM_* names) ──
+    @property
+    def primary_base_url(self) -> str | None:
+        return self.llm_primary_base_url or self.llm_base_url or self.vllm_base_url
+
+    @property
+    def primary_model(self) -> str | None:
+        return self.llm_primary_model or self.llm_model or self.vllm_model
+
+    @property
+    def primary_api_key(self) -> str:
+        key = self.llm_primary_api_key or self.llm_api_key or self.vllm_api_key
+        return key.get_secret_value() if key else ""
+
+    @property
+    def primary_timeout(self) -> float:
+        return self.llm_primary_timeout_s or self.llm_timeout_seconds
+
+    @property
+    def fallback_preset(self) -> dict[str, Any]:
+        return FALLBACK_PRESETS[self.llm_fallback_provider]
+
+    @property
+    def fallback_label(self) -> str:
+        return self.fallback_preset["label"]
+
+    @property
+    def fallback_base_url(self) -> str:
+        return self.llm_fallback_base_url or self.fallback_preset["base_url"]
+
+    @property
+    def fallback_model(self) -> str | None:
+        return self.llm_fallback_model or self.fallback_preset["model"]
+
+    @property
+    def fallback_api_key(self) -> str:
+        """The backup's key: LLM_FALLBACK_API_KEY, else the provider's own name (NVIDIA_API_KEY, XAI_API_KEY ...)."""
+        keys = [self.llm_fallback_api_key, *(getattr(self, f) for f in self.fallback_preset["key_fields"])]
+        key = next((k for k in keys if k), None)
+        return key.get_secret_value() if key else ""
+
+    def fallback_reasoning_effort(self, think: bool) -> str | None:
+        """reasoning_effort for the backup (None = do not send it)."""
+        value = self.llm_fallback_reasoning_effort_think if think else self.llm_fallback_reasoning_effort_structured
+        if value is None:
+            value = self.fallback_preset["effort_think" if think else "effort_structured"]
+        return None if value in (None, "", "off") else value
+
+    @property
+    def fallback_configured(self) -> bool:
+        """Fallback switched on AND usable (key and model set)."""
+        return bool(self.llm_fallback_enabled and self.fallback_api_key and self.fallback_model
+                    and self.fallback_base_url)
 
 
 @lru_cache

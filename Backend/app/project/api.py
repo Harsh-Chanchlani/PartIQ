@@ -123,6 +123,7 @@ class OutcomeOut(BaseModel):
     next_actions: list[dict] = Field(default_factory=list)  # follow-up buttons {label, message, kind}
     intent: str | None = None
     trace: list[dict] = Field(default_factory=list)  # lookups the model made ("How I decided"), with citations
+    served_by: dict | None = None  # which LLM answered: {provider: primary|nvidia|grok|groq|mock, ...}
 
     @classmethod
     def of(cls, o: Outcome, service: ProjectService) -> "OutcomeOut":
@@ -133,7 +134,7 @@ class OutcomeOut(BaseModel):
             version = VersionOut.of(v, artifacts, project.current_version_id, detail=True, service=service)
         return cls(status=o.status, project=ProjectOut.of(service.get(o.project.id)[0], service), version=version,
                    question=o.question, impact=o.impact, error=o.error, reply=o.reply,
-                   next_actions=o.next_actions, intent=o.intent, trace=o.trace)
+                   next_actions=o.next_actions, intent=o.intent, trace=o.trace, served_by=o.served_by)
 
 
 class ProjectDetail(BaseModel):

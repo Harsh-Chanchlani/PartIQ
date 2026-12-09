@@ -14,6 +14,7 @@ import ProjectSidebar, { ModeBadge } from "./components/ProjectSidebar";
 import VersionsTab from "./components/VersionsTab";
 import WiringTab from "./components/WiringTab";
 import type { AIHealth, Component, DesignStatus, GenerateResponse, Outcome, ProjectDetail, ProjectOut, VersionOut } from "./types";
+import { BACKUP_LABELS } from "./types";
 
 type Mode = "describe" | "inventory";
 type Tab = "parts" | "wiring" | "checks" | "code" | "architecture" | "versions";
@@ -57,8 +58,18 @@ function StatusDot() {
   let colour = "bg-slate-300", label = "Checking AI…";
   if (down) { colour = "bg-red-500"; label = "API unreachable"; }
   else if (health?.mode === "mock") { colour = "bg-slate-400"; label = "AI: mock mode"; }
-  else if (health?.ok) { colour = "bg-emerald-500"; label = `AI: live (${health.model})`; }
-  else if (health) { colour = "bg-red-500"; label = `AI down: ${health.error ?? "unknown error"}`; }
+  else if (health?.ok && health.active === "fallback") {
+    colour = "bg-amber-500";
+    const used = health.fallback ? ` · ${health.fallback.requests_today}/${health.fallback.limit} today` : "";
+    const name = health.fallback ? (BACKUP_LABELS[health.fallback.provider] ?? health.fallback.provider) : "LLM";
+    label = `AI: backup ${name} (${health.model})${used}`;
+  }
+  else if (health?.ok) { colour = "bg-emerald-500"; label = `AI: HPC (${health.model})`; }
+  else if (health) {
+    colour = "bg-red-500";
+    const backup = health.fallback?.enabled && health.fallback.error ? `; backup: ${health.fallback.error}` : "";
+    label = `AI down: ${health.error ?? "unknown error"}${backup}`;
+  }
 
   return (
     <span className="flex items-center gap-2 text-xs text-slate-500" title={label}>
