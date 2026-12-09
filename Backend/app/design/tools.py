@@ -234,14 +234,10 @@ def _get_reranker():
 
 
 def _retrieve(component_id: str, question: str, top_k: int) -> list[dict]:
+    """The same retrieval as "ask this datasheet": dense candidates, then the shared reranker (uploads/qa.py)."""
     from Backend.app.uploads.qa import retrieve
 
-    candidates = retrieve(component_id, question, top_k=max(12, top_k * 4))
-    reranker = _get_reranker() if len(candidates) > top_k else False
-    if reranker:
-        ranked = reranker.rerank(question, candidates, top_k, text_key="text")
-        return [{**p, "score": round(p["rerank_score"], 3)} for p in ranked]
-    return [{**p, "score": None} for p in candidates[:top_k]]
+    return retrieve(component_id, question, top_k=top_k)
 
 
 def ask_datasheet(catalogue: Catalogue, component_id: str, question: str, top_k: int = 4) -> dict | list[dict]:

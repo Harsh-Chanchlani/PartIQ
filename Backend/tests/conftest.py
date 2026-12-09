@@ -19,6 +19,7 @@ def mock_mode(monkeypatch, tmp_path_factory):
     # the existing suite covers the decomposition flow; the design agent is exercised by the smoke run
     monkeypatch.setenv("DESIGN_AGENT", "false")
     monkeypatch.setenv("PRELOAD_RETRIEVAL", "false")  # no model loading at app start in tests
+    monkeypatch.setenv("USE_RERANKER", "false")  # never load the real cross-encoder (tests use a fake one)
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{runtime / 'protopilot.db'}")
     monkeypatch.setenv("RUNTIME_DIR", str(runtime))
     # live-mode tests build their own Settings: no provider settings may leak in from the developer's

@@ -61,19 +61,29 @@ def evidence_block(passages: list[dict]) -> str:
     return f"{OPEN}\n" + "\n\n---\n\n".join(parts) + f"\n{CLOSE}"
 
 
+RERANK_CANDIDATES = 16  # vector candidates the reranker chooses the best TOP_K from
+
+
 def retrieve(component_id: str, question: str, top_k: int = TOP_K, client=None, embedder=None,
-             collection: str | None = None) -> list[dict]:
-    """Top passages for `question` within one component's datasheets (curated and uploaded)."""
+             collection: str | None = None, rerank: bool | None = None) -> list[dict]:
+    """Top passages for `question` within one component's datasheets (curated and uploaded).
+
+    Dense BGE-M3 candidates (RERANK_CANDIDATES), then the shared cross-encoder reranker (USE_RERANKER /
+    RERANK_MODEL, loaded once in design/tools.py) picks the best `top_k`. Without a reranker (disabled, not
+    downloaded, or failing) the vector order is kept. Each passage has `score`: the reranker score, else None.
+    `rerank=None` reranks on the real path only; a test passing its own `embedder` keeps the vector order."""
     from Backend.app.config import get_settings
 
+    use_rerank = (embedder is None) if rerank is None else rerank
     client = client or citations.get_qdrant_client()
     embedder = embedder or citations.get_embedder()
     collection = collection or get_settings().qdrant_collection
     if not client.collection_exists(collection):
         return []
+    limit = max(RERANK_CANDIDATES, top_k * 4) if use_rerank else top_k
     vector = embedder.embed([question])[0]
     response = client.query_points(collection_name=collection, query=[float(x) for x in vector],
-                                   query_filter=citations.component_filter(component_id), limit=top_k, with_payload=True)
+                                   query_filter=citations.component_filter(component_id), limit=limit, with_payload=True)
     passages = []
     for point in response.points:
         payload = point.payload or {}
@@ -81,8 +91,19 @@ def retrieve(component_id: str, question: str, top_k: int = TOP_K, client=None, 
             continue
         passages.append({"file": payload.get("filename", "?"), "page": int(payload["page"]),
                          "section": payload.get("section"), "text": payload["text"][:PASSAGE_CHARS],
-                         "source": "upload" if payload.get("source") == "upload" else "curated"})
-    return passages
+                         "source": "upload" if payload.get("source") == "upload" else "curated", "score": None})
+    if use_rerank and len(passages) > top_k:
+        from Backend.app.design.tools import _get_reranker
+
+        reranker = _get_reranker()
+        if reranker:
+            try:
+                ranked = reranker.rerank(question, passages, top_k, text_key="text")
+                return [{**{k: v for k, v in p.items() if k != "rerank_score"}, "score": round(p["rerank_score"], 3)}
+                        for p in ranked]
+            except Exception as exc:  # a failing reranker must not break datasheet search
+                log.warning("rerank failed (%s): using vector order", type(exc).__name__)
+    return passages[:top_k]
 
 
 def answer(component_id: str, question: str, llm: LLMClient | None = None, passages: list[dict] | None = None) -> dict:
