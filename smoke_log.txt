@@ -1,0 +1,32 @@
+W1118 19:53:12.721000 23934 .venv/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+LLM reachable: True
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 31098.38it/s]
+
+[ingest] 11.2s
+{
+  "document_id": "doc-a7917e6b47528c9d",
+  "filename": "ESP32_Datasheet.pdf",
+  "title": null,
+  "pages": 78,
+  "chunks": 194,
+  "tables": 81,
+  "ingested_at": "2026-11-18T12:29:29+00:00"
+}
+
+[answer] 52.4s  status=partial  cited=['S3']
+
+The recommended operating voltage range for the ESP32 power supply pins (VDDA, VDD3P3_RTC, VDD3P3, VDD_SDIO) is:
+
+- **With flash/PSRAM in-package**: 3.0 V to 3.6 V [S3]
+- **Without flash/PSRAM in-package**: 2.3 V to 3.6 V [S3]
+
+*Note: The minimum voltage depends on whether the chip contains 3.3 V flash or PSRAM in-package.*
+
+Sources:
+   [S1] p.52   5.3 DC Characteristics (3.3 V, 25 °C)              rerank=None
+   [S2] p.52   5.4 RF Current Consumption in Active Mode          rerank=None
+ * [S3] p.51   5.2 Recommended Power Supply Characteristics       rerank=None
+   [S4] p.52   5.3 DC Characteristics (3.3 V, 25 °C)              rerank=None
+   [S5] p.51   5.1 Absolute Maximum Ratings                       rerank=None
+   [S6] p.19   2.5.2 Power Scheme                                 rerank=None

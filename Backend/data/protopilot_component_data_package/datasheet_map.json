@@ -1,0 +1,90 @@
+{
+  "ams1117_3v3": [
+    "ams1117_3v3__ams__ams1117__datasheet.pdf"
+  ],
+  "arduino_nano": [
+    "arduino_nano__arduino__a000005__datasheet.pdf"
+  ],
+  "arduino_uno_r3": [
+    "arduino_uno_r3__arduino__a000066__datasheet.pdf"
+  ],
+  "bh1750_module": [
+    "bh1750_module__rohm__bh1750fvi__datasheet.pdf"
+  ],
+  "bme280_module": [
+    "bme280_module__bosch__bme280__datasheet.pdf"
+  ],
+  "bmp280_module": [
+    "bmp280_module__bosch__bmp280__datasheet.pdf"
+  ],
+  "cap_100nf": [
+    "cap_100nf__murata__grm188r71h104ka93__datasheet.pdf"
+  ],
+  "cap_100uf": [
+    "cap_100uf__rs-pro__low-esr-electrolytic__datasheet.pdf"
+  ],
+  "dht22": [
+    "dht22__aosong__am2302__datasheet.pdf"
+  ],
+  "diode_1n4007": [
+    "diode_1n4007__onsemi__1n4007__datasheet.pdf"
+  ],
+  "ds18b20_probe": [
+    "ds18b20_probe__analog-devices__ds18b20__datasheet.pdf"
+  ],
+  "esp32_devkit_v1": [
+    "esp32_devkit_v1__espressif__esp32-series__datasheet.pdf"
+  ],
+  "irf520_module": [
+    "irf520_module__vishay__irf520__datasheet.pdf"
+  ],
+  "irlz44n": [
+    "irlz44n__infineon__irlz44npbf__datasheet.pdf"
+  ],
+  "lcd1602_i2c": [
+    "lcd1602_i2c__ti__pcf8574__datasheet.pdf",
+    "lcd1602_i2c__hitachi__hd44780u__datasheet.pdf"
+  ],
+  "level_shifter_4ch": [
+    "level_shifter_4ch__onsemi__bss138__datasheet.pdf"
+  ],
+  "lm2596_buck": [
+    "lm2596_buck__ti__lm2596__datasheet.pdf"
+  ],
+  "push_button_6mm": [
+    "push_button_6mm__omron__b3f__datasheet.pdf"
+  ],
+  "res_10k": [
+    "resistors__yageo__cfr-series__datasheet.pdf"
+  ],
+  "res_1k": [
+    "resistors__yageo__cfr-series__datasheet.pdf"
+  ],
+  "res_1k_2k": [
+    "resistors__yageo__cfr-series__datasheet.pdf"
+  ],
+  "res_220": [
+    "resistors__yageo__cfr-series__datasheet.pdf"
+  ],
+  "res_330": [
+    "resistors__yageo__cfr-series__datasheet.pdf"
+  ],
+  "res_4k7": [
+    "resistors__yageo__cfr-series__datasheet.pdf"
+  ],
+  "sg90_servo": [
+    "sg90_servo__towerpro__sg90__datasheet.pdf"
+  ],
+  "ssd1306_oled": [
+    "ssd1306_oled__solomon-systech__ssd1306__datasheet.pdf"
+  ],
+  "ttp223_touch": [
+    "ttp223_touch__tontek__ttp223-ba6__datasheet.pdf"
+  ],
+  "vl53l0x_module": [
+    "vl53l0x_module__st__vl53l0x__datasheet.pdf"
+  ],
+  "ws2812b_strip": [
+    "ws2812b_strip__worldsemi__ws2812b-v5__datasheet.pdf"
+  ]
+}

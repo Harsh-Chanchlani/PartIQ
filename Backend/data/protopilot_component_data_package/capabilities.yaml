@@ -1,0 +1,56 @@
+# Capability ids used in component_specs.xlsx (parts.capabilities)
+capabilities:
+  - id: act.cool
+    label: "Run a cooling fan"
+  - id: act.display_text
+    label: "Show text/numbers on a display"
+  - id: act.light
+    label: "Turn a light on/off"
+  - id: act.play_sound
+    label: "Play recorded sound"
+  - id: act.pump_water
+    label: "Pump water"
+  - id: act.rotate_servo
+    label: "Rotate a servo to an angle"
+  - id: act.sound_alert
+    label: "Make an alert sound"
+  - id: act.switch_load
+    label: "Switch a low-voltage DC load with a relay"
+  - id: comm.bluetooth
+    label: "Bluetooth connectivity"
+  - id: comm.wifi
+    label: "Wi-Fi connectivity"
+  - id: power.adapter
+    label: "Mains adapter (low-voltage DC output)"
+  - id: power.battery
+    label: "Battery power"
+  - id: power.charge
+    label: "Charge a Li-ion cell"
+  - id: power.regulate
+    label: "Regulate/convert a voltage"
+  - id: power.solar
+    label: "Solar power input"
+  - id: sense.button
+    label: "Read a push button"
+  - id: sense.distance
+    label: "Measure distance"
+  - id: sense.door_open
+    label: "Detect a door/window opening (magnet)"
+  - id: sense.humidity
+    label: "Measure humidity"
+  - id: sense.light
+    label: "Measure light level"
+  - id: sense.motion
+    label: "Detect motion"
+  - id: sense.pressure
+    label: "Measure air pressure"
+  - id: sense.soil_moisture
+    label: "Measure soil moisture"
+  - id: sense.temperature
+    label: "Measure temperature"
+  - id: sense.touch
+    label: "Detect touch"
+  - id: sense.water_level
+    label: "Detect water level"
+  - id: util.level_shift
+    label: "Translate 3.3 V / 5 V signals"
