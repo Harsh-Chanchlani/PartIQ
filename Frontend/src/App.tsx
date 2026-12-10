@@ -11,7 +11,8 @@ import { DatasheetsProvider, type AskPreset, type UploadPreset } from "./compone
 import Library from "./components/datasheets/Library";
 import UploadDialog from "./components/datasheets/UploadDialog";
 import Viewer from "./components/datasheets/Viewer";
-import { Ask, Close, Upload } from "./components/Icons";
+import { Ask, Close, PanelLeft, Upload } from "./components/Icons";
+import { ResizeHandle, usePanelWidth } from "./components/ResizeHandle";
 import ErrorBox from "./components/ErrorBox";
 import InventoryView from "./components/InventoryView";
 import PartsTab from "./components/PartsTab";
@@ -37,6 +38,8 @@ const TABS: { id: Tab; label: string }[] = [
 const params = () => new URLSearchParams(window.location.search);
 const readProjectId = () => params().get("project");
 const readDatasheetsOpen = () => params().get("view") === "datasheets";
+const SIDEBAR_KEY = "protopilot.sidebar";
+const readSidebarOpen = () => { try { return localStorage.getItem(SIDEBAR_KEY) !== "closed"; } catch { return true; } };
 const readViewer = (): { id: string | null; page: number } =>
   ({ id: params().get("ds"), page: Math.max(1, parseInt(params().get("page") ?? "1", 10) || 1) });
 function writeUrl(id: string | null, datasheets = false, viewer: { id: string; page: number } | null = null) {
@@ -148,6 +151,9 @@ export default function App() {
   const [scratch, setScratch] = useState<GenerateResponse | null>(null); // unsaved "Use what I have" result
   const [restoring, setRestoring] = useState(false);
   const [selectedRef, setSelectedRef] = useState<string | null>(null); // part picked in the block / power view
+  const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
+  const askPanel = usePanelWidth("protopilot.ask.width", 448, 320);
+  const chatPanel = usePanelWidth("protopilot.chat.width", Math.round(window.innerWidth * 0.3), 300, 0.6);
 
   const loadCatalogue = () => {
     setCatalogueError(null);
@@ -163,6 +169,15 @@ export default function App() {
   }, []);
 
   useEffect(loadCatalogue, []);
+  useEffect(() => { try { localStorage.setItem(SIDEBAR_KEY, sidebarOpen ? "open" : "closed"); } catch { /* not remembered */ } }, [sidebarOpen]);
+  useEffect(() => {
+    // Ctrl+B / Cmd+B toggles the sidebar, as in most editors.
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "b") { e.preventDefault(); setSidebarOpen((o) => !o); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   useEffect(loadProjects, [loadProjects]);
   useEffect(() => { getCatalogueStatus().then((s) => setDemoOverlay(s.demo_overlay)).catch(() => undefined); }, []);
   useEffect(() => {
@@ -256,6 +271,11 @@ export default function App() {
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between gap-4 bg-ink px-5 py-2.5">
         <div className="flex items-center gap-6">
+          <button type="button" onClick={() => setSidebarOpen((o) => !o)} aria-expanded={sidebarOpen} aria-controls="project-sidebar"
+            aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"} title={`${sidebarOpen ? "Hide" : "Show"} sidebar (Ctrl+B / ⌘B)`}
+            className="-mr-3 rounded-[var(--radius-control)] p-1.5 text-sidebar-text hover:bg-white/10">
+            <PanelLeft size={18} />
+          </button>
           <h1 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-sidebar-text">
             <span className="inline-block h-3 w-3 rounded-sm bg-copper-400" aria-hidden /> ProtoPilot
           </h1>
@@ -282,9 +302,11 @@ export default function App() {
       )}
 
       <main className="flex min-h-0 flex-1">
+        <div className={sidebarOpen ? "flex shrink-0" : "hidden"}>
         <ProjectSidebar projects={projects} selectedId={projectId} error={projectsError} onRetry={loadProjects}
           onNew={() => { selectProject(null); setTab("parts"); }} onSelect={selectProject} onRename={onRename} onDelete={onDelete}
           datasheetsOpen={datasheetsOpen} onDatasheets={openDatasheets} />
+        </div>
 
         {datasheetsOpen && (
           <section className={`min-w-0 flex-1 bg-bg ${viewer.id ? "flex flex-col" : "overflow-auto"}`}>
@@ -294,7 +316,9 @@ export default function App() {
           </section>
         )}
 
-        <section className={`w-[34%] min-w-0 flex-col border-r border-sand bg-surface ${datasheetsOpen ? "hidden" : "flex"}`}>
+        <section style={{ width: chatPanel.width }}
+          className={`relative shrink-0 flex-col border-r border-sand bg-surface ${datasheetsOpen ? "hidden" : "flex"}`}>
+          <ResizeHandle {...chatPanel} edge="right" label="Resize the chat panel" />
           {project && mode === "describe" && (
             <div className="flex items-center gap-2 border-b border-sand px-4 py-2 text-sm">
               <span className="truncate font-medium" title={project.name}>{project.name}</span>
@@ -374,7 +398,8 @@ export default function App() {
       {ask.open && (
         <div className="fixed inset-0 z-30 flex justify-end bg-ink/30" onMouseDown={(e) => { if (e.target === e.currentTarget) setAsk({ open: false }); }}
           onKeyDown={(e) => { if (e.key === "Escape") setAsk({ open: false }); }}>
-          <aside role="dialog" aria-modal="true" aria-labelledby="ask-title" className="raised flex h-full w-full max-w-md flex-col bg-surface">
+          <aside role="dialog" aria-modal="true" aria-labelledby="ask-title" className="raised relative flex h-full max-w-full flex-col bg-surface" style={{ width: askPanel.width }}>
+            <ResizeHandle {...askPanel} label="Resize the Ask datasheets panel" />
             <header className="flex items-center justify-between border-b border-sand bg-copper-tint px-4 py-3">
               <h2 id="ask-title" className="flex items-center gap-2 font-semibold"><Ask size={18} className="text-copper-700" /> Ask datasheets</h2>
               <button type="button" onClick={() => setAsk({ open: false })} className="btn-ghost p-1" aria-label="Close"><Close /></button>

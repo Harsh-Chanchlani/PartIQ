@@ -5,6 +5,7 @@ import { getRegistryEntry, registryFileUrl } from "../../api";
 import type { RegistryDatasheet } from "../../types";
 import ErrorBox from "../ErrorBox";
 import { ChevronLeft, ChevronRight, Download, FileText } from "../Icons";
+import { ResizeHandle, usePanelWidth } from "../ResizeHandle";
 import { IndexBadge } from "../StatusBadge";
 import AskPanel from "./AskPanel";
 
@@ -14,6 +15,7 @@ export default function Viewer({ id, page, onPage, onBack }: {
   const [entry, setEntry] = useState<RegistryDatasheet | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [goTo, setGoTo] = useState(String(page));
+  const panel = usePanelWidth("protopilot.viewer.askWidth", 380, 280);
 
   useEffect(() => {
     setEntry(null); setError(null);
@@ -69,7 +71,8 @@ export default function Viewer({ id, page, onPage, onBack }: {
               </div>
             )}
           </div>
-          <aside className="flex w-[380px] shrink-0 flex-col border-l border-sand bg-surface" aria-label="Ask this datasheet">
+          <aside className="relative flex shrink-0 flex-col border-l border-sand bg-surface" style={{ width: panel.width }} aria-label="Ask this datasheet">
+            <ResizeHandle {...panel} label="Resize the Ask this datasheet panel" />
             <h2 className="border-b border-sand bg-copper-tint px-4 py-2.5 text-sm font-semibold">Ask this datasheet</h2>
             <div className="min-h-0 flex-1"><AskPanel thisDatasheetId={id} compact /></div>
           </aside>

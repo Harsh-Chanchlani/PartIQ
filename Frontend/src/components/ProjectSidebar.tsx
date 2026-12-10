@@ -110,7 +110,7 @@ export default function ProjectSidebar({ projects, selectedId, error, onRetry, o
   const datasheets = useDatasheetsOptional();
   const count = datasheets?.registry.filter((r) => r.status === "DONE").length;
   return (
-    <aside className="flex w-60 shrink-0 flex-col bg-ink" aria-label="Projects and datasheets">
+    <aside id="project-sidebar" className="flex w-60 shrink-0 flex-col bg-ink" aria-label="Projects and datasheets">
       <div className="space-y-1 p-3">
         <button onClick={onNew} className="btn-primary w-full justify-start"><Plus size={15} /> New project</button>
         <button onClick={onDatasheets} aria-current={datasheetsOpen ? "page" : undefined}
