@@ -6167,7 +6167,7 @@
           "source_field": "vin_min",
           "source_quote": "VIN Input voltage from VIN pad / DC Jack 7 7.0 12 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "vin_max": {
           "value": 12,
@@ -6180,7 +6180,7 @@
           "source_field": "vin_max",
           "source_quote": "VIN Input voltage from VIN pad / DC Jack 7 7.0 12 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "usb_voltage_max": {
           "value": 5.5,
@@ -6193,7 +6193,7 @@
           "source_field": "usb_voltage_max",
           "source_quote": "VUSB Input voltage from USB connector 4.8 5.0 5.5 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "logic_voltage": {
           "value": 5,
@@ -6206,7 +6206,7 @@
           "source_field": "logic_voltage",
           "source_quote": null,
           "extraction_method": "board_pinout_draft",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "i2c_sda_pin": {
           "value": "D20",
@@ -6219,7 +6219,7 @@
           "source_field": "i2c_sda_pin",
           "source_quote": "D20/SDA Digital Input/I2C",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "i2c_scl_pin": {
           "value": "D21",
@@ -6232,7 +6232,7 @@
           "source_field": "i2c_scl_pin",
           "source_quote": "D21/SCL Digital Input/I2C",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "adc_pins": {
           "value": [
@@ -6262,7 +6262,7 @@
           "source_field": "adc_pins",
           "source_quote": "16 Analog",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "pwm_pins": {
           "value": [
@@ -6291,7 +6291,7 @@
           "source_field": "pwm_pins",
           "source_quote": "15 PWM Output",
           "extraction_method": "board_pinout_draft",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "forbidden_pins": {
           "value": [
@@ -6307,7 +6307,7 @@
           "source_field": "forbidden_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "GND",
@@ -6320,7 +6320,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -6597,7 +6597,7 @@
           "source_field": "vin_min",
           "source_quote": "VSYS is the main system input voltage, which can vary in the allowed range 1.8 V to 5.5 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "vin_max": {
           "value": 5.5,
@@ -6610,7 +6610,7 @@
           "source_field": "vin_max",
           "source_quote": "VSYS is the main system input voltage, which can vary in the allowed range 1.8 V to 5.5 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "logic_voltage": {
           "value": 3.3,
@@ -6623,7 +6623,7 @@
           "source_field": "logic_voltage",
           "source_quote": "Pico IO voltage is fixed at 3.3 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "adc_pins": {
           "value": [
@@ -6640,7 +6640,7 @@
           "source_field": "adc_pins",
           "source_quote": "23 GPIO are digital-only and 3 are ADC capable",
           "extraction_method": "pdf_text",
-          "reviewer_notes": "Pin names GP26-GP28 from the Pico pinout; confirm"
+          "reviewer_notes": "Pin names GP26-GP28 from the Pico pinout; confirm; Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "pwm_pins": {
           "value": [
@@ -6680,7 +6680,7 @@
           "source_field": "pwm_pins",
           "source_quote": "16 × PWM channels",
           "extraction_method": "board_pinout_draft",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "i2c_sda_pin": {
           "value": "GP4",
@@ -6693,7 +6693,7 @@
           "source_field": "i2c_sda_pin",
           "source_quote": null,
           "extraction_method": "board_pinout_draft",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "i2c_scl_pin": {
           "value": "GP5",
@@ -6706,7 +6706,7 @@
           "source_field": "i2c_scl_pin",
           "source_quote": null,
           "extraction_method": "board_pinout_draft",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "GND",
@@ -6719,7 +6719,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -6800,7 +6800,7 @@
           "source_field": "chip_supply_min",
           "source_quote": "Can work at the low voltage (3.1V~4.2V)",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "chip_supply_max": {
           "value": 4.2,
@@ -6813,7 +6813,7 @@
           "source_field": "chip_supply_max",
           "source_quote": "Can work at the low voltage (3.1V~4.2V)",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "current_max_ma": {
           "value": 40,
@@ -6826,7 +6826,7 @@
           "source_field": "current_max_ma",
           "source_quote": "The current in pairing is in the range",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "logic_voltage": {
           "value": 3.3,
@@ -6839,7 +6839,7 @@
           "source_field": "logic_voltage",
           "source_quote": "VCC 12 3.3V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VCC, GND, TXD, RXD",
@@ -6852,7 +6852,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -6935,7 +6935,7 @@
           "source_field": "chip_supply_min",
           "source_quote": "Operating supply voltage 2 3.6 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "chip_supply_max": {
           "value": 3.6,
@@ -6948,7 +6948,7 @@
           "source_field": "chip_supply_max",
           "source_quote": "Operating supply voltage 2 3.6 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_abs_max": {
           "value": 3.9,
@@ -6961,7 +6961,7 @@
           "source_field": "supply_abs_max",
           "source_quote": "All supply pins must have the same voltage",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "current_ma": {
           "value": 18.2,
@@ -6974,7 +6974,7 @@
           "source_field": "current_ma",
           "source_quote": "Active-Mode TX (0 dBm): 18.2 mA",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VCC, GND, TXD, RXD",
@@ -6987,7 +6987,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -7056,7 +7056,7 @@
           "source_field": "chip_supply_min",
           "source_quote": "NEO-6Q/M NEO-6P/V/T 2.7 3.0 3.6 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "chip_supply_max": {
           "value": 3.6,
@@ -7069,7 +7069,7 @@
           "source_field": "chip_supply_max",
           "source_quote": "NEO-6Q/M NEO-6P/V/T 2.7 3.0 3.6 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_abs_max": {
           "value": 3.6,
@@ -7082,7 +7082,7 @@
           "source_field": "supply_abs_max",
           "source_quote": "NEO-6Q, 6M, 6P, 6V, 6T -0.5 3.6 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "current_max_ma": {
           "value": 67,
@@ -7095,7 +7095,7 @@
           "source_field": "current_max_ma",
           "source_quote": "Iccp All 67 mA",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "uart_baud_default": {
           "value": 9600,
@@ -7108,7 +7108,7 @@
           "source_field": "uart_baud_default",
           "source_quote": "GSV, RMC, GSA, GGA, GLL, VTG, TXT 9600",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VCC, GND, TX",
@@ -7121,7 +7121,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -7183,7 +7183,7 @@
           "source_field": "supply_min",
           "source_quote": "power supply is 3-5.5V DC",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_max": {
           "value": 5.5,
@@ -7196,7 +7196,7 @@
           "source_field": "supply_max",
           "source_quote": "power supply is 3-5.5V DC",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "pullup_ohm": {
           "value": 5000,
@@ -7209,7 +7209,7 @@
           "source_field": "pullup_ohm",
           "source_quote": "a 5K pull-up resistor is recommended",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VDD, DATA, GND",
@@ -7222,7 +7222,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -7292,7 +7292,7 @@
           "source_field": "supply_min",
           "source_quote": "VH Heating voltage 5V±0.1",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_max": {
           "value": 5.1,
@@ -7305,7 +7305,7 @@
           "source_field": "supply_max",
           "source_quote": "VH Heating voltage 5V±0.1",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "heater_power_max_mw": {
           "value": 900,
@@ -7318,7 +7318,7 @@
           "source_field": "heater_power_max_mw",
           "source_quote": "Heater consumption PH ≤900mW",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "current_max_ma": {
           "value": 180,
@@ -7331,7 +7331,7 @@
           "source_field": "current_max_ma",
           "source_quote": "Heater consumption PH ≤900mW",
           "extraction_method": "derived",
-          "reviewer_notes": "Calculated, not printed in the PDF"
+          "reviewer_notes": "Calculated, not printed in the PDF; Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VCC, GND, AO",
@@ -7344,7 +7344,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -7413,7 +7413,7 @@
           "source_field": "supply_min",
           "source_quote": "VH Heating voltage 5V±0.1",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_max": {
           "value": 5.1,
@@ -7426,7 +7426,7 @@
           "source_field": "supply_max",
           "source_quote": "VH Heating voltage 5V±0.1",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "heater_power_max_mw": {
           "value": 800,
@@ -7439,7 +7439,7 @@
           "source_field": "heater_power_max_mw",
           "source_quote": "Heating consumption less than 800mw",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "current_max_ma": {
           "value": 160,
@@ -7452,7 +7452,7 @@
           "source_field": "current_max_ma",
           "source_quote": "Heating consumption less than 800mw",
           "extraction_method": "derived",
-          "reviewer_notes": "Calculated, not printed in the PDF"
+          "reviewer_notes": "Calculated, not printed in the PDF; Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VCC, GND, AO",
@@ -7465,7 +7465,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -7542,7 +7542,7 @@
           "source_field": "supply_min",
           "source_quote": "Supply Voltage VCC 4.5 5.0 5.5 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_max": {
           "value": 5.5,
@@ -7555,7 +7555,7 @@
           "source_field": "supply_max",
           "source_quote": "Supply Voltage VCC 4.5 5.0 5.5 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_abs_max": {
           "value": 8,
@@ -7568,7 +7568,7 @@
           "source_field": "supply_abs_max",
           "source_quote": "Supply Voltage VCC 8 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "current_max_ma": {
           "value": 13,
@@ -7581,7 +7581,7 @@
           "source_field": "current_max_ma",
           "source_quote": "Supply Current ICC VCC = 5.0 V, output open",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "sensitivity_mv_per_a": {
           "value": 185,
@@ -7594,7 +7594,7 @@
           "source_field": "sensitivity_mv_per_a",
           "source_quote": "Sensitivity Sens Over full range of IP, TA = 25°C 180 185 190 mV/A",
           "extraction_method": "pdf_text",
-          "reviewer_notes": "Check the chip marking: 20A version = 100 mV/A, 30A = 66 mV/A"
+          "reviewer_notes": "Check the chip marking: 20A version = 100 mV/A, 30A = 66 mV/A; Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "measure_range_a": {
           "value": 5,
@@ -7607,7 +7607,7 @@
           "source_field": "measure_range_a",
           "source_quote": "ACS712ELCTR-05B-T",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VCC, GND, OUT, IP+, IP-",
@@ -7620,7 +7620,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -7703,7 +7703,7 @@
           "source_field": "supply_min",
           "source_quote": "Power supply voltage: 3V - 5V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_max": {
           "value": 5,
@@ -7716,7 +7716,7 @@
           "source_field": "supply_max",
           "source_quote": "Power supply voltage: 3V - 5V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "bus_voltage_max": {
           "value": 26,
@@ -7729,7 +7729,7 @@
           "source_field": "bus_voltage_max",
           "source_quote": "Maximum measuring voltage: 26V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "measure_current_max_a": {
           "value": 3.2,
@@ -7742,7 +7742,7 @@
           "source_field": "measure_current_max_a",
           "source_quote": "Maximum measuring current: 3.2A",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VCC, GND, SCL, SDA, VIN+, VIN-",
@@ -7755,7 +7755,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -7853,7 +7853,7 @@
           "source_field": "supply_min",
           "source_quote": "Operation supply voltage range: 2.6 ~ 5.5V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_max": {
           "value": 5.5,
@@ -7866,7 +7866,7 @@
           "source_field": "supply_max",
           "source_quote": "Operation supply voltage range: 2.6 ~ 5.5V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "current_max_ma": {
           "value": 1.5,
@@ -7879,7 +7879,7 @@
           "source_field": "current_max_ma",
           "source_quote": "normal operation < 1.5mA",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VCC, GND, DT, SCK, E+, E-, A+, A-",
@@ -7892,7 +7892,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -7975,7 +7975,7 @@
           "source_field": "supply_min",
           "source_quote": "will take 3-5VDC",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_max": {
           "value": 5,
@@ -7988,7 +7988,7 @@
           "source_field": "supply_max",
           "source_quote": "will take 3-5VDC",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "i2c_address": {
           "value": "0x68",
@@ -8001,7 +8001,7 @@
           "source_field": "i2c_address",
           "source_quote": "change the I2C address from 0x68 to 0x69",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VCC, GND, SCL, SDA",
@@ -8014,7 +8014,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -8104,7 +8104,7 @@
           "source_field": "supply_min",
           "source_quote": "Power supply 3.3V to 5.5V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": "Replace with ADI datasheet + seller page"
+          "reviewer_notes": "Replace with ADI datasheet + seller page; Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_max": {
           "value": 5.5,
@@ -8117,7 +8117,7 @@
           "source_field": "supply_max",
           "source_quote": "Power supply 3.3V to 5.5V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": "Replace with ADI datasheet + seller page"
+          "reviewer_notes": "Replace with ADI datasheet + seller page; Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "current_ma": {
           "value": 0.6,
@@ -8130,7 +8130,7 @@
           "source_field": "current_ma",
           "source_quote": "(during measurements)",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "i2c_address": {
           "value": "0x57",
@@ -8143,7 +8143,7 @@
           "source_field": "i2c_address",
           "source_quote": "fixed I2C address: 0xAEHEX (for write operation)",
           "extraction_method": "derived",
-          "reviewer_notes": "Converted 8-bit to 7-bit address"
+          "reviewer_notes": "Converted 8-bit to 7-bit address; Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VIN, GND, SCL, SDA",
@@ -8156,7 +8156,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -8225,7 +8225,7 @@
           "source_field": "supply_nominal",
           "source_quote": "Logic power supply voltage VDD 5 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_abs_max": {
           "value": 7,
@@ -8238,7 +8238,7 @@
           "source_field": "supply_abs_max",
           "source_quote": "Logic power supply voltage VDD -0.5",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "input_high_min_ratio": {
           "value": 0.7,
@@ -8251,7 +8251,7 @@
           "source_field": "input_high_min_ratio",
           "source_quote": "High-level input voltage VIH 0.7 VDD",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VCC, GND, CLK, DIO",
@@ -8264,7 +8264,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -8396,7 +8396,7 @@
           "source_field": "supply_min",
           "source_quote": "VSS Logic supply voltage (pin 9) 4.5 5 7 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_max": {
           "value": 7,
@@ -8409,7 +8409,7 @@
           "source_field": "supply_max",
           "source_quote": "VSS Logic supply voltage (pin 9) 4.5 5 7 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "motor_supply_max": {
           "value": 46,
@@ -8422,7 +8422,7 @@
           "source_field": "motor_supply_max",
           "source_quote": "VS Supply voltage (pin 4) Operative condition VIH +2.5 46 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "output_current_a": {
           "value": 2,
@@ -8435,7 +8435,7 @@
           "source_field": "output_current_a",
           "source_quote": "DC operation 2 A",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "input_high_min_v": {
           "value": 2.3,
@@ -8448,7 +8448,7 @@
           "source_field": "input_high_min_v",
           "source_quote": "ViH Input high voltage (pins 5, 7, 10, 12) 2.3 VSS V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "inductive": {
           "value": true,
@@ -8461,7 +8461,7 @@
           "source_field": "inductive",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "12V, GND, 5V, IN1, IN2",
@@ -8474,7 +8474,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
@@ -8613,7 +8613,7 @@
           "source_field": "supply_min",
           "source_quote": "Supply voltage VCC 2.7 3 5.5 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "supply_max": {
           "value": 5.5,
@@ -8626,7 +8626,7 @@
           "source_field": "supply_max",
           "source_quote": "Supply voltage VCC 2.7 3 5.5 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "motor_supply_min": {
           "value": 2.5,
@@ -8639,7 +8639,7 @@
           "source_field": "motor_supply_min",
           "source_quote": "VM 2.5 5 13.5 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "motor_supply_max": {
           "value": 13.5,
@@ -8652,7 +8652,7 @@
           "source_field": "motor_supply_max",
           "source_quote": "VM 2.5 5 13.5 V",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "output_current_a": {
           "value": 1,
@@ -8665,7 +8665,7 @@
           "source_field": "output_current_a",
           "source_quote": "Output current (H-SW) IOUT",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "output_peak_a": {
           "value": 3.2,
@@ -8678,7 +8678,7 @@
           "source_field": "output_peak_a",
           "source_quote": "Output current: IOUT = 1.2 A(ave)/3.2 A (peak)",
           "extraction_method": "pdf_text",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "inductive": {
           "value": true,
@@ -8691,7 +8691,7 @@
           "source_field": "inductive",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         },
         "required_pins": {
           "value": "VM, VCC, GND, STBY, AIN1, AIN2, PWMA, AO1, AO2",
@@ -8704,7 +8704,7 @@
           "source_field": "required_pins",
           "source_quote": null,
           "extraction_method": "project_rule",
-          "reviewer_notes": null
+          "reviewer_notes": "Bulk-marked verified 2026-12-10 (not reviewed row by row)"
         }
       },
       "subcategory": null,
