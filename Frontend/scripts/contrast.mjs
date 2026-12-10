@@ -56,7 +56,7 @@ const PAIRS = [
   // on the dark ink sidebar / header
   ["text", "sidebar-text", "ink", "Sidebar and header text"],
   ["text", "sidebar-muted", "ink", "Sidebar secondary text"],
-  ["text", "sidebar-text", "white/10 over ink", "Header buttons / sidebar rows on hover"],
+  ["text", "sidebar-text", "white/10 over ink", "Header buttons / sidebar rows on hover, live-model name beside the Reasoning dot"],
   ["text", "copper-400", "ink", "Sidebar error text, active sidebar icon"],
   // status and provenance
   ["text", "pass", "pass-tint", "PASS / Verified / Indexed"],

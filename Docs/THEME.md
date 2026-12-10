@@ -81,7 +81,7 @@ Text pairs need ≥ 4.5:1; controls and indicators ≥ 3:1 (WCAG 2.1 AA).
 | ✓ | white (#FFFFFF) | white/10 over ink | 10.92:1 | 4.5:1 | Selected sidebar item (translucent highlight) |
 | ✓ | sidebar-text (#E9EEE9) | ink (#1F2A24) | 12.63:1 | 4.5:1 | Sidebar and header text |
 | ✓ | sidebar-muted (#A7B3AB) | ink (#1F2A24) | 6.84:1 | 4.5:1 | Sidebar secondary text |
-| ✓ | sidebar-text (#E9EEE9) | white/10 over ink | 9.29:1 | 4.5:1 | Header buttons / sidebar rows on hover |
+| ✓ | sidebar-text (#E9EEE9) | white/10 over ink | 9.29:1 | 4.5:1 | Header buttons / sidebar rows on hover, live-model name beside the Reasoning dot |
 | ✓ | copper-400 (#D9814F) | ink (#1F2A24) | 5.09:1 | 4.5:1 | Sidebar error text, active sidebar icon |
 | ✓ | pass (#1E6B43) | pass-tint (#E6F2EA) | 5.63:1 | 4.5:1 | PASS / Verified / Indexed |
 | ✓ | warn (#8A5A00) | warn-tint (#FBF1DC) | 5.28:1 | 4.5:1 | WARN / Processing |

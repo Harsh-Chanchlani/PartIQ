@@ -55,12 +55,15 @@ const DOT: Record<DotState, string> = { online: "bg-pass", degraded: "bg-warn", 
 const DOT_WORD: Record<DotState, string> = { online: "online", degraded: "slow", offline: "offline", unknown: "not configured" };
 const SLOW_MS = 2500;
 
-function Dot({ name, state, detail }: { name: string; state: DotState; detail: string }) {
+function Dot({ name, state, detail, model }: { name: string; state: DotState; detail: string; model?: string | null }) {
   const text = `${name}: ${DOT_WORD[state]}${detail ? ` — ${detail}` : ""}`;
   return (
     <span className="group relative flex items-center gap-1.5 text-xs text-sidebar-text" tabIndex={0} aria-label={text}>
       <span className={`h-2.5 w-2.5 rounded-full ring-2 ring-surface ${DOT[state]}`} aria-hidden />
       <span className="hidden lg:inline">{name}</span>
+      {model && (
+        <span className="max-w-52 truncate rounded-full bg-white/10 px-2 py-0.5 font-mono text-[11px] text-sidebar-text">{model}</span>
+      )}
       <span role="tooltip" className="raised pointer-events-none invisible absolute right-0 top-full z-30 mt-2 w-64 rounded-[var(--radius-control)] border border-sand bg-surface p-2 text-xs text-ink group-hover:visible group-focus:visible">
         {text}
       </span>
@@ -68,7 +71,7 @@ function Dot({ name, state, detail }: { name: string; state: DotState; detail: s
   );
 }
 
-/** Two dots: the HPC reasoning model and the HPC vision model (green online, amber slow/backup, red offline). */
+/** Status dot for the HPC reasoning model (green online, amber slow/backup, red offline). */
 function AiStatusDots() {
   const [health, setHealth] = useState<AIHealth | null>(null);
   const [down, setDown] = useState(false);
@@ -85,32 +88,30 @@ function AiStatusDots() {
   }, []);
 
   let reasoning: DotState = "unknown", rDetail = "checking…";
-  let vision: DotState = "unknown", vDetail = "the vision model is not set up on this server";
+  let model: string | null = null;  // the model answering now, shown beside the dot
+  const short = (m?: string | null) => (m ?? "").replace(/^models\//, "");
   if (down) {
-    reasoning = vision = "offline"; rDetail = vDetail = "cannot reach the ProtoPilot API";
+    reasoning = "offline"; rDetail = "cannot reach the ProtoPilot API";
   } else if (health?.mode === "mock") {
-    reasoning = "unknown"; rDetail = "mock mode (no model)";
+    reasoning = "unknown"; rDetail = "mock mode (no model)"; model = "mock";
   } else if (health) {
     const latency = health.primary?.latency_ms ?? null;
     if (health.ok && health.active === "fallback") {
       const name = health.fallback ? (BACKUP_LABELS[health.fallback.provider] ?? health.fallback.provider) : "backup";
       reasoning = "degraded"; rDetail = `HPC unreachable, using ${name} (${health.model})`;
+      model = `${short(health.model)} (backup)`;
     } else if (health.ok) {
       reasoning = latency !== null && latency > SLOW_MS ? "degraded" : "online";
       rDetail = `HPC ${health.model}${latency !== null ? `, ${Math.round(latency)} ms` : ""}`;
+      model = short(health.model);
     } else {
       reasoning = "offline"; rDetail = health.error ?? "the HPC model is not reachable";
-    }
-    if (health.vision) {
-      const v = health.vision;
-      vision = !v.configured ? "unknown" : !v.ok ? "offline" : v.latency_ms !== null && v.latency_ms > SLOW_MS ? "degraded" : "online";
-      vDetail = v.ok ? `HPC ${v.model}` : v.error ?? "";
+      model = health.primary?.model ? `${short(health.primary.model)} · offline` : "offline";
     }
   }
   return (
     <div className="flex items-center gap-3" aria-label="AI status">
-      <Dot name="Reasoning" state={reasoning} detail={rDetail} />
-      <Dot name="Vision" state={vision} detail={vDetail} />
+      <Dot name="Reasoning" state={reasoning} detail={rDetail} model={model} />
     </div>
   );
 }

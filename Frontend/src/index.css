@@ -113,7 +113,8 @@
 @utility data-table {
   @apply w-full border-collapse text-sm;
   font-variant-numeric: tabular-nums;
-  & thead th { @apply bg-sand text-left font-medium text-ink; }
+  & thead th { @apply bg-sand font-medium text-ink; }
+  & thead th:not(.text-right):not(.text-center) { text-align: left; }  /* headers follow their column's alignment */
   & tbody tr:nth-child(even):not([class*="bg-"]) { @apply bg-zebra; }  /* tinted rows keep their tint */
   & tbody tr { @apply border-t border-sand; }
 }

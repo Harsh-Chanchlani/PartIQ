@@ -465,8 +465,6 @@ export interface AIHealth {
     provider: BackupProvider; enabled: boolean; ok: boolean; model: string | null;
     requests_today: number; limit: number; error: string | null;
   } | null;
-  /** HPC vision server (present when the server supports page-image reading). */
-  vision?: { configured: boolean; ok: boolean; model: string | null; latency_ms: number | null; error: string | null };
 }
 
 /** The backup LLM providers (LLM_FALLBACK_PROVIDER). */

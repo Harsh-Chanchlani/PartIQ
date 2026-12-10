@@ -127,7 +127,7 @@ export default function PartsTab({ result, catalogue }: Props) {
         <div className="mb-2 flex items-center justify-between">
           <h2 className="font-medium">Bill of materials</h2>
           <button onClick={download} disabled={downloading}
-            className="rounded-lg border border-sand-strong bg-surface px-3 py-1 text-sm hover:bg-bg disabled:bg-disabled disabled:text-ink-muted disabled:border-transparent">
+            className="btn-secondary py-1">
             {downloading ? "Preparing…" : "Download CSV"}
           </button>
         </div>
@@ -136,21 +136,21 @@ export default function PartsTab({ result, catalogue }: Props) {
           <table className="data-table min-w-[520px]">
             <thead className="text-xs uppercase tracking-wide">
               <tr>
-                <th className="px-3 py-2">Part</th><th className="w-14 px-3 py-2 text-right">Qty</th>
+                <th className="px-3 py-2">Part</th><th className="w-12 px-3 py-2 text-right">Qty</th>
                 <th className="w-24 px-3 py-2 text-right">Unit</th><th className="w-24 px-3 py-2 text-right">Total</th>
-                <th className="w-40 px-3 py-2">Source</th>
+                <th className="w-28 px-3 py-2">Source</th>
               </tr>
             </thead>
             <tbody>
               {result.bom.map((line) => {
                 const off = line.component_id.startsWith("off_catalogue:");
                 return (
-                  <tr key={line.component_id} className={`align-top ${off ? "bg-copper-tint" : ""}`}>
-                    <td className="px-3 py-1.5">{off ? line.name.replace(/\s*\(not in catalogue, price unknown\)$/, "") : line.name}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{line.quantity}</td>
-                    <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums">{inr(line.unit_price_inr)}</td>
-                    <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums">{inr(line.line_total_inr)}</td>
-                    <td className="px-3 py-1.5 text-xs text-ink-muted">
+                  <tr key={line.component_id} className={`align-baseline ${off ? "bg-copper-tint" : ""}`}>
+                    <td className="px-3 py-2">{off ? line.name.replace(/\s*\(not in catalogue, price unknown\)$/, "") : line.name}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{line.quantity}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{inr(line.unit_price_inr)}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{inr(line.line_total_inr)}</td>
+                    <td className="px-3 py-2 text-xs text-ink-muted">
                       {off ? <span className="text-warn">Not in catalogue · price unknown</span> : line.price_source ?? "price unknown"}
                     </td>
                   </tr>
@@ -158,7 +158,7 @@ export default function PartsTab({ result, catalogue }: Props) {
               })}
             </tbody>
             <tfoot>
-              <tr className="border-t border-sand font-medium">
+              <tr className="border-t border-sand align-baseline font-medium">
                 <td className="px-3 py-2" colSpan={3}>
                   Total{result.bom_partial && <span className="ml-1 text-xs font-normal text-ink-muted">(partial: some prices unknown)</span>}
                 </td>
