@@ -81,6 +81,10 @@ class Recipe(BaseModel):
                     raise ValueError(f"connection {line}: unknown part {end.role!r}")
                 if end.pin.startswith("@") and end.role != CONTROLLER_ROLE:
                     raise ValueError(f"connection {line}: @tokens are only allowed on the controller")
+            # an optional pin (X?) may be left out, so it must not claim a controller signal pin
+            if any(e.pin.endswith("?") for e in (spec.a, spec.b)) and \
+                    any(e.pin in set().union(*PIN_TOKENS.values()) for e in (spec.a, spec.b)):
+                raise ValueError(f"connection {line}: an optional pin cannot use a controller signal pin")
             tokens |= {line[0].split(".", 1)[1], line[1].split(".", 1)[1]} & set().union(*PIN_TOKENS.values())
         declared = set().union(*(PIN_TOKENS[k] for k in self.controller_pins)) if self.controller_pins else set()
         if tokens != declared:

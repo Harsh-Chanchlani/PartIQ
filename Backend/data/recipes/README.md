@@ -6,6 +6,9 @@ Mode B expands it into the same role/connection format as `data/projects/*.yaml`
 - `self` is the part chosen for the capability. `controller` is the controller. Other names are the extra `parts`.
 - Endpoints are `role.PIN` (a `Pin.name` in components.json) or controller tokens:
   `@ADC @DIN @DOUT @PWM @SDA @SCL @VLOGIC @5V @GND`.
+- Part pins may offer choices: `self.AOUT|AO|OUT` uses the first name the part lists (modules name the same pin
+  differently). A trailing `?` marks a pin some parts of the interface lack (`"self.STBY?"`, quoted in YAML): the wire
+  is left out for them. An optional pin cannot be wired to a controller signal token.
 - `@VSUPPLY` becomes the first rail in `supply_rails` (`vlogic`, `5v`) that is inside the part's catalogue supply range.
   If the range is unknown, the first rail is used and the part gets a warning.
 - Net placeholders: `{ID}` is the role id in capitals, and `{VCC}` is the supply net (`VCC_LOGIC` or `VCC_5V`).

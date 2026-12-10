@@ -110,7 +110,7 @@ def test_api_from_chat_llm_down():
 
 def test_api_components():
     body = client.get("/api/components").json()
-    assert len(body) == 52 and {"id", "category", "pins", "specs"} <= set(body[0])
+    assert len(body) == 68 and {"id", "category", "pins", "specs"} <= set(body[0])
 
 
 def test_api_export_bom_csv():

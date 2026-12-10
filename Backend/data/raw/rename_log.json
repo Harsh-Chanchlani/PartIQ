@@ -23,5 +23,21 @@
   "ttp223_touch__tontek_ttp223-ba6_datasheet.pdf": "ttp223_touch__tontek__ttp223-ba6__datasheet.pdf",
   "vl53l0x_module__st_vl53l0x_datasheet.pdf": "vl53l0x_module__st__vl53l0x__datasheet.pdf",
   "ws2812b_strip__worldsemi_ws2812b-v5_datasheet.pdf": "ws2812b_strip__worldsemi__ws2812b-v5__datasheet.pdf",
-  "irlz44n__infineon_irlz44n_mosfet_datasheet.pdf": "irlz44n__infineon__irlz44npbf__datasheet.pdf (OCR text layer added)"
+  "irlz44n__infineon_irlz44n_mosfet_datasheet.pdf": "irlz44n__infineon__irlz44npbf__datasheet.pdf (OCR text layer added)",
+  "A000067-datasheet.pdf": "arduino_mega_2560__arduino__a000067__datasheet.pdf",
+  "RP-008307-DS-3-pico-datasheet.pdf": "rpi_pico__raspberry-pi__pico__datasheet.pdf",
+  "HC-05-BOARD.pdf": "hc05_bluetooth__shsd__hc-05__datasheet.pdf",
+  "cc2541.pdf": "hm10_ble__ti__cc2541__datasheet.pdf",
+  "NEO-6_DataSheet_(GPS.G6-HW-09005).pdf": "neo6m_gps__u-blox__neo-6__datasheet.pdf",
+  "DHT11.PDF": "dht11__aosong__dht11__datasheet.pdf",
+  "MQ2_merged.pdf": "mq2_module__hanwei__mq-2__datasheet.pdf",
+  "SNS-MQ135.pdf": "mq135_module__generic__mq-135__datasheet.pdf",
+  "P1425015357-1425016965.pdf": "acs712_module__allegro__acs712__datasheet.pdf",
+  "Soldered_333066-3395190.pdf": "ina219_module__soldered__333066__module-guide.pdf",
+  "HX711.pdf": "hx711_module__avia__hx711__datasheet.pdf",
+  "mpu6050_6_dof_accelerometer_and_gyro-2489019.pdf": "mpu6050_module__adafruit__mpu-6050-board__module-guide.pdf",
+  "pdf.pdf": "max30102_module__generic__max30102-module__module-guide.pdf",
+  "TM1637_V2.4_EN.pdf": "tm1637_display__titan-micro__tm1637__datasheet.pdf",
+  "DS_l298.pdf": "l298n_module__st__l298__datasheet.pdf",
+  "datasheet_en_20141001.pdf": "tb6612fng_module__toshiba__tb6612fng__datasheet.pdf"
 }

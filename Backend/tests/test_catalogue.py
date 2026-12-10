@@ -19,7 +19,7 @@ LED = {"id": "led", "name": "LED", "category": "indicator", "pins": [{"name": "A
 
 def test_shipped_catalogue_is_valid():
     cat = load_catalogue()
-    assert len(cat) == 52  # 20 original (Tier A) + 32 newer parts (Tier B)
+    assert len(cat) == 68  # 52 verified parts (Tier A) + 16 from the Dec 2026 batch (Tier B)
     esp = cat.get("esp32_devkit_v1")
     assert esp.category == "microcontroller" and esp.category_label
     supply = esp.specs["chip_supply_max"]
@@ -42,7 +42,7 @@ def test_shipped_catalogue_is_valid():
 def test_module_level_get_and_by_category():
     assert catalogue.get("led_5mm_red").category == "led"
     assert {c.id for c in catalogue.by_category("microcontroller")} == {
-        "esp32_devkit_v1", "arduino_uno_r3", "arduino_nano", "nodemcu_esp8266"}
+        "esp32_devkit_v1", "arduino_uno_r3", "arduino_nano", "nodemcu_esp8266", "arduino_mega_2560", "rpi_pico"}
     assert catalogue.by_category("nonexistent") == []
     with pytest.raises(KeyError):
         catalogue.get("flux_capacitor")

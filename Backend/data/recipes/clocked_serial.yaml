@@ -1,0 +1,12 @@
+# 2-wire clock + data part that is NOT I2C (HX711 DT/SCK, TM1637 CLK/DIO): each line gets its own free pin.
+# Supply from a rail inside the part's range. The data line can be bidirectional (TM1637 DIO), so both lines
+# take output-capable pins (@DOUT); an output-capable pin can also read (HX711 DT).
+interface: clocked_serial
+ref_prefix: M
+controller_pins: [gpio_out]
+supply_rails: [vlogic, 5v]
+connections:
+  - [self.VCC, controller.@VSUPPLY, "{VCC}"]
+  - [self.GND, controller.@GND, GND]
+  - [self.SCK|CLK, controller.@DOUT, "{ID}_CLK"]
+  - [self.DT|DIO, controller.@DOUT, "{ID}_DATA"]

@@ -69,7 +69,7 @@ def test_expand_substitutes_and_drops_inactive_parts():
     conns = expand(recipe, "soil", "5v", {"self": "soil"})
     assert [(str(c.a), str(c.b), c.net) for c in conns] == [
         ("soil.VCC", "controller.@5V", "VCC_5V"), ("soil.GND", "controller.@GND", "GND"),
-        ("soil.AOUT", "controller.@ADC", "SOIL")]
+        ("soil.AOUT|AO|OUT", "controller.@ADC", "SOIL")]  # the pin choice is made when the circuit is built
     led = expand(load_recipe("led"), "lamp", "vlogic", {"self": "lamp"})  # resistor not in names → its lines dropped
     assert [str(c.a) for c in led] == ["lamp.C"]
     ultrasonic = expand(load_recipe("ultrasonic"), "tank", "vlogic", {"self": "tank", "echo_divider": "tank_div"})

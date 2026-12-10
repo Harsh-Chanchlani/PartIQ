@@ -1,6 +1,12 @@
 {
+  "acs712_module": [
+    "acs712_module__allegro__acs712__datasheet.pdf"
+  ],
   "ams1117_3v3": [
     "ams1117_3v3__ams__ams1117__datasheet.pdf"
+  ],
+  "arduino_mega_2560": [
+    "arduino_mega_2560__arduino__a000067__datasheet.pdf"
   ],
   "arduino_nano": [
     "arduino_nano__arduino__a000005__datasheet.pdf"
@@ -23,6 +29,9 @@
   "cap_100uf": [
     "cap_100uf__rs-pro__low-esr-electrolytic__datasheet.pdf"
   ],
+  "dht11": [
+    "dht11__aosong__dht11__datasheet.pdf"
+  ],
   "dht22": [
     "dht22__aosong__am2302__datasheet.pdf"
   ],
@@ -35,11 +44,26 @@
   "esp32_devkit_v1": [
     "esp32_devkit_v1__espressif__esp32-series__datasheet.pdf"
   ],
+  "hc05_bluetooth": [
+    "hc05_bluetooth__shsd__hc-05__datasheet.pdf"
+  ],
+  "hm10_ble": [
+    "hm10_ble__ti__cc2541__datasheet.pdf"
+  ],
+  "hx711_module": [
+    "hx711_module__avia__hx711__datasheet.pdf"
+  ],
+  "ina219_module": [
+    "ina219_module__soldered__333066__module-guide.pdf"
+  ],
   "irf520_module": [
     "irf520_module__vishay__irf520__datasheet.pdf"
   ],
   "irlz44n": [
     "irlz44n__infineon__irlz44npbf__datasheet.pdf"
+  ],
+  "l298n_module": [
+    "l298n_module__st__l298__datasheet.pdf"
   ],
   "lcd1602_i2c": [
     "lcd1602_i2c__ti__pcf8574__datasheet.pdf",
@@ -50,6 +74,21 @@
   ],
   "lm2596_buck": [
     "lm2596_buck__ti__lm2596__datasheet.pdf"
+  ],
+  "max30102_module": [
+    "max30102_module__generic__max30102-module__module-guide.pdf"
+  ],
+  "mpu6050_module": [
+    "mpu6050_module__adafruit__mpu-6050-board__module-guide.pdf"
+  ],
+  "mq135_module": [
+    "mq135_module__generic__mq-135__datasheet.pdf"
+  ],
+  "mq2_module": [
+    "mq2_module__hanwei__mq-2__datasheet.pdf"
+  ],
+  "neo6m_gps": [
+    "neo6m_gps__u-blox__neo-6__datasheet.pdf"
   ],
   "push_button_6mm": [
     "push_button_6mm__omron__b3f__datasheet.pdf"
@@ -72,11 +111,20 @@
   "res_4k7": [
     "resistors__yageo__cfr-series__datasheet.pdf"
   ],
+  "rpi_pico": [
+    "rpi_pico__raspberry-pi__pico__datasheet.pdf"
+  ],
   "sg90_servo": [
     "sg90_servo__towerpro__sg90__datasheet.pdf"
   ],
   "ssd1306_oled": [
     "ssd1306_oled__solomon-systech__ssd1306__datasheet.pdf"
+  ],
+  "tb6612fng_module": [
+    "tb6612fng_module__toshiba__tb6612fng__datasheet.pdf"
+  ],
+  "tm1637_display": [
+    "tm1637_display__titan-micro__tm1637__datasheet.pdf"
   ],
   "ttp223_touch": [
     "ttp223_touch__tontek__ttp223-ba6__datasheet.pdf"

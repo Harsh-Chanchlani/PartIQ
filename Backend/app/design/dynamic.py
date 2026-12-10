@@ -109,9 +109,10 @@ def _wireable(component: Component) -> bool:
         return False
     recipe = get_recipe(component.interface)
     names = {p.name for p in component.pins}
-    needed = {str(item).split(".", 1)[1] for line in recipe.connections for item in line[:2]
-              if str(item).startswith("self.")}
-    return needed <= names
+    needed = [str(item).split(".", 1)[1] for line in recipe.connections for item in line[:2]
+              if str(item).startswith("self.")]
+    # `A|B`: any one of the names will do; `X?`: optional (some parts of the interface lack it)
+    return all(pin.endswith("?") or any(c in names for c in pin.split("|")) for pin in needed)
 
 
 def _inductive(component: Component) -> bool:

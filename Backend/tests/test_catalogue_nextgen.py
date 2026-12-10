@@ -35,8 +35,10 @@ def test_by_capability_other_tiers():
 
 
 def test_shipped_tiers_and_capabilities():
-    """After manual verification (Datasheet Extraction Workflow) every shipped part is Tier A."""
-    assert len(SHIPPED) == 52 and all(c.tier == "A" for c in SHIPPED.all())
+    """The 52 manually verified parts are Tier A; the 16 Dec 2026 batch parts stay Tier B until promoted."""
+    assert len(SHIPPED) == 68
+    assert sum(c.tier == "A" for c in SHIPPED.all()) == 52 and sum(c.tier == "B" for c in SHIPPED.all()) == 16
+    assert SHIPPED.get("mq2_module").tier == "B" and SHIPPED.get("arduino_mega_2560").tier == "B"
     assert SHIPPED.get("pir_hc_sr501").capabilities == ["sense.motion"]
     # the frozen test catalogue keeps the earlier split: the 20 original parts A, the 32 expansion parts B
     assert sum(c.tier == "A" for c in FROZEN.all()) == 20 and sum(c.tier == "B" for c in FROZEN.all()) == 32

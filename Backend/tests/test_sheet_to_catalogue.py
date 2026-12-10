@@ -131,4 +131,7 @@ def test_capabilities_yaml_has_required_ids_with_labels():
         # catalogue expansion
         "sense.door_open", "act.cool", "act.play_sound", "act.switch_load", "power.battery", "power.adapter",
         "power.charge", "power.solar", "power.regulate", "util.level_shift",
+        # Dec 2026 batch
+        "comm.gps", "sense.gas", "sense.air_quality", "sense.orientation", "sense.weight", "sense.current",
+        "sense.voltage", "sense.heart_rate", "act.drive_motor", "act.display_number",
     }

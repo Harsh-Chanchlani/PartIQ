@@ -28,3 +28,14 @@
 - {id: power.solar,         label: Solar power,        description: Collects power from a small solar panel.}
 - {id: power.regulate,      label: Voltage regulation, description: Converts one DC voltage to another (buck or linear regulator).}
 - {id: util.level_shift,    label: Level shifting,     description: Translates logic signals between 3.3 V and 5 V parts.}
+# Added Dec 2026 batch
+- {id: comm.gps,            label: Get location (GPS),        description: Receive satellite position and time.}
+- {id: sense.gas,           label: Detect gas or smoke,       description: Detect combustible gas or smoke presence.}
+- {id: sense.air_quality,   label: Measure air quality,       description: Relative indoor air-quality reading.}
+- {id: sense.orientation,   label: Measure tilt and motion,   description: Acceleration and rotation (IMU).}
+- {id: sense.weight,        label: Measure weight,            description: Load cell weight / force.}
+- {id: sense.current,       label: Measure current,           description: Current drawn by a DC load.}
+- {id: sense.voltage,       label: Measure voltage,           description: Voltage of a DC line.}
+- {id: sense.heart_rate,    label: Measure heart rate,        description: Pulse and SpO2 (hobby use, not medical).}
+- {id: act.drive_motor,     label: Drive DC motors,           description: Run DC motors forward/reverse with speed control.}
+- {id: act.display_number,  label: Show numbers,              description: Show digits on a 7-segment display.}
