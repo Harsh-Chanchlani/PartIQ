@@ -1,8 +1,8 @@
 // Typed fetch helpers for the ProtoPilot API. Errors are {error_code, message}.
 import type {
-  AIHealth, AskResult, BomLine, CatalogueStatus, ChatTurn, Component, ComponentSummary, Datasheet, FromChatResponse,
+  AIHealth, AskDatasheetsResult, AskResult, BomLine, CatalogueStatus, ChatTurn, Component, ComponentSummary, Datasheet, FromChatResponse,
   GenerateResponse, MessageOut, NewPartIn, Outcome, ProjectDetail, ProjectOut, ProjectSuggestion, ProjectType,
-  Requirements, VersionOut,
+  RegistryDatasheet, RegistryPage, Requirements, VersionOut,
 } from "./types";
 
 export const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "http://localhost:8002";
@@ -127,6 +127,29 @@ export function uploadDatasheet(file: File, target: { componentId: string } | { 
 }
 export const askDatasheet = (componentId: string, question: string) =>
   json<AskResult>("/api/datasheets/ask", post({ component_id: componentId, question }));
+
+// ── datasheet registry (curated + uploaded) ─────────────────────────────────
+export interface RegistryQuery { q?: string; component_id?: string; source?: string; status?: string;
+  manufacturer?: string; page?: number; page_size?: number }
+export function listRegistry(query: RegistryQuery = {}): Promise<RegistryPage> {
+  const params = new URLSearchParams();
+  Object.entries(query).forEach(([k, v]) => { if (v !== undefined && v !== "" && v !== null) params.set(k, String(v)); });
+  const qs = params.toString();
+  return json<RegistryPage>(`/api/datasheets${qs ? `?${qs}` : ""}`);
+}
+export const getRegistryEntry = (id: string) => json<RegistryDatasheet>(`/api/datasheets/${encodeURIComponent(id)}`);
+export const getDatasheetStatus = (id: string) =>
+  json<Pick<RegistryDatasheet, "id" | "status" | "progress" | "error_code" | "error_message" | "page_count" | "chunk_count">>(
+    `/api/datasheets/${encodeURIComponent(id)}/status`);
+/** The registered PDF (inline), optionally opened at a page. */
+export const registryFileUrl = (id: string, page?: number) =>
+  `${API_URL}/api/datasheets/${encodeURIComponent(id)}/file${page ? `#page=${page}` : ""}`;
+/** A rendered page image (PNG, cached on the server). */
+export const pageImageUrl = (id: string, page: number, dpi = 80) =>
+  `${API_URL}/api/datasheets/${encodeURIComponent(id)}/pages/${page}.png?dpi=${dpi}`;
+export const askDatasheets = (body: { question: string; scope: "selected" | "all"; datasheet_ids?: string[];
+  component_ids?: string[]; history?: { question: string; answer: string }[] }) =>
+  json<AskDatasheetsResult>("/api/datasheets/ask", post(body));
 
 /** Save a blob as a file download. */
 export function saveBlob(blob: Blob, filename: string): void {

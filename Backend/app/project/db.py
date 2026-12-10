@@ -136,6 +136,31 @@ class UploadedDatasheet(Base):
     completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
 
+class DatasheetEntry(Base):
+    """The datasheet registry: every document that is (or should be) in the vector DB, curated or uploaded.
+
+    Curated rows come from data/datasheet_map.json (id "cur-<doc_hash[:16]>", synced at startup and by
+    scripts/sync_datasheet_registry.py); uploaded rows mirror uploaded_datasheets (same id). Status uses the upload
+    vocabulary: QUEUED / EXTRACTING / EMBEDDING / DONE (indexed) / FAILED, plus NOT_INDEXED and MISSING (curated).
+    """
+
+    __tablename__ = "datasheets"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    file_name: Mapped[str] = mapped_column(String(255), index=True)
+    component_ids: Mapped[list] = mapped_column(JSON, default=list)
+    manufacturer: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    part_number: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    title: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    chunk_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    doc_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    source: Mapped[str] = mapped_column(String(16))  # "curated" | "uploaded"
+    status: Mapped[str] = mapped_column(String(16))
+    review_status: Mapped[str] = mapped_column(String(16))  # "reviewed" (curated) | "unreviewed" (uploads)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+
+
 class ImmutableVersionError(RuntimeError):
     """A project_versions row was modified after insert."""
 

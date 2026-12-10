@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "contrast": "node scripts/contrast.mjs"
   },
   "dependencies": {
     "prism-react-renderer": "2.4.1",

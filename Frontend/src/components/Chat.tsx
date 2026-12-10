@@ -117,7 +117,7 @@ export default function Chat({ projectId, readOnly, versionKey, onCreated, onCha
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         {historyError && projectId && <ErrorBox message={historyError} onRetry={() => loadHistory(projectId)} />}
         {empty && !projectId && (
-          <div className="space-y-2 text-sm text-slate-500">
+          <div className="space-y-2 text-sm text-ink-muted">
             <p>Describe a small low-voltage electronics project in your own words (English or Hinglish is fine).
               I'll plan it, pick parts from the catalogue, wire them, check the circuit and save it as a project you can change by chat.</p>
             <p className="text-xs">Every part and wire is labelled: Verified, AI-proposed, or AI-suggested (check before building).</p>
@@ -126,18 +126,18 @@ export default function Chat({ projectId, readOnly, versionKey, onCreated, onCha
         {messages.map((m) => <MessageBubble key={m.id} message={m} />)}
         {pending && <Bubble user text={pending} />}
         {loading && (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-ink-muted">
             Working… {elapsed > 0 && `${elapsed} s · `}the live model can take a minute or two. Press Stop to cancel.
           </p>
         )}
-        {notice && !loading && <p className="text-sm text-slate-500">{notice}</p>}
+        {notice && !loading && <p className="text-sm text-ink-muted">{notice}</p>}
         {failed && <ErrorBox message={failed} onRetry={() => pending && void ask(pending)} />}
         {projectId && actions.length > 0 && !loading && !pending && !readOnly && (
           <div className="flex flex-wrap gap-1.5 pt-1">
             {actions.map((a) => (
               <button key={`${a.kind}:${a.label}`} onClick={() => act(a)} title={a.message}
-                className={`rounded-full border px-2.5 py-1 text-xs hover:bg-slate-50 ${a.kind === "new_project"
-                  ? "border-slate-400 font-medium text-slate-800" : "border-slate-200 text-slate-600"}`}>
+                className={`rounded-full border px-2.5 py-1 text-xs hover:bg-bg ${a.kind === "new_project"
+                  ? "border-sand-strong font-medium text-ink" : "border-sand text-ink-muted"}`}>
                 {a.kind === "new_project" ? `+ ${a.label}` : a.label}
               </button>
             ))}
@@ -145,20 +145,20 @@ export default function Chat({ projectId, readOnly, versionKey, onCreated, onCha
         )}
         <div ref={bottom} />
       </div>
-      <form className="flex gap-2 border-t border-slate-200 p-3" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <form className="flex gap-2 border-t border-sand p-3" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={2} disabled={loading || readOnly}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
           placeholder={readOnly ? "Viewing an older version: go back to the current one to make changes"
             : projectId ? "Ask a question, report a problem or ask for a change" : "e.g. a bird scarer that works on motion and runs on battery"}
-          className="flex-1 resize-none rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none disabled:bg-slate-50" />
+          className="field flex-1 resize-none px-3 py-2" />
         {loading ? (
           <button type="button" onClick={stop}
-            className="flex items-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-4 text-sm font-medium text-red-700 hover:bg-red-100">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-red-600" aria-hidden /> Stop
+            className="flex items-center gap-1.5 rounded-lg border border-fail/40 bg-fail-tint px-4 text-sm font-medium text-fail hover:bg-fail-tint">
+            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-fail" aria-hidden /> Stop
           </button>
         ) : (
           <button type="submit" disabled={readOnly || !input.trim()}
-            className="rounded-md bg-slate-800 px-4 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-40">
+            className="btn-primary px-4">
             Send
           </button>
         )}
@@ -168,13 +168,13 @@ export default function Chat({ projectId, readOnly, versionKey, onCreated, onCha
 }
 
 function Bubble({ user, text, tone, children }: { user?: boolean; text: string; tone?: "error" | "question"; children?: ReactNode }) {
-  const colour = user ? "bg-slate-800 text-white"
-    : tone === "error" ? "bg-red-50 text-red-800 border border-red-200"
-    : tone === "question" ? "bg-amber-50 text-amber-900 border border-amber-200"
-    : "bg-slate-100 text-slate-800";
+  const colour = user ? "bg-brand-tint text-ink"
+    : tone === "error" ? "bg-fail-tint text-fail border border-fail/30"
+    : tone === "question" ? "bg-copper-tint text-ink border border-copper/30"
+    : "bg-surface text-ink border border-sand";
   return (
     <div className={`flex ${user ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[90%] rounded-lg px-3 py-2 text-sm ${colour}`}>
+      <div className={`max-w-[90%] rounded-[var(--radius-card)] px-3.5 py-2.5 text-sm ${colour}`}>
         {user ? <span className="whitespace-pre-wrap">{text}</span> : <Markdown text={text} />}
         {children}
       </div>
@@ -208,7 +208,7 @@ function ServedByBadge({ served }: { served: ServedBy }) {
   return (
     <div className="mt-1.5">
       <span title={title} className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${backup
-        ? "bg-amber-100 text-amber-900" : "bg-slate-200/70 text-slate-500"}`}>{label}{mixed ? " (mixed)" : ""}</span>
+        ? "bg-warn-tint text-warn" : "bg-sand-soft text-ink-muted"}`}>{label}{mixed ? " (mixed)" : ""}</span>
     </div>
   );
 }
@@ -224,16 +224,16 @@ function HowIDecided({ trace }: { trace: TraceEntry[] }) {
   const shown = trace.filter((t) => !t.cached);
   const steps = [...new Set(shown.map((t) => t.step))];
   return (
-    <details className="mt-2 rounded-md border border-slate-200 bg-white text-xs text-slate-700">
-      <summary className="cursor-pointer px-3 py-1.5 font-medium text-slate-600">How I decided ({shown.length} lookup{shown.length === 1 ? "" : "s"})</summary>
-      <div className="space-y-2 border-t border-slate-100 px-3 py-2">
+    <details className="mt-2 rounded-lg border border-sand bg-surface text-xs text-ink">
+      <summary className="cursor-pointer px-3 py-1.5 font-medium text-ink-muted">How I decided ({shown.length} lookup{shown.length === 1 ? "" : "s"})</summary>
+      <div className="space-y-2 border-t border-sand px-3 py-2">
         {steps.map((step) => (
           <div key={step}>
-            <div className="mb-1 text-[11px] uppercase tracking-wide text-slate-400">{STEP_NAMES[step] ?? step.replace(/_/g, " ")}</div>
+            <div className="mb-1 text-[11px] uppercase tracking-wide text-ink-muted">{STEP_NAMES[step] ?? step.replace(/_/g, " ")}</div>
             <ul className="space-y-1">
               {shown.filter((t) => t.step === step).map((t, i) => (
-                <li key={i} className={`flex gap-1.5 ${t.error ? "text-slate-400" : ""}`}>
-                  <span className="mt-px h-fit shrink-0 rounded bg-slate-100 px-1 text-[10px] uppercase text-slate-500">{TOOL_TAG[t.tool] ?? t.tool}</span>
+                <li key={i} className={`flex gap-1.5 ${t.error ? "text-ink-muted" : ""}`}>
+                  <span className="mt-px h-fit shrink-0 rounded bg-sand-soft px-1 text-[10px] uppercase text-ink-muted">{TOOL_TAG[t.tool] ?? t.tool}</span>
                   <span className="min-w-0 flex-1 break-words">
                     {t.summary}
                     {t.citations.length > 0 && (

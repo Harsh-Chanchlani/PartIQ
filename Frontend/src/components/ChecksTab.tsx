@@ -1,10 +1,11 @@
 import type { CheckResult, CheckStatus } from "../types";
+import { STATUS_STYLE } from "./StatusBadge";
 
-const GROUPS: { status: CheckStatus; icon: string; title: string; tone: string }[] = [
-  { status: "FAIL", icon: "✕", title: "Failed", tone: "border-red-200 bg-red-50 text-red-800" },
-  { status: "WARN", icon: "!", title: "Warnings", tone: "border-amber-200 bg-amber-50 text-amber-800" },
-  { status: "UNKNOWN", icon: "?", title: "Could not check (missing data)", tone: "border-slate-200 bg-slate-50 text-slate-700" },
-  { status: "PASS", icon: "✓", title: "Passed", tone: "border-emerald-200 bg-emerald-50 text-emerald-800" },
+const GROUPS: { status: CheckStatus; title: string }[] = [
+  { status: "FAIL", title: "Failed" },
+  { status: "WARN", title: "Warnings" },
+  { status: "UNKNOWN", title: "Could not check (missing data)" },
+  { status: "PASS", title: "Passed" },
 ];
 
 /** "R01_supply_voltage" → { code: "R01", name: "Supply voltage" } */
@@ -37,41 +38,43 @@ function groupByRule(items: CheckResult[]): RuleGroup[] {
 export default function ChecksTab({ checks }: { checks: CheckResult[] }) {
   return (
     <div className="space-y-4">
-      <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="note">
+      <div className="rounded-lg border border-warn/40 bg-warn-tint px-4 py-3 text-sm text-warn" role="note">
         Checks are automated and limited. Verify wiring and power ratings before powering on.
       </div>
-      {GROUPS.map(({ status, icon, title, tone }) => {
+      {GROUPS.map(({ status, title }) => {
         const items = checks.filter((c) => c.status === status);
         const groups = groupByRule(items);
         return (
-          <details key={status} open={status !== "PASS" && items.length > 0} className="rounded-lg border border-slate-200 bg-white">
+          <details key={status} open={status !== "PASS" && items.length > 0} className="card">
             <summary className="flex cursor-pointer items-center gap-3 px-4 py-2.5">
-              <span className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold ${tone}`} aria-hidden>{icon}</span>
+              <span className={`flex h-7 w-7 items-center justify-center rounded-full border ${STATUS_STYLE[status].tint} ${STATUS_STYLE[status].text} ${STATUS_STYLE[status].border}`}>
+                {(() => { const Icon = STATUS_STYLE[status].icon; return <Icon size={15} />; })()}
+              </span>
               <span className="font-medium">{title}</span>
-              <span className="ml-auto rounded-full bg-slate-100 px-2 text-xs text-slate-600">{items.length}</span>
+              <span className="ml-auto rounded-full bg-sand-soft px-2 text-xs text-ink-muted">{items.length}</span>
             </summary>
             {groups.length > 0 && (
-              <ul className="divide-y divide-slate-100 border-t border-slate-100">
+              <ul className="divide-y divide-sand border-t border-sand">
                 {groups.map((g) => {
                   const { code, name } = ruleName(g.rule_id);
                   return (
                     <li key={g.rule_id} className="space-y-1.5 px-4 py-3 text-sm">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        {code && <span className="font-mono text-xs text-slate-400">{code}</span>}
+                        {code && <span className="font-mono text-xs text-ink-muted">{code}</span>}
                         <span className="font-medium">{name}</span>
                         {g.components.map((x) => (
-                          <span key={x} className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600">{x}</span>
+                          <span key={x} className="rounded bg-sand-soft px-1.5 py-0.5 font-mono text-[11px] text-ink-muted">{x}</span>
                         ))}
                       </div>
                       {g.lines.length === 1 ? (
-                        <p className="break-words text-slate-700">{g.lines[0]}</p>
+                        <p className="break-words text-ink">{g.lines[0]}</p>
                       ) : (
-                        <ul className="list-disc space-y-0.5 pl-5 text-slate-700">
+                        <ul className="list-disc space-y-0.5 pl-5 text-ink">
                           {g.lines.map((l) => <li key={l} className="break-words">{l}</li>)}
                         </ul>
                       )}
                       {g.fixes.map((f) => (
-                        <p key={f} className="text-slate-600"><span className="font-medium">Fix:</span> {f}</p>
+                        <p key={f} className="text-ink-muted"><span className="font-medium">Fix:</span> {f}</p>
                       ))}
                     </li>
                   );

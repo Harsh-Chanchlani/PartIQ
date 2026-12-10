@@ -1,4 +1,6 @@
-import { datasheetUrl } from "../api";
+import { useState } from "react";
+import { datasheetUrl, pageImageUrl } from "../api";
+import { useDatasheetsOptional } from "./datasheets/DatasheetsContext";
 
 export interface CitationLike {
   file: string;
@@ -7,21 +9,34 @@ export interface CitationLike {
   source?: "curated" | "upload";
 }
 
-/** Datasheet citation chip (Parts tab, chat replies, "How I decided"): opens the PDF at the cited page. */
+/** Datasheet citation chip (Parts tab, chat replies, "How I decided"): opens the datasheet viewer at the cited
+ *  page; hovering shows the rendered page and the cited text. Outside the app shell it opens the PDF instead. */
 export default function CitationChip({ citation }: { citation: CitationLike }) {
+  const ctx = useDatasheetsOptional();
+  const [hover, setHover] = useState(false);
   const uploaded = citation.source === "upload";
+  const id = ctx?.idForFile(citation.file);
+  const chip = `chip nums cursor-pointer hover:bg-copper-tint ${uploaded ? "border-dashed border-copper text-copper-700" : ""}`;
+  const label = <>{uploaded ? "uploaded " : "datasheet "}p.{citation.page}</>;
+
   return (
-    <span className="group relative inline-block align-baseline">
-      <a href={datasheetUrl(citation.file, citation.page)} target="_blank" rel="noreferrer"
-        className={`cursor-pointer rounded-full border px-2 py-0.5 text-xs no-underline hover:underline focus:outline-none focus:ring-1 focus:ring-slate-400 ${uploaded
-          ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-300 bg-slate-50 text-slate-600"}`}>
-        {uploaded ? "uploaded " : "datasheet "}p.{citation.page}
-      </a>
-      <span role="tooltip" className="pointer-events-none invisible absolute bottom-full left-0 z-10 mb-1 w-72 rounded-md bg-slate-900 p-2 text-xs text-slate-100 shadow-lg group-hover:visible group-focus-within:visible">
-        <span className="block break-all font-medium text-slate-300">{citation.file}, page {citation.page}</span>
-        {uploaded && <span className="mt-1 block text-amber-300">Uploaded datasheet, not reviewed</span>}
-        {citation.text_snippet && <span className="mt-1 block">{citation.text_snippet}</span>}
-      </span>
+    <span className="relative inline-block align-baseline" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      {ctx ? (
+        <button type="button" className={chip} onClick={() => ctx.openViewer({ id, file: citation.file, page: citation.page })}
+          onFocus={() => setHover(true)} onBlur={() => setHover(false)}>{label}</button>
+      ) : (
+        <a href={datasheetUrl(citation.file, citation.page)} target="_blank" rel="noreferrer" className={chip}>{label}</a>
+      )}
+      {hover && (
+        <span role="tooltip" className="raised pointer-events-none absolute bottom-full left-0 z-30 mb-1 w-72 overflow-hidden rounded-[var(--radius-control)] border border-sand bg-surface text-xs">
+          {id && <img src={pageImageUrl(id, citation.page, 60)} alt="" className="block max-h-64 w-full bg-surface object-contain" loading="lazy" />}
+          <span className="block border-t border-sand p-2 text-ink">
+            <span className="block break-all font-medium">{citation.file}, page {citation.page}</span>
+            {uploaded && <span className="mt-1 block text-copper-700">Uploaded datasheet, not reviewed</span>}
+            {citation.text_snippet && <span className="mt-1 line-clamp-4 block text-ink-muted">{citation.text_snippet}</span>}
+          </span>
+        </span>
+      )}
     </span>
   );
 }

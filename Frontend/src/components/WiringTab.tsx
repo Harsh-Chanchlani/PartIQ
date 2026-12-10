@@ -4,9 +4,10 @@ import ReactFlow, {
   type Edge, type Node, type NodeProps,
 } from "reactflow";
 import "reactflow/dist/style.css";
-import { NET_COLOUR, netKind } from "../format";
+import { NET_COLOUR, NET_DASH, netKind } from "../format";
 import type { Component, Connection, GenerateResponse } from "../types";
 import { ProvenanceBadge } from "./Provenance";
+import { StatusBadge } from "./StatusBadge";
 
 interface Props {
   result: GenerateResponse;
@@ -25,21 +26,21 @@ const HEADER = 44;
 const ROW = 22;
 const GAP = 28;
 const COLUMN_X = { left: 0, right: 420 };
-const UNRESOLVED = "#d97706"; // amber: catalogue data could not build this wire
+const UNRESOLVED = "var(--color-warn)"; // a state (could not be built from catalogue data), shown dashed + labelled
 
 function PartNode({ data }: NodeProps<PartNodeData>) {
   const position = data.side === "right" ? Position.Right : Position.Left;
   return (
-    <div className="rounded-md border border-slate-300 bg-white text-xs shadow-sm" style={{ width: NODE_WIDTH }}>
-      <div className="border-b border-slate-200 bg-slate-50 px-2 py-1.5" style={{ height: HEADER }}>
+    <div className="rounded-lg border border-sand-strong bg-surface text-xs shadow-sm" style={{ width: NODE_WIDTH }}>
+      <div className="border-b border-sand bg-bg px-2 py-1.5" style={{ height: HEADER }}>
         <div className="font-mono font-semibold">{data.ref}</div>
-        <div className="truncate text-slate-500" title={data.name}>{data.name}</div>
+        <div className="truncate text-ink-muted" title={data.name}>{data.name}</div>
       </div>
       {data.pins.map((pin) => (
         <div key={pin} className={`relative flex items-center px-2 ${data.side === "right" ? "justify-end" : ""}`} style={{ height: ROW }}>
           <span className="font-mono">{pin}</span>
           {/* One handle per pin; ConnectionMode.Loose lets an edge end on any handle. */}
-          <Handle type="source" id={pin} position={position} style={{ width: 6, height: 6, background: "#64748b" }} />
+          <Handle type="source" id={pin} position={position} style={{ width: 6, height: 6, background: "var(--color-ink-muted)" }} />
         </div>
       ))}
     </div>
@@ -79,7 +80,8 @@ function layout(result: GenerateResponse, names: Map<string, string>): { nodes: 
     type: "smoothstep", label: c.unresolved ? `${c.net} (unresolved)` : c.net, labelStyle: { fontSize: 9 },
     style: c.unresolved
       ? { stroke: UNRESOLVED, strokeWidth: 1.5, strokeDasharray: "5 4" }
-      : { stroke: NET_COLOUR[netKind(c.net)], strokeWidth: 1.5 },
+      : { stroke: NET_COLOUR[netKind(c.net)], strokeWidth: netKind(c.net) === "power" ? 2 : 1.5,
+          strokeDasharray: NET_DASH[netKind(c.net)] },
   }));
   return { nodes, edges };
 }
@@ -92,10 +94,10 @@ export default function WiringTab({ result, catalogue }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="flex gap-4 text-xs text-slate-500">
+      <div className="flex gap-4 text-xs text-ink-muted">
         {(["power", "ground", "signal"] as const).map((k) => (
           <span key={k} className="flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-5" style={{ background: NET_COLOUR[k] }} /> {k}
+            <span className="inline-block w-5 border-t-2" style={{ borderColor: NET_COLOUR[k], borderStyle: NET_DASH[k] ? "dashed" : "solid" }} /> {k}
           </span>
         ))}
         {result.wiring.some((c) => c.unresolved) && (
@@ -105,23 +107,23 @@ export default function WiringTab({ result, catalogue }: Props) {
         )}
       </div>
 
-      <div className="h-[480px] rounded-lg border border-slate-200 bg-white">
+      <div className="h-[480px] rounded-xl border border-sand bg-surface">
         <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} connectionMode={ConnectionMode.Loose}
           fitView nodesConnectable={false} proOptions={{ hideAttribution: true }} minZoom={0.2}>
-          <Background gap={16} color="#e2e8f0" />
+          <Background gap={16} color="var(--color-sand)" />
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>
 
-      <table className="w-full rounded-lg border border-slate-200 bg-white text-sm">
-        <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+      <table className="data-table card overflow-hidden">
+        <thead className="text-xs uppercase tracking-wide">
           <tr><th className="px-3 py-2">From</th><th className="px-3 py-2">To</th><th className="px-3 py-2">Net</th>
             {labelled && <th className="px-3 py-2">Source</th>}
             {unresolved && <th className="px-3 py-2">Status</th>}</tr>
         </thead>
         <tbody className="font-mono text-xs">
           {result.wiring.map((c, i) => (
-            <tr key={i} className={`border-t border-slate-100 ${c.unresolved ? "bg-amber-50" : ""}`}>
+            <tr key={i} className={c.unresolved ? "bg-warn-tint" : ""}>
               <td className="px-3 py-1.5">{c.from_ref}.{c.from_pin}</td>
               <td className="px-3 py-1.5">{c.to_ref}.{c.to_pin}</td>
               <td className="px-3 py-1.5">
@@ -132,7 +134,12 @@ export default function WiringTab({ result, catalogue }: Props) {
               </td>
               {labelled && <td className="px-3 py-1.5 font-sans"><ProvenanceBadge value={c.provenance} /></td>}
               {unresolved && (
-                <td className="px-3 py-1.5 font-sans text-amber-800">{c.unresolved ? `UNRESOLVED: ${c.reason ?? "no catalogue data"}` : "ok"}</td>
+                <td className="px-3 py-1.5 font-sans">
+                  {c.unresolved ? (
+                    <span className="flex flex-col gap-0.5"><StatusBadge status="WARN" label="Unresolved" />
+                      <span className="text-xs text-ink">{c.reason ?? "no catalogue data"}</span></span>
+                  ) : <StatusBadge status="PASS" label="OK" />}
+                </td>
               )}
             </tr>
           ))}

@@ -350,8 +350,11 @@ def test_api_upload_status_list_delete(api):
     again = client_http.post("/api/datasheets", files={"file": ("ds.pdf", data, "application/pdf")},
                              data={"component_id": "soil_cap_v12"})
     assert again.status_code == 200 and again.json()["duplicate"] is True
-    assert [d["id"] for d in client_http.get("/api/datasheets", params={"component_id": "soil_cap_v12"}).json()] == [body["id"]]
-    assert client_http.get("/api/datasheets", params={"component_id": "hc_sr04"}).json() == []
+    listed = client_http.get("/api/datasheets", params={"component_id": "soil_cap_v12"}).json()
+    assert [d["id"] for d in listed["items"]] == [body["id"]] and listed["total"] == 1
+    assert listed["items"][0]["source"] == "uploaded" and listed["items"][0]["status"] == "DONE"
+    assert client_http.get("/api/datasheets", params={"component_id": "hc_sr04"}).json()["items"] == []
+    assert client_http.get(f"/api/datasheets/{body['id']}/status").json()["progress"] == 100
     assert client_http.delete(f"/api/datasheets/{body['id']}").status_code == 204
     assert client_http.get(f"/api/datasheets/{body['id']}").status_code == 404
 
@@ -389,11 +392,12 @@ def test_api_search_and_tree_include_uploaded_parts(api):
 def test_api_ask_and_errors(api, monkeypatch):
     client_http, svc, qclient, embedder, tmp_path = api
     svc.upload(make_pdf(tmp_path / "ds.pdf", 1), "ds.pdf", component_id="soil_cap_v12")
-    original = qa.retrieve
-    monkeypatch.setattr(qa, "retrieve", lambda cid, q: original(cid, q, client=qclient, embedder=embedder,
-                                                                 collection=COLLECTION))
+    original = qa.search
+    monkeypatch.setattr(qa, "search", lambda q, flt, top_k=4, **kw: original(q, flt, top_k, client=qclient,
+                                                                               embedder=embedder, collection=COLLECTION))
     answer = client_http.post("/api/datasheets/ask", json={"component_id": "soil_cap_v12", "question": "supply voltage?"}).json()
     assert answer["status"] == "answered" and answer["sources"][0]["source"] == "upload"
+    assert answer["citations"][0]["datasheet_id"] and answer["no_answer"] is False
 
     class Down(LLMClient):
         def chat_json(self, *a, **k):
@@ -401,12 +405,15 @@ def test_api_ask_and_errors(api, monkeypatch):
 
     app.dependency_overrides[get_llm] = lambda: Down()
     down = client_http.post("/api/datasheets/ask", json={"component_id": "soil_cap_v12", "question": "supply voltage?"})
-    assert down.status_code == 503 and "127.0.0.1" not in down.text
+    # HPC offline: the passages and citations come back with a note, never a guessed answer, never the URL
+    assert down.status_code == 200 and "127.0.0.1" not in down.text
+    body = down.json()
+    assert body["llm_offline"] is True and "HPC model offline" in body["answer"] and body["citations"]
 
-    def broken(*a):
+    def broken(*a, **k):
         raise ConnectionError("qdrant down")
 
-    monkeypatch.setattr(qa, "retrieve", broken)
+    monkeypatch.setattr(qa, "search", broken)
     assert client_http.post("/api/datasheets/ask", json={"component_id": "x", "question": "vdd?"}).json()["error_code"] == "VECTOR_DB_UNAVAILABLE"
 
 

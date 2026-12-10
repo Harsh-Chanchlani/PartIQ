@@ -1,4 +1,138 @@
 @import "tailwindcss";
 
-html, body, #root { height: 100%; }
-body { @apply bg-slate-50 text-slate-800 antialiased; }
+/* ─────────────────────────────────────────────────────────────────────────────
+   "Workbench" theme: PCB green + copper on warm paper. THE ONLY PLACE COLOURS ARE DEFINED.
+   Tailwind v4 turns every --color-* below into a CSS variable and utilities (bg-ink, text-ink-muted,
+   border-sand, ring-copper, …). Names describe roles, so values can be tuned without touching components.
+   Contrast ratios are checked by `npm run contrast` (scripts/contrast.mjs) → Docs/THEME.md.
+   ───────────────────────────────────────────────────────────────────────────── */
+@theme static {
+  /* core */
+  --color-ink: #1F2A24;            /* sidebar/header background, headings, body text */
+  --color-ink-muted: #5B6660;      /* secondary text, captions, timestamps */
+  --color-bg: #F7F5F0;             /* app background (warm paper) */
+  --color-surface: #FFFFFF;        /* cards, assistant bubbles, tables, inputs */
+  --color-sand: #E4DCCD;           /* card borders, dividers, table header background */
+  --color-sand-soft: #EFEAE0;      /* subtle hover and neutral chips (lighter than sand, keeps muted text ≥ 4.5:1) */
+  --color-sand-strong: #8A8274;    /* input/checkbox borders and other control outlines */
+  --color-zebra: #FBFAF7;          /* zebra rows */
+  --color-disabled: #EFECE5;       /* disabled control background (text stays ink-muted) */
+  --color-brand: #2F5D46;          /* PCB green: primary buttons, links, selected nav text */
+  --color-brand-hover: #264D3A;
+  --color-brand-tint: #E3ECE6;     /* selected rows, user chat bubble */
+  --color-copper: #B5562F;         /* accent: focus rings, active tab underline, key icons (never small text) */
+  --color-copper-700: #9A4524;     /* copper-toned text/links, accent buttons with white text */
+  --color-copper-hover: #84391D;
+  --color-copper-400: #D9814F;     /* accent on dark ink: active sidebar indicator, sidebar icons */
+  --color-copper-tint: #F3E3D9;    /* highlight backgrounds (Ask drawer header, search hits) */
+  --color-sidebar-text: #E9EEE9;   /* text on ink */
+  --color-sidebar-muted: #A7B3AB;  /* secondary text on ink */
+
+  /* status: check results and states ONLY (always with icon + text) */
+  --color-pass: #1E6B43;
+  --color-pass-tint: #E6F2EA;
+  --color-warn: #8A5A00;
+  --color-warn-tint: #FBF1DC;
+  --color-fail: #B42318;
+  --color-fail-tint: #FDECEA;
+  --color-unknown: #4B5563;
+  --color-unknown-tint: #EEF0EF;
+
+  /* provenance (distinct from status) */
+  --color-proposed: #2F4F86;
+  --color-proposed-tint: #E8EEF8;
+
+  --radius-card: 14px;
+  --radius-control: 8px;
+  --shadow-raised: 0 8px 24px -8px rgb(31 42 36 / 0.18), 0 2px 6px -2px rgb(31 42 36 / 0.08);
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+/* base styles in the base layer, so utilities (e.g. text-sidebar-text on the dark header) always win */
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply bg-bg text-ink antialiased; }
+  h1, h2, h3, h4 { @apply text-ink; }
+}
+
+/* Keyboard focus: 2px copper ring with 2px offset on every interactive element. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+:where(input, select, textarea):focus { outline: none; }
+:where(input, select, textarea):focus-visible { outline: 2px solid var(--color-copper); outline-offset: 2px; }
+
+/* ── buttons ──────────────────────────────────────────────────────────────── */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium transition-colors;
+  &:disabled { @apply cursor-not-allowed bg-disabled text-ink-muted border-transparent; }
+}
+@utility btn-primary {
+  @apply btn bg-brand text-white;
+  &:hover:not(:disabled) { @apply bg-brand-hover; }
+}
+@utility btn-accent {
+  @apply btn bg-copper-700 text-white;
+  &:hover:not(:disabled) { @apply bg-copper-hover; }
+}
+@utility btn-secondary {
+  @apply btn border border-sand-strong bg-surface text-ink;
+  &:hover:not(:disabled) { @apply bg-sand-soft; }
+}
+@utility btn-ghost {
+  @apply btn text-ink;
+  &:hover:not(:disabled) { @apply bg-sand-soft; }
+}
+/* the same buttons on the dark ink header */
+@utility btn-on-ink {
+  @apply btn border border-sidebar-muted text-sidebar-text;
+  &:hover:not(:disabled) { @apply bg-white/10; }
+}
+
+/* ── surfaces and controls ────────────────────────────────────────────────── */
+@utility card {
+  @apply rounded-[var(--radius-card)] border border-sand bg-surface;
+}
+@utility raised {
+  box-shadow: var(--shadow-raised);
+}
+@utility field {
+  @apply rounded-[var(--radius-control)] border border-sand-strong bg-surface px-2.5 py-1.5 text-sm text-ink placeholder:text-ink-muted;
+  &:disabled { @apply bg-disabled text-ink-muted; }
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-sand bg-sand-soft px-2 py-0.5 text-xs text-ink;
+}
+@utility nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* tables: sand header, zebra rows, tabular figures */
+@utility data-table {
+  @apply w-full border-collapse text-sm;
+  font-variant-numeric: tabular-nums;
+  & thead th { @apply bg-sand text-left font-medium text-ink; }
+  & tbody tr:nth-child(even):not([class*="bg-"]) { @apply bg-zebra; }  /* tinted rows keep their tint */
+  & tbody tr { @apply border-t border-sand; }
+}
+
+/* code / firmware blocks */
+@utility code-block {
+  @apply rounded-[var(--radius-control)] bg-ink p-4 text-sm text-sidebar-text;
+  font-family: var(--font-mono);
+}
+
+/* React Flow: themed through its CSS variables (nodes surface + sand border, selected copper) */
+.react-flow {
+  --xy-node-background-color: var(--color-surface);
+  --xy-node-border: 1px solid var(--color-sand);
+  --xy-node-boxshadow-selected: 0 0 0 2px var(--color-copper);
+  --xy-edge-label-color: var(--color-ink-muted);
+  --xy-background-pattern-color: var(--color-sand);
+}
+.react-flow__node.selected, .react-flow__node:focus-visible { border-color: var(--color-copper) !important; }
+.react-flow__edge-textbg { fill: var(--color-bg); }
+.react-flow__edge-text { fill: var(--color-ink-muted); font-size: 11px; }
+.react-flow__controls-button { background: var(--color-surface); border-bottom: 1px solid var(--color-sand); color: var(--color-ink); }

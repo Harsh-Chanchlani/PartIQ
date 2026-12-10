@@ -9,7 +9,7 @@ const CITATION = /^\[([^[\]]+?\.pdf)\s+p\.?\s*(\d+)\]$/i;
 function inline(text: string): ReactNode[] {
   return text.split(INLINE).filter(Boolean).map((piece, i) => {
     if (piece.startsWith("**") && piece.endsWith("**")) return <strong key={i} className="font-semibold">{piece.slice(2, -2)}</strong>;
-    if (piece.startsWith("`") && piece.endsWith("`")) return <code key={i} className="rounded bg-slate-200/60 px-1 font-mono text-[0.85em]">{piece.slice(1, -1)}</code>;
+    if (piece.startsWith("`") && piece.endsWith("`")) return <code key={i} className="rounded bg-sand-soft px-1 font-mono text-[0.85em]">{piece.slice(1, -1)}</code>;
     const cite = CITATION.exec(piece);
     if (cite) return <CitationChip key={i} citation={{ file: cite[1], page: Number(cite[2]) }} />;
     return piece;

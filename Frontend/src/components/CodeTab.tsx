@@ -1,4 +1,17 @@
-import { Highlight, themes } from "prism-react-renderer";
+import { Highlight, type PrismTheme } from "prism-react-renderer";
+
+/** Firmware on ink (index.css tokens): every token colour keeps ≥ 4.5:1 on the ink background. */
+const INK_THEME: PrismTheme = {
+  plain: { color: "var(--color-sidebar-text)", backgroundColor: "var(--color-ink)" },
+  styles: [
+    { types: ["comment", "prolog", "doctype", "cdata"], style: { color: "var(--color-sidebar-muted)", fontStyle: "italic" } },
+    { types: ["keyword", "builtin", "important", "atrule"], style: { color: "var(--color-copper-400)" } },
+    { types: ["string", "char", "attr-value"], style: { color: "var(--color-brand-tint)" } },
+    { types: ["number", "boolean", "constant"], style: { color: "var(--color-copper-tint)" } },
+    { types: ["function", "class-name", "macro", "directive"], style: { color: "var(--color-sidebar-text)", fontWeight: "600" } },
+    { types: ["punctuation", "operator"], style: { color: "var(--color-sidebar-muted)" } },
+  ],
+};
 import { useState } from "react";
 import { exportFirmwareZip, saveBlob } from "../api";
 import type { GenerateResponse } from "../types";
@@ -16,7 +29,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
     setTimeout(() => setState("idle"), 1500);
   }
   return (
-    <button onClick={copy} className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm hover:bg-slate-50">
+    <button onClick={copy} className="rounded-lg border border-sand-strong bg-surface px-3 py-1 text-sm hover:bg-bg">
       {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : label}
     </button>
   );
@@ -25,12 +38,12 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 function NoFirmware({ result }: { result: GenerateResponse }) {
   return (
     <div className="space-y-4">
-      <section className="rounded-lg border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900">
+      <section className="card p-4 text-sm text-ink">
         <h2 className="mb-1 font-medium">No firmware for this design</h2>
         <p>{result.firmware_note ?? "Firmware is only generated for verified template projects."}</p>
-        <p className="mt-2 text-violet-800">Use the Wiring tab's pin map to write the sketch yourself.</p>
+        <p className="mt-2 text-ink-muted">Use the Wiring tab's pin map to write the sketch yourself.</p>
       </section>
-      <section className="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700">
+      <section className="rounded-xl border border-sand bg-surface p-4 text-sm text-ink">
         <h2 className="mb-1 font-medium">Wokwi</h2>
         {result.simulation_notes.length > 0
           ? <ul className="list-disc space-y-1 pl-4">{result.simulation_notes.map((n) => <li key={n}>{n}</li>)}</ul>
@@ -75,18 +88,18 @@ function TemplateCode({ result }: { result: GenerateResponse }) {
           <div className="flex gap-2">
             <CopyButton text={sketch} label="Copy" />
             <button onClick={downloadZip} disabled={zipping || !result.project_type}
-              className="rounded-md bg-slate-800 px-3 py-1 text-sm text-white hover:bg-slate-700 disabled:opacity-50">
+              className="rounded-lg bg-brand px-3 py-1 text-sm text-white hover:bg-brand-hover disabled:bg-disabled disabled:text-ink-muted disabled:border-transparent">
               {zipping ? "Preparing…" : "Download ZIP"}
             </button>
           </div>
         </div>
         {error && <div className="mb-2"><ErrorBox message={error} onRetry={downloadZip} /></div>}
-        <Highlight code={sketch.trimEnd()} language="cpp" theme={themes.github}>
+        <Highlight code={sketch.trimEnd()} language="cpp" theme={INK_THEME}>
           {({ style, tokens, getLineProps, getTokenProps }) => (
-            <pre className="max-h-[520px] overflow-auto rounded-lg border border-slate-200 p-3 text-xs leading-5" style={style}>
+            <pre className="code-block max-h-[520px] overflow-auto p-3 text-xs leading-5" style={style}>
               {tokens.map((line, i) => (
                 <div key={i} {...getLineProps({ line })}>
-                  <span className="mr-4 inline-block w-8 select-none text-right text-slate-400">{i + 1}</span>
+                  <span className="mr-4 inline-block w-8 select-none text-right text-ink-muted">{i + 1}</span>
                   {line.map((token, j) => <span key={j} {...getTokenProps({ token })} />)}
                 </div>
               ))}
@@ -95,15 +108,15 @@ function TemplateCode({ result }: { result: GenerateResponse }) {
         </Highlight>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-4">
+      <section className="rounded-xl border border-sand bg-surface p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-medium">Try it in Wokwi</h2>
           <CopyButton text={diagram} label="Copy diagram.json" />
         </div>
-        <ol className="mb-3 list-decimal space-y-1 pl-5 text-sm text-slate-700">
+        <ol className="mb-3 list-decimal space-y-1 pl-5 text-sm text-ink">
           <li>
             Open a new{" "}
-            <a className="text-blue-700 underline" target="_blank" rel="noreferrer"
+            <a className="text-brand underline" target="_blank" rel="noreferrer"
               href={`https://wokwi.com/projects/new/${uno ? "arduino-uno" : "esp32"}`}>
               {uno ? "Arduino Uno" : "ESP32"} project on wokwi.com
             </a>.
@@ -112,9 +125,9 @@ function TemplateCode({ result }: { result: GenerateResponse }) {
           <li>Open the <code>diagram.json</code> tab, paste the copied diagram, then press the green play button.</li>
         </ol>
         {result.simulation_notes.length > 0 && (
-          <div className="rounded-md bg-slate-50 p-3">
-            <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-500">Simulation notes</h3>
-            <ul className="list-disc space-y-1 pl-4 text-sm text-slate-700">
+          <div className="rounded-lg bg-bg p-3">
+            <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-muted">Simulation notes</h3>
+            <ul className="list-disc space-y-1 pl-4 text-sm text-ink">
               {result.simulation_notes.map((n) => <li key={n}>{n}</li>)}
             </ul>
           </div>

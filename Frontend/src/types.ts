@@ -357,6 +357,56 @@ export interface Datasheet {
   duplicate: boolean;
 }
 
+/** One entry of the datasheet registry (GET /api/datasheets): curated or uploaded. */
+export interface RegistryDatasheet {
+  id: string;
+  file_name: string;
+  title: string | null;
+  manufacturer: string | null;
+  part_number: string | null;
+  component_ids: string[];
+  components: { id: string; name: string; tier: string | null; category: string | null }[];
+  page_count: number | null;
+  chunk_count: number | null;
+  doc_hash: string;
+  source: "curated" | "uploaded";
+  status: DatasheetStatus | "NOT_INDEXED";
+  progress: number;
+  error_code: string | null;
+  error_message: string | null;
+  review_status: "reviewed" | "unreviewed";
+  created_at: string | null;
+  file_url: string;
+}
+
+export interface RegistryPage {
+  items: RegistryDatasheet[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export type AskScope = "this" | "selected" | "all";
+
+export interface AskCitation {
+  id: string | null;
+  datasheet_id: string | null;
+  file_name: string;
+  page: number;
+  snippet: string;
+  cited: boolean;
+  source: "curated" | "upload";
+}
+
+export interface AskDatasheetsResult {
+  answer: string;
+  citations: AskCitation[];
+  served_by: ServedBy | null;
+  no_answer: boolean;
+  llm_offline: boolean;
+  status: string;
+}
+
 export interface NewPartIn {
   name: string;
   manufacturer: string;
@@ -415,6 +465,8 @@ export interface AIHealth {
     provider: BackupProvider; enabled: boolean; ok: boolean; model: string | null;
     requests_today: number; limit: number; error: string | null;
   } | null;
+  /** HPC vision server (present when the server supports page-image reading). */
+  vision?: { configured: boolean; ok: boolean; model: string | null; latency_ms: number | null; error: string | null };
 }
 
 /** The backup LLM providers (LLM_FALLBACK_PROVIDER). */

@@ -53,6 +53,9 @@ log = logging.getLogger(__name__)
 async def lifespan(_: FastAPI):
     get_service()  # opens DATABASE_URL and creates the tables (metadata.create_all) at startup
     get_datasheet_service()  # marks uploads left in progress by a previous run as FAILED / INTERRUPTED
+    from Backend.app.uploads.registry import get_registry
+
+    get_registry().sync_in_background()  # datasheet registry: curated PDFs + uploads, chunk counts from Qdrant
     get_llm().probe_in_background()  # live mode: log json_schema / tool-call / reasoning support
     from Backend.app.design.tools import preload_in_background
 

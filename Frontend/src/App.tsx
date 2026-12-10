@@ -6,7 +6,12 @@ import ArchitectureTab from "./components/ArchitectureTab";
 import Chat from "./components/Chat";
 import ChecksTab from "./components/ChecksTab";
 import CodeTab from "./components/CodeTab";
-import DatasheetsView from "./components/DatasheetsView";
+import AskPanel from "./components/datasheets/AskPanel";
+import { DatasheetsProvider, type AskPreset, type UploadPreset } from "./components/datasheets/DatasheetsContext";
+import Library from "./components/datasheets/Library";
+import UploadDialog from "./components/datasheets/UploadDialog";
+import Viewer from "./components/datasheets/Viewer";
+import { Ask, Close, Upload } from "./components/Icons";
 import ErrorBox from "./components/ErrorBox";
 import InventoryView from "./components/InventoryView";
 import PartsTab from "./components/PartsTab";
@@ -27,20 +32,44 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "versions", label: "Versions" },
 ];
 
-// The selected project (?project=<id>) and the Datasheets view (?view=datasheets) live in the URL,
-// so a reload reopens them.
-const readProjectId = () => new URLSearchParams(window.location.search).get("project");
-const readDatasheetsOpen = () => new URLSearchParams(window.location.search).get("view") === "datasheets";
-function writeUrl(id: string | null, datasheets = false) {
+// The selected project (?project=<id>) and the Datasheets view (?view=datasheets, ?ds=<id>&page=N for the viewer)
+// live in the URL, so a reload or the back button reopens them.
+const params = () => new URLSearchParams(window.location.search);
+const readProjectId = () => params().get("project");
+const readDatasheetsOpen = () => params().get("view") === "datasheets";
+const readViewer = (): { id: string | null; page: number } =>
+  ({ id: params().get("ds"), page: Math.max(1, parseInt(params().get("page") ?? "1", 10) || 1) });
+function writeUrl(id: string | null, datasheets = false, viewer: { id: string; page: number } | null = null) {
   const url = new URL(window.location.href);
   if (id) url.searchParams.set("project", id);
   else url.searchParams.delete("project");
   if (datasheets) url.searchParams.set("view", "datasheets");
   else url.searchParams.delete("view");
+  if (datasheets && viewer) { url.searchParams.set("ds", viewer.id); url.searchParams.set("page", String(viewer.page)); }
+  else { url.searchParams.delete("ds"); url.searchParams.delete("page"); }
   if (url.href !== window.location.href) window.history.pushState({}, "", url);
 }
 
-function StatusDot() {
+type DotState = "online" | "degraded" | "offline" | "unknown";
+const DOT: Record<DotState, string> = { online: "bg-pass", degraded: "bg-warn", offline: "bg-fail", unknown: "bg-sidebar-muted" };
+const DOT_WORD: Record<DotState, string> = { online: "online", degraded: "slow", offline: "offline", unknown: "not configured" };
+const SLOW_MS = 2500;
+
+function Dot({ name, state, detail }: { name: string; state: DotState; detail: string }) {
+  const text = `${name}: ${DOT_WORD[state]}${detail ? ` — ${detail}` : ""}`;
+  return (
+    <span className="group relative flex items-center gap-1.5 text-xs text-sidebar-text" tabIndex={0} aria-label={text}>
+      <span className={`h-2.5 w-2.5 rounded-full ring-2 ring-surface ${DOT[state]}`} aria-hidden />
+      <span className="hidden lg:inline">{name}</span>
+      <span role="tooltip" className="raised pointer-events-none invisible absolute right-0 top-full z-30 mt-2 w-64 rounded-[var(--radius-control)] border border-sand bg-surface p-2 text-xs text-ink group-hover:visible group-focus:visible">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+/** Two dots: the HPC reasoning model and the HPC vision model (green online, amber slow/backup, red offline). */
+function AiStatusDots() {
   const [health, setHealth] = useState<AIHealth | null>(null);
   const [down, setDown] = useState(false);
 
@@ -55,37 +84,44 @@ function StatusDot() {
     return () => { alive = false; clearInterval(timer); };
   }, []);
 
-  let colour = "bg-slate-300", label = "Checking AI…";
-  if (down) { colour = "bg-red-500"; label = "API unreachable"; }
-  else if (health?.mode === "mock") { colour = "bg-slate-400"; label = "AI: mock mode"; }
-  else if (health?.ok && health.active === "fallback") {
-    colour = "bg-amber-500";
-    const used = health.fallback ? ` · ${health.fallback.requests_today}/${health.fallback.limit} today` : "";
-    const name = health.fallback ? (BACKUP_LABELS[health.fallback.provider] ?? health.fallback.provider) : "LLM";
-    label = `AI: backup ${name} (${health.model})${used}`;
+  let reasoning: DotState = "unknown", rDetail = "checking…";
+  let vision: DotState = "unknown", vDetail = "the vision model is not set up on this server";
+  if (down) {
+    reasoning = vision = "offline"; rDetail = vDetail = "cannot reach the ProtoPilot API";
+  } else if (health?.mode === "mock") {
+    reasoning = "unknown"; rDetail = "mock mode (no model)";
+  } else if (health) {
+    const latency = health.primary?.latency_ms ?? null;
+    if (health.ok && health.active === "fallback") {
+      const name = health.fallback ? (BACKUP_LABELS[health.fallback.provider] ?? health.fallback.provider) : "backup";
+      reasoning = "degraded"; rDetail = `HPC unreachable, using ${name} (${health.model})`;
+    } else if (health.ok) {
+      reasoning = latency !== null && latency > SLOW_MS ? "degraded" : "online";
+      rDetail = `HPC ${health.model}${latency !== null ? `, ${Math.round(latency)} ms` : ""}`;
+    } else {
+      reasoning = "offline"; rDetail = health.error ?? "the HPC model is not reachable";
+    }
+    if (health.vision) {
+      const v = health.vision;
+      vision = !v.configured ? "unknown" : !v.ok ? "offline" : v.latency_ms !== null && v.latency_ms > SLOW_MS ? "degraded" : "online";
+      vDetail = v.ok ? `HPC ${v.model}` : v.error ?? "";
+    }
   }
-  else if (health?.ok) { colour = "bg-emerald-500"; label = `AI: HPC (${health.model})`; }
-  else if (health) {
-    colour = "bg-red-500";
-    const backup = health.fallback?.enabled && health.fallback.error ? `; backup: ${health.fallback.error}` : "";
-    label = `AI down: ${health.error ?? "unknown error"}${backup}`;
-  }
-
   return (
-    <span className="flex items-center gap-2 text-xs text-slate-500" title={label}>
-      <span className={`h-2.5 w-2.5 rounded-full ${colour}`} aria-hidden />
-      {label}
-    </span>
+    <div className="flex items-center gap-3" aria-label="AI status">
+      <Dot name="Reasoning" state={reasoning} detail={rDetail} />
+      <Dot name="Vision" state={vision} detail={vDetail} />
+    </div>
   );
 }
 
 /** Design status in the project header: Completed (green) or Needs review (amber); nothing for other states. */
 function DesignStatusBadge({ status }: { status?: DesignStatus | null }) {
   if (status === "COMPLETED") {
-    return <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800">Completed</span>;
+    return <span className="rounded bg-pass-tint px-1.5 py-0.5 text-[10px] font-medium text-pass">Completed</span>;
   }
   if (status === "NEEDS_HUMAN_REVIEW") {
-    return <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900"
+    return <span className="rounded bg-warn-tint px-1.5 py-0.5 text-[10px] font-medium text-warn"
       title="Some parts or wires are AI-suggested, unresolved or fail a check: see the Architecture tab">Needs review</span>;
   }
   return null;
@@ -100,6 +136,9 @@ export default function App() {
 
   const [projectId, setProjectId] = useState<string | null>(readProjectId);
   const [datasheetsOpen, setDatasheetsOpen] = useState(readDatasheetsOpen);
+  const [viewer, setViewer] = useState(readViewer);
+  const [upload, setUpload] = useState<{ open: boolean; preset?: UploadPreset }>({ open: false });
+  const [ask, setAsk] = useState<{ open: boolean; preset?: AskPreset }>({ open: false });
   const [projects, setProjects] = useState<ProjectOut[]>([]);
   const [projectsError, setProjectsError] = useState<string | null>(null);
   const [detail, setDetail] = useState<ProjectDetail | null>(null);
@@ -125,7 +164,7 @@ export default function App() {
   useEffect(loadProjects, [loadProjects]);
   useEffect(() => { getCatalogueStatus().then((s) => setDemoOverlay(s.demo_overlay)).catch(() => undefined); }, []);
   useEffect(() => {
-    const onPop = () => { setProjectId(readProjectId()); setDatasheetsOpen(readDatasheetsOpen()); };
+    const onPop = () => { setProjectId(readProjectId()); setDatasheetsOpen(readDatasheetsOpen()); setViewer(readViewer()); };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -184,7 +223,24 @@ export default function App() {
   function openDatasheets() {
     writeUrl(projectId, true);
     setDatasheetsOpen(true);
+    setViewer({ id: null, page: 1 });
   }
+
+  // datasheet actions shared through DatasheetsProvider (library, viewer, chat citations, Ask drawer)
+  const openViewer = useCallback((id: string, page = 1) => {
+    writeUrl(readProjectId(), true, { id, page });
+    setDatasheetsOpen(true);
+    setViewer({ id, page });
+    setAsk((a) => ({ ...a, open: false }));
+  }, []);
+  const setViewerPage = (page: number) => {
+    if (!viewer.id) return;
+    writeUrl(projectId, true, { id: viewer.id, page });
+    setViewer({ id: viewer.id, page });
+  };
+  const openUpload = useCallback((preset?: UploadPreset) => setUpload({ open: true, preset }), []);
+  const openAsk = useCallback((preset?: AskPreset) => setAsk({ open: true, preset }), []);
+  const closeUpload = useCallback(() => setUpload({ open: false }), []);
 
   const showScratch = (r: GenerateResponse) => { selectProject(null); setMode("inventory"); setScratch(r); setTab("parts"); };
 
@@ -193,23 +249,31 @@ export default function App() {
   const project = detail?.project ?? null;
 
   return (
+    <DatasheetsProvider onOpenViewer={openViewer} onOpenUpload={openUpload} onOpenAsk={openAsk}>
     <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3">
+      <header className="flex items-center justify-between gap-4 bg-ink px-5 py-2.5">
         <div className="flex items-center gap-6">
-          <h1 className="text-lg font-semibold tracking-tight">ProtoPilot</h1>
-          <div className="flex rounded-md border border-slate-200 p-0.5 text-sm" role="tablist">
+          <h1 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-sidebar-text">
+            <span className="inline-block h-3 w-3 rounded-sm bg-copper-400" aria-hidden /> ProtoPilot
+          </h1>
+          <div className="flex rounded-[var(--radius-control)] border border-sidebar-muted p-0.5 text-sm" role="tablist">
             {(["describe", "inventory"] as Mode[]).map((m) => (
-              <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
-                className={`rounded px-3 py-1 ${mode === m ? "bg-slate-800 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
+              <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); if (datasheetsOpen) selectProject(projectId); }}
+                className={`rounded-[6px] px-3 py-1 font-medium ${mode === m && !datasheetsOpen ? "bg-sidebar-text text-ink" : "text-sidebar-text hover:bg-white/10"}`}>
                 {m === "describe" ? "Describe an idea" : "Use what I have"}
               </button>
             ))}
           </div>
         </div>
-        <StatusDot />
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => openAsk({ scope: "all" })} className="btn-on-ink"><Ask size={15} /> Ask datasheets</button>
+          <button type="button" onClick={() => openUpload()} className="btn-accent border border-copper-400"><Upload size={15} /> Upload datasheet</button>
+          <span className="mx-1 h-6 w-px bg-sidebar-muted/40" aria-hidden />
+          <AiStatusDots />
+        </div>
       </header>
       {demoOverlay && (
-        <div className="border-b border-amber-200 bg-amber-50 px-5 py-1.5 text-xs text-amber-900">
+        <div className="border-b border-warn/40 bg-warn-tint px-5 py-1.5 text-xs text-warn">
           Demo catalogue: test parts and capabilities from <code>CATALOGUE_OVERLAY</code> are mixed into the real catalogue. Do not build from parts named "Test …".
         </div>
       )}
@@ -220,17 +284,19 @@ export default function App() {
           datasheetsOpen={datasheetsOpen} onDatasheets={openDatasheets} />
 
         {datasheetsOpen && (
-          <section className="min-w-0 flex-1 overflow-auto bg-slate-50">
-            <DatasheetsView catalogue={catalogue} />
+          <section className={`min-w-0 flex-1 bg-bg ${viewer.id ? "flex flex-col" : "overflow-auto"}`}>
+            {viewer.id
+              ? <Viewer id={viewer.id} page={viewer.page} onPage={setViewerPage} onBack={openDatasheets} />
+              : <Library catalogue={catalogue} />}
           </section>
         )}
 
-        <section className={`w-[34%] min-w-0 flex-col border-r border-slate-200 bg-white ${datasheetsOpen ? "hidden" : "flex"}`}>
+        <section className={`w-[34%] min-w-0 flex-col border-r border-sand bg-surface ${datasheetsOpen ? "hidden" : "flex"}`}>
           {project && mode === "describe" && (
-            <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-2 text-sm">
+            <div className="flex items-center gap-2 border-b border-sand px-4 py-2 text-sm">
               <span className="truncate font-medium" title={project.name}>{project.name}</span>
               <ModeBadge mode={project.mode} />
-              {project.current_version_number != null && <span className="text-xs text-slate-500">v{project.current_version_number}</span>}
+              {project.current_version_number != null && <span className="text-xs text-ink-muted">v{project.current_version_number}</span>}
               <DesignStatusBadge status={current?.design?.status} />
             </div>
           )}
@@ -246,31 +312,31 @@ export default function App() {
         </section>
 
         <section className={`min-w-0 flex-1 flex-col ${datasheetsOpen ? "hidden" : "flex"}`}>
-          <nav className="flex gap-1 border-b border-slate-200 bg-white px-4" role="tablist">
+          <nav className="flex gap-1 border-b border-sand bg-surface px-4" role="tablist">
             {TABS.map((t) => (
               <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
                 className={`-mb-px border-b-2 px-3 py-2.5 text-sm ${tab === t.id
-                  ? "border-slate-800 font-medium text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+                  ? "border-copper font-medium text-ink" : "border-transparent text-ink-muted hover:text-ink"}`}>
                 {t.label}
               </button>
             ))}
           </nav>
           {viewing && (
-            <div className="flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-5 py-2 text-sm text-amber-900">
+            <div className="flex items-center justify-between gap-3 border-b border-warn/40 bg-warn-tint px-5 py-2 text-sm text-warn">
               <span>Viewing version {viewing.version_number} (read-only): {viewing.change_summary}</span>
               <span className="flex gap-2">
                 <button onClick={() => void restoreViewed()} disabled={restoring}
-                  className="rounded-md bg-slate-800 px-3 py-1 text-white hover:bg-slate-700 disabled:opacity-50">
+                  className="rounded-lg bg-brand px-3 py-1 text-white hover:bg-brand-hover disabled:bg-disabled disabled:text-ink-muted disabled:border-transparent">
                   {restoring ? "Restoring…" : "Restore"}
                 </button>
-                <button onClick={() => setViewing(null)} className="rounded-md border border-amber-300 bg-white px-3 py-1 hover:bg-amber-100">
+                <button onClick={() => setViewing(null)} className="rounded-lg border border-warn/40 bg-surface px-3 py-1 hover:bg-warn-tint">
                   Back to current
                 </button>
               </span>
             </div>
           )}
           {!projectId && scratch && (
-            <div className="border-b border-slate-200 bg-slate-50 px-5 py-1.5 text-xs text-slate-500">
+            <div className="border-b border-sand bg-bg px-5 py-1.5 text-xs text-ink-muted">
               Unsaved result from "Use what I have". Describe it in the chat to save it as a project.
             </div>
           )}
@@ -281,9 +347,9 @@ export default function App() {
               projectId
                 ? <VersionsTab projectId={projectId} currentVersionId={current?.id ?? null} viewingId={viewing?.id ?? null}
                     onView={(v) => setViewing(v.id === current?.id ? null : v)} onRestored={onChanged} />
-                : <p className="text-sm text-slate-500">Open or create a project to see its versions.</p>
+                : <p className="text-sm text-ink-muted">Open or create a project to see its versions.</p>
             ) : !result ? (
-              <div className="flex h-full items-center justify-center text-sm text-slate-400">
+              <div className="flex h-full items-center justify-center text-sm text-ink-muted">
                 {projectId && detail && !current
                   ? "Answer the questions in the chat to generate version 1."
                   : projectId ? "Loading project…" : "Describe a project or pick the parts you own to see results here."}
@@ -296,6 +362,21 @@ export default function App() {
           </div>
         </section>
       </main>
+
+      <UploadDialog open={upload.open} preset={upload.preset} catalogue={catalogue} onClose={closeUpload} />
+      {ask.open && (
+        <div className="fixed inset-0 z-30 flex justify-end bg-ink/30" onMouseDown={(e) => { if (e.target === e.currentTarget) setAsk({ open: false }); }}
+          onKeyDown={(e) => { if (e.key === "Escape") setAsk({ open: false }); }}>
+          <aside role="dialog" aria-modal="true" aria-labelledby="ask-title" className="raised flex h-full w-full max-w-md flex-col bg-surface">
+            <header className="flex items-center justify-between border-b border-sand bg-copper-tint px-4 py-3">
+              <h2 id="ask-title" className="flex items-center gap-2 font-semibold"><Ask size={18} className="text-copper-700" /> Ask datasheets</h2>
+              <button type="button" onClick={() => setAsk({ open: false })} className="btn-ghost p-1" aria-label="Close"><Close /></button>
+            </header>
+            <div className="min-h-0 flex-1"><AskPanel defaultScope={ask.preset?.scope === "selected" ? "selected" : "all"} /></div>
+          </aside>
+        </div>
+      )}
     </div>
+    </DatasheetsProvider>
   );
 }

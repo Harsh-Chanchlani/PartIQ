@@ -13,11 +13,15 @@ export const label = (slug: string) => slug.replace(/_/g, " ");
 
 export type NetKind = "power" | "ground" | "signal";
 
-/** Colour class for a net: red power rails, black ground, blue for everything else. */
+/** Kind of net: power rails, ground, or a signal. */
 export function netKind(net: string): NetKind {
   if (/GND/.test(net)) return "ground";
   if (/^(VCC|VIN|VBAT|PWR)|_POS$/.test(net)) return "power"; // ECHO_5V is a 5 V signal, not a rail
   return "signal";
 }
 
-export const NET_COLOUR: Record<NetKind, string> = { power: "#dc2626", ground: "#111827", signal: "#2563eb" };
+/** Theme tokens (index.css): power = ink, signal = brand green, ground = ink-muted dashed. */
+export const NET_COLOUR: Record<NetKind, string> = {
+  power: "var(--color-ink)", ground: "var(--color-ink-muted)", signal: "var(--color-brand)",
+};
+export const NET_DASH: Record<NetKind, string | undefined> = { power: undefined, ground: "4 3", signal: undefined };
