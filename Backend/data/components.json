@@ -816,7 +816,14 @@
           "reviewer_notes": "Manual p.10 lists IOREF/digital reference 5 V in the earlier extraction - confirm"
         },
         "pwm_pins": {
-          "value": "D3, D5, D6, D9, D10, D11",
+          "value": [
+            "D3",
+            "D5",
+            "D6",
+            "D9",
+            "D10",
+            "D11"
+          ],
           "unit": null,
           "condition": "Confirm in Arduino Uno datasheet/pinout",
           "source_file": null,
@@ -3481,7 +3488,14 @@
           "reviewer_notes": null
         },
         "pwm_pins": {
-          "value": "D3, D5, D6, D9, D10, D11",
+          "value": [
+            "D3",
+            "D5",
+            "D6",
+            "D9",
+            "D10",
+            "D11"
+          ],
           "unit": null,
           "condition": "Confirm in Arduino Nano datasheet",
           "source_file": null,
@@ -5588,6 +5602,3123 @@
       "i2c_address": null,
       "signal_voltage": null,
       "notes": "Driven by DFPlayer SPK pins (<= 3 W)"
+    },
+    {
+      "id": "arduino_mega_2560",
+      "name": "Arduino Mega 2560 Rev3",
+      "category": "microcontroller",
+      "category_label": "Microcontroller board",
+      "manufacturer": "Arduino",
+      "part_number": "A000067",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "arduino_mega_2560__arduino__a000067__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "D0",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O (USB serial RX/TX)",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D1",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O (USB serial RX/TX)",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D2",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D3",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D4",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D5",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D6",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D7",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D8",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D9",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D10",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D11",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D12",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D13",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D14",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D15",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D16",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D17",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D18",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D19",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D20",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O / I2C SDA",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D21",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O / I2C SCL",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D22",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D23",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D24",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D25",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D26",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D27",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D28",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D29",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D30",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D31",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D32",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D33",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D34",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D35",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D36",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D37",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D38",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D39",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D40",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D41",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D42",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D43",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D44",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D45",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D46",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D47",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D48",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D49",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D50",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D51",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D52",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "D53",
+          "kind": "gpio",
+          "voltage": 5.0,
+          "description": "Digital I/O",
+          "voltage_note": "5 V logic reference"
+        },
+        {
+          "name": "A0",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A1",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A2",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A3",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A4",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A5",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A6",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A7",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A8",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A9",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A10",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A11",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A12",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A13",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A14",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "A15",
+          "kind": "adc",
+          "voltage": null,
+          "description": "Analog input / GPIO",
+          "voltage_note": null
+        },
+        {
+          "name": "5V",
+          "kind": "power_out",
+          "voltage": 5.0,
+          "description": "5 V rail",
+          "voltage_note": "5 V"
+        },
+        {
+          "name": "3V3",
+          "kind": "power_out",
+          "voltage": 3.3,
+          "description": "3.3 V regulator output",
+          "voltage_note": "3.3 V"
+        },
+        {
+          "name": "VIN",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Power input",
+          "voltage_note": "7–12 V recommended"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": 0.0,
+          "description": "Ground",
+          "voltage_note": "0 V reference"
+        },
+        {
+          "name": "RESET",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Reset (active low)",
+          "voltage_note": null
+        },
+        {
+          "name": "AREF",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Analog reference",
+          "voltage_note": null
+        },
+        {
+          "name": "IOREF",
+          "kind": "power_out",
+          "voltage": 5.0,
+          "description": "Digital logic reference",
+          "voltage_note": "5 V"
+        }
+      ],
+      "specs": {
+        "vin_min": {
+          "value": 7,
+          "unit": "V",
+          "condition": "VIN pad / DC jack recommended range",
+          "source_file": "arduino_mega_2560__arduino__a000067__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "vin_min",
+          "source_quote": "VIN Input voltage from VIN pad / DC Jack 7 7.0 12 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "vin_max": {
+          "value": 12,
+          "unit": "V",
+          "condition": "VIN pad / DC jack recommended range",
+          "source_file": "arduino_mega_2560__arduino__a000067__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "vin_max",
+          "source_quote": "VIN Input voltage from VIN pad / DC Jack 7 7.0 12 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "usb_voltage_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": "USB connector",
+          "source_file": "arduino_mega_2560__arduino__a000067__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "usb_voltage_max",
+          "source_quote": "VUSB Input voltage from USB connector 4.8 5.0 5.5 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "logic_voltage": {
+          "value": 5,
+          "unit": "V",
+          "condition": "ATmega2560 at 5 V; confirm on the pinout",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "logic_voltage",
+          "source_quote": null,
+          "extraction_method": "board_pinout_draft",
+          "reviewer_notes": null
+        },
+        "i2c_sda_pin": {
+          "value": "D20",
+          "unit": null,
+          "condition": "I2C data",
+          "source_file": "arduino_mega_2560__arduino__a000067__datasheet.pdf",
+          "source_page": 10,
+          "page_ref": "10",
+          "verified": true,
+          "source_field": "i2c_sda_pin",
+          "source_quote": "D20/SDA Digital Input/I2C",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "i2c_scl_pin": {
+          "value": "D21",
+          "unit": null,
+          "condition": "I2C clock",
+          "source_file": "arduino_mega_2560__arduino__a000067__datasheet.pdf",
+          "source_page": 10,
+          "page_ref": "10",
+          "verified": true,
+          "source_field": "i2c_scl_pin",
+          "source_quote": "D21/SCL Digital Input/I2C",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "adc_pins": {
+          "value": [
+            "A0",
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6",
+            "A7",
+            "A8",
+            "A9",
+            "A10",
+            "A11",
+            "A12",
+            "A13",
+            "A14",
+            "A15"
+          ],
+          "unit": null,
+          "condition": "16 analog inputs",
+          "source_file": "arduino_mega_2560__arduino__a000067__datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "adc_pins",
+          "source_quote": "16 Analog",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "pwm_pins": {
+          "value": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8",
+            "D9",
+            "D10",
+            "D11",
+            "D12",
+            "D13",
+            "D44",
+            "D45",
+            "D46"
+          ],
+          "unit": null,
+          "condition": "15 PWM outputs; pin list from the standard Mega pinout, confirm",
+          "source_file": "arduino_mega_2560__arduino__a000067__datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "pwm_pins",
+          "source_quote": "15 PWM Output",
+          "extraction_method": "board_pinout_draft",
+          "reviewer_notes": null
+        },
+        "forbidden_pins": {
+          "value": [
+            "D0",
+            "D1"
+          ],
+          "unit": null,
+          "condition": "Project rule: D0/D1 are the USB serial RX/TX",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "forbidden_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "dev_board",
+      "tier": "B",
+      "capabilities": [],
+      "interface": "controller",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": 5.0,
+      "notes": "54 digital I/O, 16 analog inputs, 4 UARTs. I2C on D20/D21."
+    },
+    {
+      "id": "rpi_pico",
+      "name": "Raspberry Pi Pico (RP2040)",
+      "category": "microcontroller",
+      "category_label": "Microcontroller board",
+      "manufacturer": "Raspberry Pi",
+      "part_number": "SC0915",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "rpi_pico__raspberry-pi__pico__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "GP0",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP1",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP2",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP3",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP4",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP5",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP6",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP7",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP8",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP9",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP10",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP11",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP12",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP13",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP14",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP15",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP16",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP17",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP18",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP19",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP20",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP21",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP22",
+          "kind": "gpio",
+          "voltage": 3.3,
+          "description": "GPIO",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP26",
+          "kind": "adc",
+          "voltage": 3.3,
+          "description": "GPIO / ADC0",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP27",
+          "kind": "adc",
+          "voltage": 3.3,
+          "description": "GPIO / ADC1",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "GP28",
+          "kind": "adc",
+          "voltage": 3.3,
+          "description": "GPIO / ADC2",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "VBUS",
+          "kind": "power_out",
+          "voltage": 5.0,
+          "description": "USB 5 V when powered over USB",
+          "voltage_note": "5 V (USB)"
+        },
+        {
+          "name": "VSYS",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Main system input",
+          "voltage_note": "1.8–5.5 V"
+        },
+        {
+          "name": "3V3",
+          "kind": "power_out",
+          "voltage": 3.3,
+          "description": "3.3 V regulator output",
+          "voltage_note": "3.3 V"
+        },
+        {
+          "name": "3V3_EN",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Regulator enable (pulled high)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": 0.0,
+          "description": "Ground",
+          "voltage_note": "0 V reference"
+        },
+        {
+          "name": "RUN",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Reset (pull low)",
+          "voltage_note": null
+        },
+        {
+          "name": "ADC_VREF",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "ADC reference",
+          "voltage_note": null
+        },
+        {
+          "name": "AGND",
+          "kind": "gnd",
+          "voltage": 0.0,
+          "description": "Analog ground",
+          "voltage_note": "0 V reference"
+        }
+      ],
+      "specs": {
+        "vin_min": {
+          "value": 1.8,
+          "unit": "V",
+          "condition": "VSYS input (on-board SMPS makes 3.3 V)",
+          "source_file": "rpi_pico__raspberry-pi__pico__datasheet.pdf",
+          "source_page": 9,
+          "page_ref": "9",
+          "verified": true,
+          "source_field": "vin_min",
+          "source_quote": "VSYS is the main system input voltage, which can vary in the allowed range 1.8 V to 5.5 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "vin_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": "VSYS input (on-board SMPS makes 3.3 V)",
+          "source_file": "rpi_pico__raspberry-pi__pico__datasheet.pdf",
+          "source_page": 9,
+          "page_ref": "9",
+          "verified": true,
+          "source_field": "vin_max",
+          "source_quote": "VSYS is the main system input voltage, which can vary in the allowed range 1.8 V to 5.5 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "logic_voltage": {
+          "value": 3.3,
+          "unit": "V",
+          "condition": "GPIO voltage fixed at 3.3 V",
+          "source_file": "rpi_pico__raspberry-pi__pico__datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "logic_voltage",
+          "source_quote": "Pico IO voltage is fixed at 3.3 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "adc_pins": {
+          "value": [
+            "GP26",
+            "GP27",
+            "GP28"
+          ],
+          "unit": null,
+          "condition": "3 ADC-capable header pins (ADC0-ADC2)",
+          "source_file": "rpi_pico__raspberry-pi__pico__datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "adc_pins",
+          "source_quote": "23 GPIO are digital-only and 3 are ADC capable",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": "Pin names GP26-GP28 from the Pico pinout; confirm"
+        },
+        "pwm_pins": {
+          "value": [
+            "GP0",
+            "GP1",
+            "GP2",
+            "GP3",
+            "GP4",
+            "GP5",
+            "GP6",
+            "GP7",
+            "GP8",
+            "GP9",
+            "GP10",
+            "GP11",
+            "GP12",
+            "GP13",
+            "GP14",
+            "GP15",
+            "GP16",
+            "GP17",
+            "GP18",
+            "GP19",
+            "GP20",
+            "GP21",
+            "GP22",
+            "GP26",
+            "GP27",
+            "GP28"
+          ],
+          "unit": null,
+          "condition": "All header GPIO can do PWM (16 channels shared)",
+          "source_file": "rpi_pico__raspberry-pi__pico__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "pwm_pins",
+          "source_quote": "16 × PWM channels",
+          "extraction_method": "board_pinout_draft",
+          "reviewer_notes": null
+        },
+        "i2c_sda_pin": {
+          "value": "GP4",
+          "unit": null,
+          "condition": "Default I2C0 SDA in the Arduino-Pico core and MicroPython examples; any valid pin pair works",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "i2c_sda_pin",
+          "source_quote": null,
+          "extraction_method": "board_pinout_draft",
+          "reviewer_notes": null
+        },
+        "i2c_scl_pin": {
+          "value": "GP5",
+          "unit": null,
+          "condition": "Default I2C0 SCL in the Arduino-Pico core and MicroPython examples; any valid pin pair works",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "i2c_scl_pin",
+          "source_quote": null,
+          "extraction_method": "board_pinout_draft",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "dev_board",
+      "tier": "B",
+      "capabilities": [],
+      "interface": "controller",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": 3.3,
+      "notes": "3.3 V GPIO only (not 5 V tolerant per RP2040 docs: confirm). Power via VSYS 1.8-5.5 V or USB."
+    },
+    {
+      "id": "hc05_bluetooth",
+      "name": "HC-05 Bluetooth serial module (6-pin breakout)",
+      "category": "bluetooth_module",
+      "category_label": "Communication",
+      "manufacturer": "SHSD / generic",
+      "part_number": "HC-05",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "hc05_bluetooth__shsd__hc-05__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply (breakout regulator input)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "TXD",
+          "kind": "digital_out",
+          "voltage": 3.3,
+          "description": "Serial out",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "RXD",
+          "kind": "digital_in",
+          "voltage": 3.3,
+          "description": "Serial in (divider from 5 V boards)",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "EN",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "KEY/EN: high at power-up enters AT mode",
+          "voltage_note": null
+        },
+        {
+          "name": "STATE",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "High when connected",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "chip_supply_min": {
+          "value": 3.1,
+          "unit": "V",
+          "condition": "Bare HC-05 board (this PDF). The 6-pin breakout adds a regulator: its VCC range must come from the seller page",
+          "source_file": "hc05_bluetooth__shsd__hc-05__datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "chip_supply_min",
+          "source_quote": "Can work at the low voltage (3.1V~4.2V)",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "chip_supply_max": {
+          "value": 4.2,
+          "unit": "V",
+          "condition": "Bare HC-05 board (this PDF). The 6-pin breakout adds a regulator: its VCC range must come from the seller page",
+          "source_file": "hc05_bluetooth__shsd__hc-05__datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "chip_supply_max",
+          "source_quote": "Can work at the low voltage (3.1V~4.2V)",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "current_max_ma": {
+          "value": 40,
+          "unit": "mA",
+          "condition": "While pairing (30-40 mA)",
+          "source_file": "hc05_bluetooth__shsd__hc-05__datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "current_max_ma",
+          "source_quote": "The current in pairing is in the range",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "logic_voltage": {
+          "value": 3.3,
+          "unit": "V",
+          "condition": "UART pins run at 3.3 V; RXD needs a divider from 5 V boards",
+          "source_file": "hc05_bluetooth__shsd__hc-05__datasheet.pdf",
+          "source_page": 7,
+          "page_ref": "7",
+          "verified": true,
+          "source_field": "logic_voltage",
+          "source_quote": "VCC 12 3.3V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "VCC, GND, TXD, RXD",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "comm.bluetooth"
+      ],
+      "interface": "uart_module",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": 3.3,
+      "notes": "Classic Bluetooth SPP (Android; not iPhone). UART at 3.3 V: RXD needs a divider from 5 V boards."
+    },
+    {
+      "id": "hm10_ble",
+      "name": "HM-10 BLE module (TI CC2541)",
+      "category": "bluetooth_module",
+      "category_label": "Communication",
+      "manufacturer": "Texas Instruments (chip) / JNHuaMao (module)",
+      "part_number": "CC2541",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "hm10_ble__ti__cc2541__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply (check module manual)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "TXD",
+          "kind": "digital_out",
+          "voltage": 3.3,
+          "description": "Serial out",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "RXD",
+          "kind": "digital_in",
+          "voltage": 3.3,
+          "description": "Serial in (divider from 5 V boards)",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "STATE",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Connection status",
+          "voltage_note": null
+        },
+        {
+          "name": "BRK",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Break / disconnect",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "chip_supply_min": {
+          "value": 2,
+          "unit": "V",
+          "condition": "CC2541 chip. HM-10 breakouts usually add a regulator: VCC range from the module manual",
+          "source_file": "hm10_ble__ti__cc2541__datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "chip_supply_min",
+          "source_quote": "Operating supply voltage 2 3.6 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "chip_supply_max": {
+          "value": 3.6,
+          "unit": "V",
+          "condition": "CC2541 chip. HM-10 breakouts usually add a regulator: VCC range from the module manual",
+          "source_file": "hm10_ble__ti__cc2541__datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "chip_supply_max",
+          "source_quote": "Operating supply voltage 2 3.6 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_abs_max": {
+          "value": 3.9,
+          "unit": "V",
+          "condition": "Chip absolute maximum",
+          "source_file": "hm10_ble__ti__cc2541__datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "supply_abs_max",
+          "source_quote": "All supply pins must have the same voltage",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "current_ma": {
+          "value": 18.2,
+          "unit": "mA",
+          "condition": "Chip, active TX at 0 dBm",
+          "source_file": "hm10_ble__ti__cc2541__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "current_ma",
+          "source_quote": "Active-Mode TX (0 dBm): 18.2 mA",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "VCC, GND, TXD, RXD",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "comm.bluetooth"
+      ],
+      "interface": "uart_module",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": 3.3,
+      "notes": "Bluetooth Low Energy (works with iPhone). PDF is the CC2541 chip; add the HM-10 module manual for pins and AT commands."
+    },
+    {
+      "id": "neo6m_gps",
+      "name": "NEO-6M GPS module (GY-NEO6MV2)",
+      "category": "gps_module",
+      "category_label": "Communication",
+      "manufacturer": "u-blox",
+      "part_number": "NEO-6M",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "neo6m_gps__u-blox__neo-6__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply (breakout regulator input)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "TX",
+          "kind": "digital_out",
+          "voltage": 3.3,
+          "description": "NMEA serial out",
+          "voltage_note": "3.3 V logic"
+        },
+        {
+          "name": "RX",
+          "kind": "digital_in",
+          "voltage": 3.3,
+          "description": "Serial in (configuration)",
+          "voltage_note": "3.3 V logic"
+        }
+      ],
+      "specs": {
+        "chip_supply_min": {
+          "value": 2.7,
+          "unit": "V",
+          "condition": "NEO-6M module VCC. GY-NEO6MV2 breakouts add a 3.3 V regulator: VCC range from the seller page",
+          "source_file": "neo6m_gps__u-blox__neo-6__datasheet.pdf",
+          "source_page": 15,
+          "page_ref": "15",
+          "verified": true,
+          "source_field": "chip_supply_min",
+          "source_quote": "NEO-6Q/M NEO-6P/V/T 2.7 3.0 3.6 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "chip_supply_max": {
+          "value": 3.6,
+          "unit": "V",
+          "condition": "NEO-6M module VCC. GY-NEO6MV2 breakouts add a 3.3 V regulator: VCC range from the seller page",
+          "source_file": "neo6m_gps__u-blox__neo-6__datasheet.pdf",
+          "source_page": 15,
+          "page_ref": "15",
+          "verified": true,
+          "source_field": "chip_supply_max",
+          "source_quote": "NEO-6Q/M NEO-6P/V/T 2.7 3.0 3.6 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_abs_max": {
+          "value": 3.6,
+          "unit": "V",
+          "condition": "Module absolute maximum (6M)",
+          "source_file": "neo6m_gps__u-blox__neo-6__datasheet.pdf",
+          "source_page": 14,
+          "page_ref": "14",
+          "verified": true,
+          "source_field": "supply_abs_max",
+          "source_quote": "NEO-6Q, 6M, 6P, 6V, 6T -0.5 3.6 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "current_max_ma": {
+          "value": 67,
+          "unit": "mA",
+          "condition": "Max supply current (acquisition)",
+          "source_file": "neo6m_gps__u-blox__neo-6__datasheet.pdf",
+          "source_page": 15,
+          "page_ref": "15",
+          "verified": true,
+          "source_field": "current_max_ma",
+          "source_quote": "Iccp All 67 mA",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "uart_baud_default": {
+          "value": 9600,
+          "unit": "baud",
+          "condition": "Default with CFG pins as on common breakouts",
+          "source_file": "neo6m_gps__u-blox__neo-6__datasheet.pdf",
+          "source_page": 11,
+          "page_ref": "11",
+          "verified": true,
+          "source_field": "uart_baud_default",
+          "source_quote": "GSV, RMC, GSA, GGA, GLL, VTG, TXT 9600",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "VCC, GND, TX",
+          "unit": null,
+          "condition": "Project rule: TX (module out) is needed to read position; RX only to configure",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "comm.gps"
+      ],
+      "interface": "uart_module",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": 3.3,
+      "notes": "UART NMEA output, 9600 baud default. Needs open sky; first fix can take minutes."
+    },
+    {
+      "id": "dht11",
+      "name": "DHT11 temperature and humidity sensor",
+      "category": "temp_humidity_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "Aosong",
+      "part_number": "DHT11",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "dht11__aosong__dht11__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VDD",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "DATA",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Single-wire data (pull-up)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "supply_min": {
+          "value": 3,
+          "unit": "V",
+          "condition": null,
+          "source_file": "dht11__aosong__dht11__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "supply_min",
+          "source_quote": "power supply is 3-5.5V DC",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": null,
+          "source_file": "dht11__aosong__dht11__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "supply_max",
+          "source_quote": "power supply is 3-5.5V DC",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "pullup_ohm": {
+          "value": 5000,
+          "unit": "ohm",
+          "condition": "Data line pull-up for cables under 20 m (most modules already have one)",
+          "source_file": "dht11__aosong__dht11__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "pullup_ohm",
+          "source_quote": "a 5K pull-up resistor is recommended",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "VDD, DATA, GND",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.temperature",
+        "sense.humidity"
+      ],
+      "interface": "digital_sensor",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": null,
+      "notes": "Cheaper, less accurate than DHT22 (0-50 °C, 20-90 %RH). Read at most once per second."
+    },
+    {
+      "id": "mq2_module",
+      "name": "MQ-2 gas and smoke sensor module",
+      "category": "gas_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "Hanwei",
+      "part_number": "MQ-2",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "mq2_module__hanwei__mq-2__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": 5.0,
+          "description": "Heater and circuit supply",
+          "voltage_note": "5 V"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "AO",
+          "kind": "analog_out",
+          "voltage": null,
+          "description": "Analog output",
+          "voltage_note": "0–5 V"
+        },
+        {
+          "name": "DO",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Threshold output (set by trimmer)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "supply_min": {
+          "value": 4.9,
+          "unit": "V",
+          "condition": "Heater voltage 5 V ± 0.1 (Hanwei sheet); page 1 sheet says 5.0 V ± 0.2",
+          "source_file": "mq2_module__hanwei__mq-2__datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "supply_min",
+          "source_quote": "VH Heating voltage 5V±0.1",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_max": {
+          "value": 5.1,
+          "unit": "V",
+          "condition": "Heater voltage 5 V ± 0.1 (Hanwei sheet); page 1 sheet says 5.0 V ± 0.2",
+          "source_file": "mq2_module__hanwei__mq-2__datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "supply_max",
+          "source_quote": "VH Heating voltage 5V±0.1",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "heater_power_max_mw": {
+          "value": 900,
+          "unit": "mW",
+          "condition": "Worst case of the two sheets (p.4 says under 800 mW)",
+          "source_file": "mq2_module__hanwei__mq-2__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "heater_power_max_mw",
+          "source_quote": "Heater consumption PH ≤900mW",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "current_max_ma": {
+          "value": 180,
+          "unit": "mA",
+          "condition": "Derived: 900 mW / 5 V heater; module LED and comparator add a few mA",
+          "source_file": "mq2_module__hanwei__mq-2__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "current_max_ma",
+          "source_quote": "Heater consumption PH ≤900mW",
+          "extraction_method": "derived",
+          "reviewer_notes": "Calculated, not printed in the PDF"
+        },
+        "required_pins": {
+          "value": "VCC, GND, AO",
+          "unit": null,
+          "condition": "Project rule: use AO (analog) or swap for DO (threshold output)",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.gas"
+      ],
+      "interface": "analog_sensor",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": 5.0,
+      "notes": "5 V heater (~150-180 mA). AO goes up to 5 V: divide it for ESP32/Pico. Needs preheat; detects presence, not calibrated ppm."
+    },
+    {
+      "id": "mq135_module",
+      "name": "MQ-135 air quality sensor module",
+      "category": "gas_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "Generic (Hanwei-type)",
+      "part_number": "MQ-135",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "mq135_module__generic__mq-135__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": 5.0,
+          "description": "Heater and circuit supply",
+          "voltage_note": "5 V"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "AO",
+          "kind": "analog_out",
+          "voltage": null,
+          "description": "Analog output",
+          "voltage_note": "0–5 V"
+        },
+        {
+          "name": "DO",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Threshold output (set by trimmer)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "supply_min": {
+          "value": 4.9,
+          "unit": "V",
+          "condition": "Heater voltage 5 V ± 0.1",
+          "source_file": "mq135_module__generic__mq-135__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "supply_min",
+          "source_quote": "VH Heating voltage 5V±0.1",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_max": {
+          "value": 5.1,
+          "unit": "V",
+          "condition": "Heater voltage 5 V ± 0.1",
+          "source_file": "mq135_module__generic__mq-135__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "supply_max",
+          "source_quote": "VH Heating voltage 5V±0.1",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "heater_power_max_mw": {
+          "value": 800,
+          "unit": "mW",
+          "condition": null,
+          "source_file": "mq135_module__generic__mq-135__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "heater_power_max_mw",
+          "source_quote": "Heating consumption less than 800mw",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "current_max_ma": {
+          "value": 160,
+          "unit": "mA",
+          "condition": "Derived: 800 mW / 5 V heater",
+          "source_file": "mq135_module__generic__mq-135__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "current_max_ma",
+          "source_quote": "Heating consumption less than 800mw",
+          "extraction_method": "derived",
+          "reviewer_notes": "Calculated, not printed in the PDF"
+        },
+        "required_pins": {
+          "value": "VCC, GND, AO",
+          "unit": null,
+          "condition": "Project rule: use AO (analog) or swap for DO (threshold output)",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.air_quality",
+        "sense.gas"
+      ],
+      "interface": "analog_sensor",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": 5.0,
+      "notes": "5 V heater (~160 mA). AO up to 5 V. Relative air-quality reading, not calibrated ppm."
+    },
+    {
+      "id": "acs712_module",
+      "name": "ACS712 current sensor module (5 A)",
+      "category": "current_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "Allegro MicroSystems",
+      "part_number": "ACS712ELCTR-05B-T",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "acs712_module__allegro__acs712__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": 5.0,
+          "description": "Supply",
+          "voltage_note": "5 V"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "OUT",
+          "kind": "analog_out",
+          "voltage": 2.0,
+          "description": "Analog output, 185 mV/A",
+          "voltage_note": "~VCC/2 at 0 A"
+        },
+        {
+          "name": "IP+",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Current path in",
+          "voltage_note": null
+        },
+        {
+          "name": "IP-",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Current path out",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "supply_min": {
+          "value": 4.5,
+          "unit": "V",
+          "condition": null,
+          "source_file": "acs712_module__allegro__acs712__datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "supply_min",
+          "source_quote": "Supply Voltage VCC 4.5 5.0 5.5 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": null,
+          "source_file": "acs712_module__allegro__acs712__datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "supply_max",
+          "source_quote": "Supply Voltage VCC 4.5 5.0 5.5 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_abs_max": {
+          "value": 8,
+          "unit": "V",
+          "condition": null,
+          "source_file": "acs712_module__allegro__acs712__datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "supply_abs_max",
+          "source_quote": "Supply Voltage VCC 8 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "current_max_ma": {
+          "value": 13,
+          "unit": "mA",
+          "condition": "VCC = 5 V, output open (10 typ)",
+          "source_file": "acs712_module__allegro__acs712__datasheet.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "current_max_ma",
+          "source_quote": "Supply Current ICC VCC = 5.0 V, output open",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "sensitivity_mv_per_a": {
+          "value": 185,
+          "unit": "mV/A",
+          "condition": "05B version (±5 A), 25 °C",
+          "source_file": "acs712_module__allegro__acs712__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "sensitivity_mv_per_a",
+          "source_quote": "Sensitivity Sens Over full range of IP, TA = 25°C 180 185 190 mV/A",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": "Check the chip marking: 20A version = 100 mV/A, 30A = 66 mV/A"
+        },
+        "measure_range_a": {
+          "value": 5,
+          "unit": "A",
+          "condition": "±5 A optimized range for ACS712ELCTR-05B-T",
+          "source_file": "acs712_module__allegro__acs712__datasheet.pdf",
+          "source_page": 2,
+          "page_ref": "2",
+          "verified": true,
+          "source_field": "measure_range_a",
+          "source_quote": "ACS712ELCTR-05B-T",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "VCC, GND, OUT, IP+, IP-",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.current"
+      ],
+      "interface": "analog_sensor",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": 5.0,
+      "notes": "Ratiometric analog output centred at VCC/2, 185 mV/A. Low-voltage DC loads only in this project."
+    },
+    {
+      "id": "ina219_module",
+      "name": "INA219 voltage and current sensor breakout",
+      "category": "current_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "Soldered (breakout) / TI (chip)",
+      "part_number": "333066",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "ina219_module__soldered__333066__module-guide.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "SCL",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C clock",
+          "voltage_note": null
+        },
+        {
+          "name": "SDA",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C data",
+          "voltage_note": null
+        },
+        {
+          "name": "VIN+",
+          "kind": "terminal",
+          "voltage": 26.0,
+          "description": "Measured line, supply side",
+          "voltage_note": "≤ 26 V"
+        },
+        {
+          "name": "VIN-",
+          "kind": "terminal",
+          "voltage": 26.0,
+          "description": "Measured line, load side",
+          "voltage_note": "≤ 26 V"
+        }
+      ],
+      "specs": {
+        "supply_min": {
+          "value": 3,
+          "unit": "V",
+          "condition": "Breakout VCC",
+          "source_file": "ina219_module__soldered__333066__module-guide.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "supply_min",
+          "source_quote": "Power supply voltage: 3V - 5V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_max": {
+          "value": 5,
+          "unit": "V",
+          "condition": "Breakout VCC",
+          "source_file": "ina219_module__soldered__333066__module-guide.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "supply_max",
+          "source_quote": "Power supply voltage: 3V - 5V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "bus_voltage_max": {
+          "value": 26,
+          "unit": "V",
+          "condition": "Measured bus voltage (VIN+/VIN-)",
+          "source_file": "ina219_module__soldered__333066__module-guide.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "bus_voltage_max",
+          "source_quote": "Maximum measuring voltage: 26V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "measure_current_max_a": {
+          "value": 3.2,
+          "unit": "A",
+          "condition": "With the on-board 0.1 ohm shunt",
+          "source_file": "ina219_module__soldered__333066__module-guide.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "measure_current_max_a",
+          "source_quote": "Maximum measuring current: 3.2A",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "VCC, GND, SCL, SDA, VIN+, VIN-",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.current",
+        "sense.voltage"
+      ],
+      "interface": "i2c_module",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": null,
+      "notes": "Measures up to 26 V and 3.2 A with the 0.1 ohm shunt. Default I2C address must come from the TI INA219 datasheet (not in this package)."
+    },
+    {
+      "id": "hx711_module",
+      "name": "HX711 load cell amplifier module",
+      "category": "load_cell_amp",
+      "category_label": "Sensor",
+      "manufacturer": "Avia Semiconductor",
+      "part_number": "HX711",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "hx711_module__avia__hx711__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "DT",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Data out (DOUT)",
+          "voltage_note": null
+        },
+        {
+          "name": "SCK",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Clock in (PD_SCK)",
+          "voltage_note": null
+        },
+        {
+          "name": "E+",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Load cell excitation +",
+          "voltage_note": null
+        },
+        {
+          "name": "E-",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Load cell excitation -",
+          "voltage_note": null
+        },
+        {
+          "name": "A+",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Load cell signal +",
+          "voltage_note": null
+        },
+        {
+          "name": "A-",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Load cell signal -",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "supply_min": {
+          "value": 2.6,
+          "unit": "V",
+          "condition": "Chip; module uses the same pins",
+          "source_file": "hx711_module__avia__hx711__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "supply_min",
+          "source_quote": "Operation supply voltage range: 2.6 ~ 5.5V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": "Chip; module uses the same pins",
+          "source_file": "hx711_module__avia__hx711__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "supply_max",
+          "source_quote": "Operation supply voltage range: 2.6 ~ 5.5V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "current_max_ma": {
+          "value": 1.5,
+          "unit": "mA",
+          "condition": "Normal operation incl. on-chip regulator (load cell current extra)",
+          "source_file": "hx711_module__avia__hx711__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "current_max_ma",
+          "source_quote": "normal operation < 1.5mA",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "VCC, GND, DT, SCK, E+, E-, A+, A-",
+          "unit": null,
+          "condition": "Project rule: E+/E-/A+/A- go to the load cell",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.weight"
+      ],
+      "interface": "clocked_serial",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": null,
+      "notes": "24-bit ADC for a 4-wire load cell. Two-wire clocked interface (DT, SCK), not I2C."
+    },
+    {
+      "id": "mpu6050_module",
+      "name": "MPU-6050 accelerometer and gyro board",
+      "category": "imu",
+      "category_label": "Sensor",
+      "manufacturer": "Adafruit (board) / TDK InvenSense (chip)",
+      "part_number": "MPU-6050",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "mpu6050_module__adafruit__mpu-6050-board__module-guide.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "VIN (regulated on board)",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "SCL",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C clock",
+          "voltage_note": null
+        },
+        {
+          "name": "SDA",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C data",
+          "voltage_note": null
+        },
+        {
+          "name": "AD0",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Address select: low 0x68, high 0x69",
+          "voltage_note": null
+        },
+        {
+          "name": "INT",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Interrupt",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "supply_min": {
+          "value": 3,
+          "unit": "V",
+          "condition": "Adafruit board VIN (on-board regulator); check your board",
+          "source_file": "mpu6050_module__adafruit__mpu-6050-board__module-guide.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "supply_min",
+          "source_quote": "will take 3-5VDC",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_max": {
+          "value": 5,
+          "unit": "V",
+          "condition": "Adafruit board VIN (on-board regulator); check your board",
+          "source_file": "mpu6050_module__adafruit__mpu-6050-board__module-guide.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "supply_max",
+          "source_quote": "will take 3-5VDC",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "i2c_address": {
+          "value": "0x68",
+          "unit": null,
+          "condition": "AD0 low = 0x68, AD0 high = 0x69",
+          "source_file": "mpu6050_module__adafruit__mpu-6050-board__module-guide.pdf",
+          "source_page": 6,
+          "page_ref": "6",
+          "verified": true,
+          "source_field": "i2c_address",
+          "source_quote": "change the I2C address from 0x68 to 0x69",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "VCC, GND, SCL, SDA",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.orientation"
+      ],
+      "interface": "i2c_module",
+      "datasheet_url": null,
+      "i2c_address": "0x68",
+      "signal_voltage": null,
+      "notes": "PDF is the Adafruit board guide. GY-521 boards are similar but check your board. MPU-6050 chip is end-of-life."
+    },
+    {
+      "id": "max30102_module",
+      "name": "MAX30102 heart rate and SpO2 module",
+      "category": "heart_rate_sensor",
+      "category_label": "Sensor",
+      "manufacturer": "Generic module (Analog Devices chip)",
+      "part_number": "MAX30102",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "max30102_module__generic__max30102-module__module-guide.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VIN",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "SCL",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C clock",
+          "voltage_note": null
+        },
+        {
+          "name": "SDA",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "I2C data",
+          "voltage_note": null
+        },
+        {
+          "name": "INT",
+          "kind": "digital_out",
+          "voltage": null,
+          "description": "Interrupt (open drain, active low)",
+          "voltage_note": null
+        },
+        {
+          "name": "IRD",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "IR LED cathode (leave unconnected)",
+          "voltage_note": null
+        },
+        {
+          "name": "RD",
+          "kind": "reserved",
+          "voltage": null,
+          "description": "Red LED cathode (leave unconnected)",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "supply_min": {
+          "value": 3.3,
+          "unit": "V",
+          "condition": "Module VIN (tutorial, not manufacturer)",
+          "source_file": "max30102_module__generic__max30102-module__module-guide.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "supply_min",
+          "source_quote": "Power supply 3.3V to 5.5V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": "Replace with ADI datasheet + seller page"
+        },
+        "supply_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": "Module VIN (tutorial, not manufacturer)",
+          "source_file": "max30102_module__generic__max30102-module__module-guide.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "supply_max",
+          "source_quote": "Power supply 3.3V to 5.5V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": "Replace with ADI datasheet + seller page"
+        },
+        "current_ma": {
+          "value": 0.6,
+          "unit": "mA",
+          "condition": "During measurement (~600 uA)",
+          "source_file": "max30102_module__generic__max30102-module__module-guide.pdf",
+          "source_page": 4,
+          "page_ref": "4",
+          "verified": true,
+          "source_field": "current_ma",
+          "source_quote": "(during measurements)",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "i2c_address": {
+          "value": "0x57",
+          "unit": null,
+          "condition": "0xAE write / 0xAF read are 8-bit forms of 7-bit 0x57",
+          "source_file": "max30102_module__generic__max30102-module__module-guide.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": true,
+          "source_field": "i2c_address",
+          "source_quote": "fixed I2C address: 0xAEHEX (for write operation)",
+          "extraction_method": "derived",
+          "reviewer_notes": "Converted 8-bit to 7-bit address"
+        },
+        "required_pins": {
+          "value": "VIN, GND, SCL, SDA",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "sense.heart_rate"
+      ],
+      "interface": "i2c_module",
+      "datasheet_url": null,
+      "i2c_address": "0x57",
+      "signal_voltage": null,
+      "notes": "Hobby readings only, not a medical device. PDF is a tutorial: add the ADI MAX30102 datasheet."
+    },
+    {
+      "id": "tm1637_display",
+      "name": "TM1637 4-digit 7-segment display",
+      "category": "display",
+      "category_label": "Display",
+      "manufacturer": "Titan Micro Electronics",
+      "part_number": "TM1637",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "tm1637_display__titan-micro__tm1637__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Supply",
+          "voltage_note": null
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "CLK",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Clock",
+          "voltage_note": null
+        },
+        {
+          "name": "DIO",
+          "kind": "gpio",
+          "voltage": null,
+          "description": "Data in/out",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "supply_nominal": {
+          "value": 5,
+          "unit": "V",
+          "condition": "Recommended VDD (typical only; no min/max given)",
+          "source_file": "tm1637_display__titan-micro__tm1637__datasheet.pdf",
+          "source_page": 9,
+          "page_ref": "9",
+          "verified": true,
+          "source_field": "supply_nominal",
+          "source_quote": "Logic power supply voltage VDD 5 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_abs_max": {
+          "value": 7,
+          "unit": "V",
+          "condition": "Absolute maximum",
+          "source_file": "tm1637_display__titan-micro__tm1637__datasheet.pdf",
+          "source_page": 9,
+          "page_ref": "9",
+          "verified": true,
+          "source_field": "supply_abs_max",
+          "source_quote": "Logic power supply voltage VDD -0.5",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "input_high_min_ratio": {
+          "value": 0.7,
+          "unit": "x VDD",
+          "condition": "VIH minimum = 0.7 x VDD (3.5 V at 5 V supply)",
+          "source_file": "tm1637_display__titan-micro__tm1637__datasheet.pdf",
+          "source_page": 9,
+          "page_ref": "9",
+          "verified": true,
+          "source_field": "input_high_min_ratio",
+          "source_quote": "High-level input voltage VIH 0.7 VDD",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "VCC, GND, CLK, DIO",
+          "unit": null,
+          "condition": "Project rule: pins that must be connected for the part to work",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "act.display_number"
+      ],
+      "interface": "clocked_serial",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": null,
+      "notes": "Two-wire clocked interface (CLK, DIO), not I2C. VIH = 0.7 x VDD: 3.3 V logic is marginal when the module runs at 5 V."
+    },
+    {
+      "id": "l298n_module",
+      "name": "L298N dual H-bridge motor driver module",
+      "category": "motor_driver",
+      "category_label": "Driver",
+      "manufacturer": "STMicroelectronics (chip)",
+      "part_number": "L298",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "l298n_module__st__l298__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "12V",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Motor supply input",
+          "voltage_note": "Motor supply (VS)"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground (common with controller)",
+          "voltage_note": null
+        },
+        {
+          "name": "5V",
+          "kind": "power_in",
+          "voltage": 5.0,
+          "description": "Logic supply",
+          "voltage_note": "5 V logic (output if regulator jumper fitted)"
+        },
+        {
+          "name": "ENA",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Channel A enable / PWM (jumper to 5 V by default)",
+          "voltage_note": null
+        },
+        {
+          "name": "IN1",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Channel A input 1",
+          "voltage_note": null
+        },
+        {
+          "name": "IN2",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Channel A input 2",
+          "voltage_note": null
+        },
+        {
+          "name": "IN3",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Channel B input 1",
+          "voltage_note": null
+        },
+        {
+          "name": "IN4",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Channel B input 2",
+          "voltage_note": null
+        },
+        {
+          "name": "ENB",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Channel B enable / PWM",
+          "voltage_note": null
+        },
+        {
+          "name": "OUT1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Motor A",
+          "voltage_note": null
+        },
+        {
+          "name": "OUT2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Motor A",
+          "voltage_note": null
+        },
+        {
+          "name": "OUT3",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Motor B",
+          "voltage_note": null
+        },
+        {
+          "name": "OUT4",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Motor B",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "supply_min": {
+          "value": 4.5,
+          "unit": "V",
+          "condition": "Logic supply VSS (module 5V pin). Motor supply is separate (motor_supply_max)",
+          "source_file": "l298n_module__st__l298__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "supply_min",
+          "source_quote": "VSS Logic supply voltage (pin 9) 4.5 5 7 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_max": {
+          "value": 7,
+          "unit": "V",
+          "condition": "Logic supply VSS (module 5V pin). Motor supply is separate (motor_supply_max)",
+          "source_file": "l298n_module__st__l298__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "supply_max",
+          "source_quote": "VSS Logic supply voltage (pin 9) 4.5 5 7 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "motor_supply_max": {
+          "value": 46,
+          "unit": "V",
+          "condition": "VS operating max (low-voltage DC only in this project)",
+          "source_file": "l298n_module__st__l298__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "motor_supply_max",
+          "source_quote": "VS Supply voltage (pin 4) Operative condition VIH +2.5 46 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "output_current_a": {
+          "value": 2,
+          "unit": "A",
+          "condition": "DC per channel",
+          "source_file": "l298n_module__st__l298__datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": true,
+          "source_field": "output_current_a",
+          "source_quote": "DC operation 2 A",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "input_high_min_v": {
+          "value": 2.3,
+          "unit": "V",
+          "condition": "IN/EN pins: 3.3 V logic is accepted",
+          "source_file": "l298n_module__st__l298__datasheet.pdf",
+          "source_page": 5,
+          "page_ref": "5",
+          "verified": true,
+          "source_field": "input_high_min_v",
+          "source_quote": "ViH Input high voltage (pins 5, 7, 10, 12) 2.3 VSS V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "inductive": {
+          "value": true,
+          "unit": null,
+          "condition": "Drives motors: flyback diodes are on most L298N modules; check yours",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "inductive",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "12V, GND, 5V, IN1, IN2",
+          "unit": null,
+          "condition": "Project rule: minimum for one motor on channel A (ENA jumper fitted)",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "act.drive_motor"
+      ],
+      "interface": "motor_driver",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": 5.0,
+      "notes": "Old bipolar driver: drops roughly 2-4 V and runs hot. Inputs accept 3.3 V logic (VIH 2.3 V). Module adds a 5 V regulator jumper."
+    },
+    {
+      "id": "tb6612fng_module",
+      "name": "TB6612FNG dual motor driver breakout",
+      "category": "motor_driver",
+      "category_label": "Driver",
+      "manufacturer": "Toshiba (chip)",
+      "part_number": "TB6612FNG",
+      "price_inr": null,
+      "price_source": null,
+      "datasheet_file": "tb6612fng_module__toshiba__tb6612fng__datasheet.pdf",
+      "wokwi_part": null,
+      "pins": [
+        {
+          "name": "VM",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Motor supply",
+          "voltage_note": "2.5–13.5 V"
+        },
+        {
+          "name": "VCC",
+          "kind": "power_in",
+          "voltage": null,
+          "description": "Logic supply",
+          "voltage_note": "2.7–5.5 V"
+        },
+        {
+          "name": "GND",
+          "kind": "gnd",
+          "voltage": null,
+          "description": "Ground",
+          "voltage_note": null
+        },
+        {
+          "name": "STBY",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Standby: pull high to run",
+          "voltage_note": null
+        },
+        {
+          "name": "AIN1",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Channel A input 1",
+          "voltage_note": null
+        },
+        {
+          "name": "AIN2",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Channel A input 2",
+          "voltage_note": null
+        },
+        {
+          "name": "PWMA",
+          "kind": "pwm",
+          "voltage": null,
+          "description": "Channel A speed (PWM)",
+          "voltage_note": null
+        },
+        {
+          "name": "BIN1",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Channel B input 1",
+          "voltage_note": null
+        },
+        {
+          "name": "BIN2",
+          "kind": "digital_in",
+          "voltage": null,
+          "description": "Channel B input 2",
+          "voltage_note": null
+        },
+        {
+          "name": "PWMB",
+          "kind": "pwm",
+          "voltage": null,
+          "description": "Channel B speed (PWM)",
+          "voltage_note": null
+        },
+        {
+          "name": "AO1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Motor A",
+          "voltage_note": null
+        },
+        {
+          "name": "AO2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Motor A",
+          "voltage_note": null
+        },
+        {
+          "name": "BO1",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Motor B",
+          "voltage_note": null
+        },
+        {
+          "name": "BO2",
+          "kind": "terminal",
+          "voltage": null,
+          "description": "Motor B",
+          "voltage_note": null
+        }
+      ],
+      "specs": {
+        "supply_min": {
+          "value": 2.7,
+          "unit": "V",
+          "condition": "Logic supply VCC",
+          "source_file": "tb6612fng_module__toshiba__tb6612fng__datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": true,
+          "source_field": "supply_min",
+          "source_quote": "Supply voltage VCC 2.7 3 5.5 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "supply_max": {
+          "value": 5.5,
+          "unit": "V",
+          "condition": "Logic supply VCC",
+          "source_file": "tb6612fng_module__toshiba__tb6612fng__datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": true,
+          "source_field": "supply_max",
+          "source_quote": "Supply voltage VCC 2.7 3 5.5 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "motor_supply_min": {
+          "value": 2.5,
+          "unit": "V",
+          "condition": "Motor supply VM",
+          "source_file": "tb6612fng_module__toshiba__tb6612fng__datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": true,
+          "source_field": "motor_supply_min",
+          "source_quote": "VM 2.5 5 13.5 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "motor_supply_max": {
+          "value": 13.5,
+          "unit": "V",
+          "condition": "Motor supply VM",
+          "source_file": "tb6612fng_module__toshiba__tb6612fng__datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": true,
+          "source_field": "motor_supply_max",
+          "source_quote": "VM 2.5 5 13.5 V",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "output_current_a": {
+          "value": 1,
+          "unit": "A",
+          "condition": "Per channel, VM ≥ 4.5 V (0.4 A below 4.5 V)",
+          "source_file": "tb6612fng_module__toshiba__tb6612fng__datasheet.pdf",
+          "source_page": 3,
+          "page_ref": "3",
+          "verified": true,
+          "source_field": "output_current_a",
+          "source_quote": "Output current (H-SW) IOUT",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "output_peak_a": {
+          "value": 3.2,
+          "unit": "A",
+          "condition": "Peak per channel",
+          "source_file": "tb6612fng_module__toshiba__tb6612fng__datasheet.pdf",
+          "source_page": 1,
+          "page_ref": "1",
+          "verified": true,
+          "source_field": "output_peak_a",
+          "source_quote": "Output current: IOUT = 1.2 A(ave)/3.2 A (peak)",
+          "extraction_method": "pdf_text",
+          "reviewer_notes": null
+        },
+        "inductive": {
+          "value": true,
+          "unit": null,
+          "condition": "Drives motors (internal diodes in the chip)",
+          "source_file": null,
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "inductive",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        },
+        "required_pins": {
+          "value": "VM, VCC, GND, STBY, AIN1, AIN2, PWMA, AO1, AO2",
+          "unit": null,
+          "condition": "Project rule: minimum for one motor on channel A",
+          "source_file": "project rule",
+          "source_page": null,
+          "page_ref": null,
+          "verified": true,
+          "source_field": "required_pins",
+          "source_quote": null,
+          "extraction_method": "project_rule",
+          "reviewer_notes": null
+        }
+      },
+      "subcategory": null,
+      "family_id": null,
+      "form_factor": "module",
+      "tier": "B",
+      "capabilities": [
+        "act.drive_motor"
+      ],
+      "interface": "motor_driver",
+      "datasheet_url": null,
+      "i2c_address": null,
+      "signal_voltage": null,
+      "notes": "Efficient MOSFET driver for small DC motors (1 A per channel, VM 2.5-13.5 V). STBY must be pulled high."
     }
   ]
 }

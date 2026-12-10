@@ -1,0 +1,18 @@
+# UART module (HC-05, HM-10, NEO-6M) on a software serial pair: module TX → a digital input, controller output →
+# module RX. Most of these modules use 3.3 V logic: on a 5 V controller the RX line goes through the 1k/2k
+# divider (TOP, MID, BOT), as the ultrasonic ECHO line does. A UART module wired straight to a 5 V output
+# (e.g. by the design agent) is flagged by R12.
+interface: uart_module
+ref_prefix: COM
+controller_pins: [gpio_in, gpio_out]
+supply_rails: [vlogic, 5v]
+parts:
+  rx_divider: {component: res_1k_2k, ref_prefix: RD, when: logic_5v}
+connections:
+  - [self.VCC, controller.@VSUPPLY, "{VCC}"]
+  - [self.GND, controller.@GND, GND]
+  - [self.TXD|TX, controller.@DIN, "{ID}_TX"]
+  - [self.RXD|RX, controller.@DOUT, "{ID}_RX", logic_3v3]
+  - [rx_divider.TOP, controller.@DOUT, "{ID}_RX_5V", logic_5v]
+  - [rx_divider.MID, self.RXD|RX, "{ID}_RX", logic_5v]
+  - [rx_divider.BOT, controller.@GND, GND, logic_5v]

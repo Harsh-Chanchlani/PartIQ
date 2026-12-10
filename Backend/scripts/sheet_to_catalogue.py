@@ -55,7 +55,7 @@ FIELD_MAP = {
     "coil_current_5v_l_type": "coil_current_ma",
 }
 
-LIST_FIELDS = {"forbidden_pins", "strapping_pins", "input_only_pins", "adc1_pins", "adc2_pins", "adc_pins"}
+LIST_FIELDS = {"forbidden_pins", "strapping_pins", "input_only_pins", "adc1_pins", "adc2_pins", "adc_pins", "pwm_pins"}
 BOOL_FIELDS = {"logic_level", "wifi", "inductive", "has_flyback"}
 UNIT_ALIASES = {"VDC": "V", "Vdc": "V", "KB": "kB"}
 
@@ -68,6 +68,9 @@ CATEGORIES = {
     "buck_converter", "regulator", "light_sensor", "env_sensor", "pressure_sensor", "led_strip",
     "level_shifter", "capacitor", "fan", "transistor", "reed_switch", "charger", "battery_holder",
     "solar_panel", "audio_module", "speaker",
+    # Dec 2026 batch (68 parts)
+    "bluetooth_module", "gps_module", "gas_sensor", "current_sensor", "load_cell_amp", "imu", "heart_rate_sensor",
+    "motor_driver",
 }
 PIN_KINDS = {
     "power_in", "power_out", "gnd", "analog_out", "digital_out", "digital_in",
@@ -86,6 +89,9 @@ TIERS = {"A", "B", "C"}
 INTERFACES = {
     "analog_sensor", "digital_sensor", "digital_output", "led", "i2c_module", "onewire", "ultrasonic",
     "switched_load", "servo", "power", "passive", "controller", "uart_module", "none",
+    # clocked_serial: 2-wire clock + data that is not I2C (HX711 DT/SCK, TM1637 CLK/DIO)
+    # motor_driver: direction inputs + PWM enable + motor terminals + a separate motor supply
+    "clocked_serial", "motor_driver",
 }
 CAPABILITIES_FILE = Path(__file__).resolve().parents[1] / "data" / "capabilities.yaml"
 

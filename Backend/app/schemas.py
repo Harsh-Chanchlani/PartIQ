@@ -23,6 +23,7 @@ FormFactor = Literal["dev_board", "module", "bare_ic", "passive", "mechanical", 
 Interface = Literal[
     "analog_sensor", "digital_sensor", "digital_output", "led", "i2c_module", "onewire", "ultrasonic",
     "switched_load", "servo", "power", "passive", "controller", "uart_module", "none",
+    "clocked_serial", "motor_driver",
 ]
 
 SNIPPET_MAX_CHARS = 300
@@ -62,7 +63,7 @@ class Spec(BaseModel):
     source_field: str  # original workbook field name before FIELD_MAP renaming
     # provenance from the workbook's specs tab (absent in older catalogues)
     source_quote: str | None = None  # the exact datasheet sentence the value comes from
-    extraction_method: str | None = None  # e.g. "pdf_text", "carried_over", "project_rule"
+    extraction_method: str | None = None  # e.g. "pdf_text", "carried_over", "project_rule", "derived" (calculated)
     reviewer_notes: str | None = None
 
     @model_validator(mode="after")

@@ -72,9 +72,9 @@ def test_design_validation(change, message):
 
 def test_capabilities_must_be_in_the_controlled_list():
     with pytest.raises(ValidationError, match="unknown capability"):
-        FunctionalBlock(id="gas", label="Gas", capability="sense.gas")
+        FunctionalBlock(id="rad", label="Radiation", capability="sense.radiation")
     with pytest.raises(ValidationError, match="unknown capability"):
-        _role("x", capability="sense.gas")
+        _role("x", capability="sense.radiation")
     with pytest.raises(ValidationError):
         FunctionalBlock(id="Bad Id", label="x", capability="sense.light")
 

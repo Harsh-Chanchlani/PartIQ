@@ -26,7 +26,11 @@ from Backend.app.schemas import CheckResult, Component, Connection, Pin
 
 SUPPLY_MIN, SUPPLY_MAX = ("supply_min",), ("supply_max",)
 VIN_MIN, VIN_MAX = ("vin_min",), ("vin_max",)  # board VIN input range (Uno 7–12 V); used for a pin named VIN
-VIN_PINS = {"VIN"}
+VIN_PINS = {"VIN", "VSYS"}  # VSYS: the Raspberry Pi Pico's supply input (its vin_min/vin_max)
+# a motor driver's motor-supply pin (L298N 12V/VS, TB6612 VM) is checked against the motor range, never the logic range
+MOTOR_SUPPLY_MIN, MOTOR_SUPPLY_MAX = ("motor_supply_min",), ("motor_supply_max",)
+MOTOR_SUPPLY_PINS = {"VM", "VS", "VMOT", "12V"}
+MOTOR_DRIVERS = {"motor_driver"}
 # the bare chip's range (e.g. ESP32 3.0–3.6 V, SSD1306 logic 1.65–3.3 V): used only when the part's own range is
 # missing; out of range is a WARN, not a FAIL, because a module may regulate its chip from a higher rail
 CHIP_SUPPLY_MIN, CHIP_SUPPLY_MAX = ("chip_supply_min", "logic_supply_min"), ("chip_supply_max", "logic_supply_max")
@@ -41,7 +45,8 @@ GPIO_SAFE_MA = 20.0  # used as the limit when only the typical source current is
 OUTPUT_HIGH = {"digital_out": ("output_high_v",), "analog_out": ("output_max_v", "output_high_v")}
 DIVIDER_RATIO = (("r_top_ohm",), ("r_bottom_ohm",))
 __doc__ += "\n".join(f"    {n}: {', '.join(f)}" for n, f in [
-    ("supply range", SUPPLY_MIN + SUPPLY_MAX + VIN_MIN + VIN_MAX), ("chip supply range (WARN only)",
+    ("supply range", SUPPLY_MIN + SUPPLY_MAX + VIN_MIN + VIN_MAX),
+    ("motor supply range (motor drivers)", MOTOR_SUPPLY_MIN + MOTOR_SUPPLY_MAX), ("chip supply range (WARN only)",
      CHIP_SUPPLY_MIN + CHIP_SUPPLY_MAX), ("load current", LOAD_CURRENT),
     ("supply capacity", SUPPLY_CAPACITY), ("driver current", DRIVER_CURRENT),
     ("gate threshold", GATE_THRESHOLD), ("GPIO current", GPIO_MAX_CURRENT + GPIO_TYPICAL_CURRENT),
@@ -238,8 +243,14 @@ def _net(circuit, parts, ctx) -> Netlist:
 def supply_range(component: Component, pin: str) -> tuple[float | None, float | None, bool, tuple[str, ...]]:
     """(low, high, chip_only, missing field names) for a power_in pin.
 
-    A pin named VIN uses the board's VIN range first; otherwise the part's supply range. When that is missing,
-    the bare chip's range is used and `chip_only` is True (the caller reports out of range as WARN)."""
+    A pin named VIN (or VSYS) uses the board's VIN range first; a motor driver's motor-supply pin uses only the motor
+    range; otherwise the part's supply range. When that is missing, the bare chip's range is used and `chip_only` is
+    True (the caller reports in range as UNKNOWN and out of range as WARN)."""
+    if component.category in MOTOR_DRIVERS and pin.upper() in MOTOR_SUPPLY_PINS:
+        low, _ = spec_number(component, MOTOR_SUPPLY_MIN)
+        high, _ = spec_number(component, MOTOR_SUPPLY_MAX)
+        return low, high, False, () if low is not None and high is not None else \
+            (MOTOR_SUPPLY_MIN if low is None else MOTOR_SUPPLY_MAX)
     lows, highs = (VIN_MIN + SUPPLY_MIN, VIN_MAX + SUPPLY_MAX) if pin.upper() in VIN_PINS else (SUPPLY_MIN, SUPPLY_MAX)
     low, _ = spec_number(component, lows)
     high, _ = spec_number(component, highs)
@@ -267,6 +278,13 @@ def supply_voltage(circuit, parts, ctx):
             out.append(_result("R01_supply_voltage", "UNKNOWN", [ref], f"{ref}.{node[1]}: voltage of net {nl.name(nl.net(node))} is unknown"))
         elif low is None or high is None:
             out.append(_result("R01_supply_voltage", "UNKNOWN", [ref], missing(field_names, ref, component)))
+        elif low - TOLERANCE_V <= volts <= high + TOLERANCE_V and chip_only and component.form_factor != "bare_ic":
+            # the bare chip's range says nothing about the board around it (a breakout's regulator may need more)
+            out.append(_result("R01_supply_voltage", "UNKNOWN", [ref],
+                               f"{ref} gets {volts:g} V, inside its chip's {low:g}–{high:g} V, but the catalogue has no "
+                               f"supply range for the {component.form_factor or 'module'} itself: "
+                               f"{missing(SUPPLY_MIN + SUPPLY_MAX, ref, component)}",
+                               fix=f"add supply_min / supply_max for {component.id} from the seller page"))
         elif low - TOLERANCE_V <= volts <= high + TOLERANCE_V:
             out.append(_result("R01_supply_voltage", "PASS", [ref], f"{ref} gets {volts:g} V (allowed {low:g}–{high:g} V{chip})"))
         elif chip_only:
@@ -626,9 +644,21 @@ def _signal_voltage(nl: Netlist, node: Node) -> tuple[float | None, str | None]:
     return None, f"missing spec: signal_voltage on {node[0]} ({component.id})"
 
 
+def _input_limit(nl: Netlist, node: Node) -> float | None:
+    """Highest logic level a module's digital input accepts: the pin's rated voltage, else the part's
+    logic_voltage spec. None when neither is in the catalogue (most inputs: not flagged)."""
+    pin = nl.pin(node)
+    if pin is not None and pin.voltage is not None:
+        return pin.voltage
+    value, _ = spec_number(nl.parts[node[0]], ("logic_voltage",))
+    return value
+
+
 @rule("R12_signal_level")
 def signal_level(circuit, parts, ctx):
-    """A module output wired straight to a controller input (no divider or level shifter between) is within logic level."""
+    """A module output wired straight to a controller input (no divider or level shifter between) is within logic
+    level, and a controller output wired straight to a module input does not exceed that input's rated level
+    (e.g. a 5 V Arduino TX into a 3.3 V HC-05 RXD)."""
     nl, out = _net(circuit, parts, ctx), []
     logic = nl.logic_voltage()
     for cnode in nl.controller_signal_nodes():
@@ -649,6 +679,20 @@ def signal_level(circuit, parts, ctx):
                 out.append(_result("R12_signal_level", "FAIL", refs,
                                    f"{label}: {volts:g} V signal into {logic:g} V logic with no level shifter or divider",
                                    fix="add a level shifter or divider"))
+        if logic is None:
+            continue
+        for node in sorted(nl.members(nl.net(cnode))):
+            ref = node[0]
+            if ref == cnode[0] or ref not in parts or nl.kind(node) != "digital_in" \
+                    or parts[ref].category in LEVEL_SHIFTERS:
+                continue
+            limit = _input_limit(nl, node)
+            if limit is None or logic <= limit + TOLERANCE_V:
+                continue
+            out.append(_result("R12_signal_level", "FAIL", [ref, cnode[0]],
+                               f"{cnode[0]}.{cnode[1]} → {ref}.{node[1]}: {logic:g} V controller output into a "
+                               f"{limit:g} V input with no divider or level shifter",
+                               fix=f"put a 1k/2k divider (res_1k_2k) or a level shifter on the {ref}.{node[1]} line"))
     return out or [_result("R12_signal_level", "PASS", [], "no module outputs wired directly to controller inputs")]
 
 

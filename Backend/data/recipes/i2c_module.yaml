@@ -6,7 +6,7 @@ ref_prefix: M
 controller_pins: [i2c_bus]
 supply_rails: [vlogic, 5v]
 connections:
-  - [self.VCC, controller.@VSUPPLY, "{VCC}"]
+  - [self.VCC|VIN, controller.@VSUPPLY, "{VCC}"]
   - [self.GND, controller.@GND, GND]
   - [self.SDA, controller.@SDA, SDA]
   - [self.SCL, controller.@SCL, SCL]

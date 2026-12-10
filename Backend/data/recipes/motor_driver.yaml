@@ -1,0 +1,23 @@
+# DC motor driver module (L298N, TB6612FNG), motor channel A.
+# - Logic supply (L298N 5V, TB6612 VCC) from a controller rail inside the driver's supply_min/max; GND shared.
+#   L298N: remove the 5V-regulator jumper, or its 5V pin is an output and must not meet the controller's 5 V.
+# - Motor supply (L298N 12V, TB6612 VM) from the shared load supply, never from a GPIO or the controller's 5 V pin.
+#   R01 checks it against motor_supply_min/max.
+# - IN1/IN2 (AIN1/AIN2) set direction on digital outputs; ENA (PWMA) sets speed on a PWM pin
+#   (L298N: remove the ENA jumper). TB6612 STBY is tied to the logic rail (always on); the L298N has no STBY.
+# - The motor goes on OUT1/OUT2 (AO1/AO2); it is not a catalogue part, so R10 lists those pins until it is wired.
+interface: motor_driver
+ref_prefix: MD
+controller_pins: [gpio_out, pwm]
+supply_rails: [vlogic, 5v]
+parts:
+  power: {category: power_supply, ref_prefix: PS, shared: true}
+connections:
+  - [self.5V|VCC, controller.@VSUPPLY, "{VCC}"]
+  - [self.GND, controller.@GND, GND]
+  - [self.12V|VM, power.V+, "{ID}_VMOTOR"]
+  - [power.GND, controller.@GND, GND]
+  - [self.IN1|AIN1, controller.@DOUT, "{ID}_IN1"]
+  - [self.IN2|AIN2, controller.@DOUT, "{ID}_IN2"]
+  - [self.ENA|PWMA, controller.@PWM, "{ID}_EN"]
+  - ["self.STBY?", controller.@VLOGIC, VCC_LOGIC]
