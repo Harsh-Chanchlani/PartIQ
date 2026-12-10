@@ -65,6 +65,10 @@ const PAIRS = [
   ["text", "fail", "surface", "Form error text"],
   ["text", "unknown", "unknown-tint", "UNKNOWN / Not indexed / No relevant passage"],
   ["text", "proposed", "proposed-tint", "AI-proposed badge, AI agent mode"],
+  ["text", "unknown", "surface", "Architecture: UNKNOWN — missing <field> text in power cards"],
+  ["text", "unknown", "bg", "Architecture: UNKNOWN budget text on rail cards"],
+  ["text", "ink", "fail-tint", "Architecture: supply-into-rail-pin flag (FAIL) text"],
+  ["text", "ink", "unknown-tint", "Architecture: supply-into-rail-pin flag (UNKNOWN) text"],
   // code blocks
   ["text", "sidebar-text", "ink", "Firmware code (plain)"],
   ["text", "sidebar-muted", "ink", "Firmware comments, punctuation"],
@@ -93,6 +97,10 @@ const PAIRS = [
   ["control", "brand", "surface", "Signal wires (React Flow)"],
   ["control", "ink-muted", "surface", "Ground wires (dashed), edge labels (React Flow)"],
   ["control", "warn", "surface", "Unresolved wires (dashed, React Flow)"],
+  ["control", "ink-muted", "sand-soft", "Pin map: hatching on restricted pins"],
+  ["control", "copper", "surface", "Block diagram: 5 V domain border, PWM / switched-load lines"],
+  ["control", "brand", "surface", "Block diagram: 3.3 V domain border, digital / analog lines, used pins"],
+  ["control", "sand-strong", "surface", "Pin map: free pin outline; unknown-voltage block border"],
 ];
 
 const MIN = { text: 4.5, control: 3 };

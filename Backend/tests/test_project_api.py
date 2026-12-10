@@ -36,7 +36,7 @@ def test_full_project_flow(ctx):
 
     assert [p["id"] for p in client.get("/api/projects").json()] == [pid]
     detail = client.get(f"/api/projects/{pid}").json()
-    assert detail["version"]["id"] == v1 and len(detail["version"]["artifacts"]) == 10
+    assert detail["version"]["id"] == v1 and len(detail["version"]["artifacts"]) == 13
     assert detail["version"]["result"]["parts"] == body["version"]["result"]["parts"]
 
     changed = client.post(f"/api/projects/{pid}/messages", json={"message": "use an Arduino Uno instead"}).json()

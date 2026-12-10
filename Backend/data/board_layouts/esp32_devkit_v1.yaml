@@ -1,0 +1,46 @@
+board: esp32_devkit_v1
+name: ESP32 DevKit V1 (30-pin)
+source: DOIT ESP32 DevKit V1 30-pin pinout (top view, antenna at the top, USB at the bottom)
+verified: false
+note: >-
+  The 30-pin board does not break out GPIO0 or the flash pins GPIO6–GPIO11; they are listed under
+  "Not on the headers". TX0/RX0 (GPIO1/GPIO3) carry USB serial and are not in the catalogue pin list.
+headers:
+  - id: left
+    label: Left row
+    side: left
+    pins:
+      - {label: EN}
+      - {label: VP, pin: GPIO36}
+      - {label: VN, pin: GPIO39}
+      - {label: D34, pin: GPIO34}
+      - {label: D35, pin: GPIO35}
+      - {label: D32, pin: GPIO32}
+      - {label: D33, pin: GPIO33}
+      - {label: D25, pin: GPIO25}
+      - {label: D26, pin: GPIO26}
+      - {label: D27, pin: GPIO27}
+      - {label: D14, pin: GPIO14}
+      - {label: D12, pin: GPIO12}
+      - {label: D13, pin: GPIO13}
+      - GND
+      - VIN
+  - id: right
+    label: Right row
+    side: right
+    pins:
+      - {label: D23, pin: GPIO23}
+      - {label: D22, pin: GPIO22}
+      - {label: TX0, pin: GPIO1}
+      - {label: RX0, pin: GPIO3}
+      - {label: D21, pin: GPIO21}
+      - {label: D19, pin: GPIO19}
+      - {label: D18, pin: GPIO18}
+      - {label: D5, pin: GPIO5}
+      - {label: TX2, pin: GPIO17}
+      - {label: RX2, pin: GPIO16}
+      - {label: D4, pin: GPIO4}
+      - {label: D2, pin: GPIO2}
+      - {label: D15, pin: GPIO15}
+      - {label: GND, alias_of: GND}
+      - 3V3

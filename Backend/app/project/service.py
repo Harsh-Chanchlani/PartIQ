@@ -42,13 +42,19 @@ from Backend.app.design.tools import ToolBox
 from Backend.app.design.decompose import decompose
 from Backend.app.design.models import Decomposition
 from Backend.app.llm import LLMClient, LLMError, served_by, served_scope
+from Backend.app.architecture import build_views
 from Backend.app.project.artifacts import (
+    ARCHITECTURE,
     EXTENSIONS,
     GENERATOR_VERSIONS,
     PreviousArtifact,
     Regeneration,
     RegenerationError,
     StoredRequirements,
+    architecture_inputs,
+    content_hash,
+    data_fingerprint,
+    input_hash,
     regenerate,
 )
 from Backend.app.project.db import Artifact, Message, Project, ProjectVersion, new_id, now
@@ -710,6 +716,41 @@ class ProjectService:
             self._say(session, project, "assistant", f"Restored version {source.version_number} as version {number}.",
                       {"status": "UPDATED", "version_id": version.id, "restored_from": source.id})
             return version
+
+    def architecture(self, project_id: str, version_id: str) -> dict[str, Any]:
+        """The Architecture-tab views of a version: {block_diagram, power_tree, pin_view}.
+
+        Versions stored before these views existed get them built once (deterministic, no LLM) and stored as
+        artifacts of that version, with the same input hashes a regeneration would give them.
+        """
+        with self.sessions.begin() as session:
+            project = self._project(session, project_id)
+            version = self._version(session, project, version_id)
+            artifacts = self.artifacts_of(session, version.id)
+            if self.is_failed(artifacts) or version.design is None:
+                raise Conflict(f"version {version.version_number} failed to generate: it has no architecture views")
+            have = {a.artifact_type: a for a in artifacts if a.artifact_type in ARCHITECTURE and a.storage_path}
+            views = {t: self._read(a) for t, a in have.items()}
+            missing = [t for t in ARCHITECTURE if t not in have]
+            if missing:
+                content = {a.artifact_type: self._read(a) for a in artifacts
+                           if a.storage_path and a.artifact_type in ("parts", "circuit", "checks", "design")}
+                stored = StoredRequirements.model_validate(version.requirements)
+                catalogue = agent_catalogue(self.catalogue) if stored.agent is not None else self.catalogue
+                design = content.get("design") or {}
+                built = build_views(content.get("parts") or [], content.get("circuit") or [], content.get("checks") or [],
+                                    catalogue, stored.wifi, design.get("off_catalogue", []))
+                inputs = architecture_inputs({**content, "design": design}, stored.wifi, data_fingerprint(catalogue))
+                for artifact_type in missing:
+                    relative = self._relative_path(project.id, version.id, artifact_type)
+                    self._write(relative, built[artifact_type], artifact_type)
+                    session.add(Artifact(project_version_id=version.id, artifact_type=artifact_type,
+                                         input_hash=input_hash(artifact_type, inputs[artifact_type]),
+                                         content_hash=content_hash(built[artifact_type]),
+                                         storage_path=relative.as_posix(), status="CURRENT",
+                                         generator_version=GENERATOR_VERSIONS[artifact_type], reused=False))
+                    views[artifact_type] = built[artifact_type]
+            return {t: views[t] for t in ARCHITECTURE}
 
     def artifact_file(self, artifact_id: str) -> tuple[Path, str]:
         """(absolute path, download file name) of a stored artifact of a live project."""

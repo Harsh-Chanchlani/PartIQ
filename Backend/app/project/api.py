@@ -235,6 +235,12 @@ def get_version(project_id: str, version_id: str, service: ProjectService = Depe
     return VersionOut.of(version, artifacts, project.current_version_id, detail=True, service=service)
 
 
+@router.get("/projects/{project_id}/versions/{version_id}/architecture")
+def get_architecture(project_id: str, version_id: str, service: ProjectService = Depends(get_service)) -> dict:
+    """Architecture-tab views of a version: {block_diagram, power_tree, pin_view} (deterministic, no LLM)."""
+    return service.architecture(project_id, version_id)
+
+
 @router.post("/projects/{project_id}/versions/{version_id}/restore", response_model=VersionOut, status_code=201)
 def restore_version(project_id: str, version_id: str, service: ProjectService = Depends(get_service)) -> VersionOut:
     """Create a NEW version copied from `version_id`; later versions are kept."""

@@ -503,3 +503,71 @@ export interface ProjectSuggestion {
   extra_cost_partial: boolean;
   requirements: Requirements;
 }
+
+// ── Architecture views (GET /api/projects/{id}/versions/{v}/architecture) ─────
+// Deterministic JSON built from the circuit, parts, checks and catalogue (Backend/app/architecture/).
+export type SignalKind = "digital" | "analog" | "PWM" | "I2C" | "1-Wire" | "UART" | "power" | "ground" | "switched" | "direct" | "unresolved";
+export type BlockColumn = "power" | "input" | "controller" | "driver" | "output" | "off_catalogue";
+export interface RuleBadge { rule_id: string; status: "PASS" | "WARN" | "FAIL" | "UNKNOWN"; message: string }
+export interface VoltageDomain { key: "5v" | "3v3" | "battery" | "other" | "unknown"; volts: number | null; label: string }
+export interface BlockNode {
+  id: string; ref: string | null; component_id: string | null; name: string; category: string | null;
+  column: BlockColumn; domain: VoltageDomain; provenance: Provenance | null; ai_suggested: boolean;
+  off_catalogue: boolean; in_catalogue: boolean; status: RuleBadge[]; nets: string[]; function?: string;
+  position: { x: number; y: number };
+}
+export interface PassiveBadge { ref: string; component_id: string; name: string; reason?: string }
+export interface BlockEdge {
+  id: string; source: string; target: string; kind: SignalKind; label: string; nets: string[];
+  badges: PassiveBadge[]; reasons?: string[];
+}
+export interface BlockDiagram {
+  nodes: BlockNode[]; edges: BlockEdge[]; build_materials: PassiveBadge[]; unplaced_passives: PassiveBadge[];
+  legend: { ground: string; domains: Record<string, string> }; controller_ref: string | null;
+}
+export interface SpecCurrent { ma: number; field: string; source_file: string | null; source_page: number | null; verified: boolean }
+export interface PowerConsumer {
+  ref: string; component_id: string; name: string; pin: string; note: string | null; regulator: boolean;
+  current: SpecCurrent | null; typical: SpecCurrent | null; max: SpecCurrent | null; unknown: string | null;
+  allowed: { low: number | null; high: number | null; chip_only: boolean; label: string };
+  r01: RuleBadge | null;
+}
+export interface PowerRail {
+  id: string; net: string; source: { ref: string; pin: string; name: string }; kind: "battery" | "supply" | "regulated";
+  volts: number | null; volts_max: number | null; label: string; consumers: PowerConsumer[];
+  capacity: SpecCurrent | null; capacity_unknown: string | null; children: string[];
+  budget: { known_ma: number; partial: boolean; unknown: string[]; capacity_ma: number | null; over: boolean };
+}
+export interface PowerTreeNode {
+  type: "supply" | "external" | "regulator" | "rail"; id: string; label?: string; ref?: string;
+  component_id?: string; name?: string; kind?: string; volts?: number | null; volts_max?: number | null;
+  volts_label?: string; volts_max_unknown?: string | null; note?: string | null; rail_id?: string;
+  onboard?: boolean; fed_pin?: string | null; bypassed?: boolean; children: PowerTreeNode[];
+}
+export interface ReviewItem { rule_id: string; status: "PASS" | "WARN" | "FAIL" | "UNKNOWN"; refs: string[]; message: string; fix: string | null }
+export interface BatteryLife {
+  ref: string; name: string; possible: boolean; message?: string; missing?: string[];
+  capacity_mah?: number; total_ma?: number; hours?: number; formula?: string;
+}
+export interface PowerTree {
+  tree: PowerTreeNode[]; rails: PowerRail[]; flags: (ReviewItem & { missing: string[] })[];
+  battery_life: BatteryLife[]; r09: CheckResult[]; review: ReviewItem[];
+}
+export interface PinRestriction { code: "forbidden" | "strapping" | "input_only" | "adc2_wifi"; reason: string; table: string; source_file: string | null; source_page: number | null }
+export interface PinConnection {
+  ref: string | null; part_pin: string | null; component_id: string | null; part_name: string | null;
+  net: string; signal: SignalKind; through?: string[];
+}
+export interface ControllerPin {
+  name: string; kind: string; used: boolean; connections: PinConnection[]; restrictions: PinRestriction[];
+  capabilities: string[]; restricted: boolean; labels: string[]; on_header: boolean;
+}
+export interface HeaderPosition { label: string; pin: string | null; alias_of: string | null; note?: string }
+export interface PinHeader { id: string; label: string; side: "top" | "bottom" | "left" | "right"; positions: HeaderPosition[] }
+export interface PinView {
+  controller_ref: string | null; controller_id: string | null;
+  board: { name: string; source: string | null; verified: boolean; generic: boolean; note?: string | null } | null;
+  headers: PinHeader[]; pins: ControllerPin[]; rows: (PinConnection & { pin: string; labels: string[] })[];
+  unknown_pins: string[]; off_header?: string[]; wifi: boolean; note?: string;
+}
+export interface ArchitectureViews { block_diagram: BlockDiagram; power_tree: PowerTree; pin_view: PinView }

@@ -1,8 +1,15 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ReactFlow, { Background, Controls, Handle, Position, type Edge, type Node, type NodeProps } from "reactflow";
 import "reactflow/dist/style.css";
+import { getArchitecture } from "../api";
 import { label } from "../format";
-import type { Component, DesignStatus, GenerateResponse, HardwareDesign, OffCatalogueItem, Provenance, SelectedPart } from "../types";
+import type {
+  ArchitectureViews, Component, DesignStatus, GenerateResponse, HardwareDesign, OffCatalogueItem, Provenance, SelectedPart,
+} from "../types";
+import BlockDiagram from "./architecture/BlockDiagram";
+import PinMap from "./architecture/PinMap";
+import PowerView from "./architecture/PowerView";
+import ErrorBox from "./ErrorBox";
 import { ProvenanceBadge } from "./Provenance";
 
 type Tone = "block" | "role" | "helper" | "part" | "missing";
@@ -186,15 +193,11 @@ function PlanView({ result, names }: { result: GenerateResponse; names: Map<stri
   );
 }
 
-export default function ArchitectureTab({ result, catalogue }: { result: GenerateResponse; catalogue: Component[] }) {
-  const names = useMemo(() => new Map(catalogue.map((c) => [c.id, c.name])), [catalogue]);
-  const design = result.design;
-  const graph = useMemo(() => (design ? layout(design, names) : null), [design, names]);
-  if (!design || !graph) return <p className="text-sm text-ink-muted">This result has no design data.</p>;
-
+/** The original view: functional blocks → roles → selected parts (unchanged). */
+function PartsMap({ result, design, names }: { result: GenerateResponse; design: HardwareDesign; names: Map<string, string> }) {
+  const graph = useMemo(() => layout(design, names), [design, names]);
   return (
     <div className="space-y-4">
-      <DesignBanner design={design} />
       {result.plan && <PlanView result={result} names={names} />}
       <div className="flex gap-4 text-xs text-ink-muted">
         {([["block", "Functional block"], ["role", "Role"], ["part", "Selected part"], ["missing", "No Tier A part"], ["helper", "Supporting part"]] as const)
@@ -217,6 +220,90 @@ export default function ArchitectureTab({ result, catalogue }: { result: Generat
       {design.assumptions.length > 0 && (
         <ul className="list-disc pl-5 text-xs text-ink-muted">{design.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
       )}
+    </div>
+  );
+}
+
+type View = "map" | "block" | "power" | "pins";
+const VIEWS: { id: View; label: string }[] = [
+  { id: "map", label: "Parts map" }, { id: "block", label: "Block diagram" }, { id: "power", label: "Power" },
+  { id: "pins", label: "Pin map" },
+];
+const VIEW_KEY = "protopilot.architecture.view";
+const readView = (): View => {
+  try {
+    const v = window.sessionStorage.getItem(VIEW_KEY);
+    return VIEWS.some((x) => x.id === v) ? (v as View) : "map";
+  } catch { return "map"; }
+};
+
+interface Props {
+  result: GenerateResponse;
+  catalogue: Component[];
+  projectId?: string | null;
+  versionId?: string | null;
+  selectedRef?: string | null;
+  onSelectRef?: (ref: string | null) => void;
+  onShowTab?: (tab: "parts" | "wiring") => void;
+}
+
+export default function ArchitectureTab({ result, catalogue, projectId, versionId, selectedRef = null, onSelectRef, onShowTab }: Props) {
+  const names = useMemo(() => new Map(catalogue.map((c) => [c.id, c.name])), [catalogue]);
+  const [view, setView] = useState<View>(readView);
+  const [views, setViews] = useState<ArchitectureViews | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  const design = result.design;
+
+  useEffect(() => {
+    setViews(null);
+    setError(null);
+    if (!projectId || !versionId) return;
+    let alive = true;
+    getArchitecture(projectId, versionId)
+      .then((v) => { if (alive) setViews(v); })
+      .catch((e: Error) => { if (alive) setError(e.message); });
+    return () => { alive = false; };
+  }, [projectId, versionId, tick]);
+
+  const choose = (v: View) => {
+    setView(v);
+    try { window.sessionStorage.setItem(VIEW_KEY, v); } catch { /* storage blocked: still works for this page */ }
+  };
+  const select = (ref: string) => onSelectRef?.(ref === selectedRef ? null : ref);
+  if (!design) return <p className="text-sm text-ink-muted">This result has no design data.</p>;
+  const part = selectedRef ? result.parts.find((p) => p.ref === selectedRef) : undefined;
+
+  return (
+    <div className="space-y-4">
+      <DesignBanner design={design} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" aria-label="Architecture views" className="inline-flex rounded-[var(--radius-control)] border border-sand-strong bg-surface p-0.5">
+          {VIEWS.map((v) => (
+            <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => choose(v.id)}
+              className={`rounded-[calc(var(--radius-control)-2px)] px-3 py-1.5 text-sm ${view === v.id ? "bg-ink text-white" : "text-ink hover:bg-sand-soft"}`}>
+              {v.label}
+            </button>
+          ))}
+        </div>
+        {selectedRef && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span>Selected <span className="font-mono font-medium">{selectedRef}</span>{part ? ` · ${names.get(part.component_id) ?? part.component_id}` : ""}</span>
+            {onShowTab && <button type="button" className="btn-secondary px-2 py-1 text-xs" onClick={() => onShowTab("parts")}>Show in Parts</button>}
+            {onShowTab && <button type="button" className="btn-secondary px-2 py-1 text-xs" onClick={() => onShowTab("wiring")}>Show in Wiring</button>}
+            <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => onSelectRef?.(null)}>Clear</button>
+          </div>
+        )}
+      </div>
+
+      {view === "map" ? <PartsMap result={result} design={design} names={names} />
+        : !projectId || !versionId ? (
+          <p className="text-sm text-ink-muted">Save this result as a project (describe it in the chat) to see the block diagram, power and pin views.</p>
+        ) : error ? <ErrorBox message={error} onRetry={() => setTick((t) => t + 1)} />
+        : !views ? <p className="text-sm text-ink-muted">Loading the architecture views…</p>
+        : view === "block" ? <BlockDiagram key={versionId} diagram={views.block_diagram} selected={selectedRef} onSelect={select} />
+        : view === "power" ? <PowerView power={views.power_tree} selected={selectedRef} onSelect={select} />
+        : <PinMap view={views.pin_view} />}
     </div>
   );
 }

@@ -36,7 +36,8 @@ def test_create_restart_reload(tmp_path):
     project, current, artifacts = second.get(project_id)
     assert project.name == "Plant monitor" and project.mode == "dynamic" and current.id == version_id
     assert sorted(a.artifact_type for a in artifacts) == sorted(
-        ["requirements", "design", "parts", "pin_map", "circuit", "checks", "bom", "wokwi", "firmware", "explanation"])
+        ["requirements", "design", "parts", "pin_map", "circuit", "checks", "bom", "wokwi", "firmware",
+         "block_diagram", "power_tree", "pin_view", "explanation"])
     result = second.result_of(current, artifacts)
     assert result.parts == created.result.parts and result.wiring == created.result.wiring
     assert result.explanation == created.result.explanation and result.design == created.result.design
