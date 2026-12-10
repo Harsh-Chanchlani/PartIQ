@@ -147,6 +147,7 @@ export default function App() {
   const [viewing, setViewing] = useState<VersionOut | null>(null); // an older version, read-only
   const [scratch, setScratch] = useState<GenerateResponse | null>(null); // unsaved "Use what I have" result
   const [restoring, setRestoring] = useState(false);
+  const [selectedRef, setSelectedRef] = useState<string | null>(null); // part picked in the block / power view
 
   const loadCatalogue = () => {
     setCatalogueError(null);
@@ -172,6 +173,7 @@ export default function App() {
   useEffect(() => {
     setViewing(null);
     setDetail(null);
+    setSelectedRef(null);
     if (projectId) loadDetail(projectId);
   }, [projectId, loadDetail]);
 
@@ -355,10 +357,14 @@ export default function App() {
                   ? "Answer the questions in the chat to generate version 1."
                   : projectId ? "Loading project…" : "Describe a project or pick the parts you own to see results here."}
               </div>
-            ) : tab === "parts" ? <PartsTab result={result} catalogue={catalogue} />
-              : tab === "wiring" ? <WiringTab result={result} catalogue={catalogue} />
+            ) : tab === "parts" ? <PartsTab result={result} catalogue={catalogue} selectedRef={selectedRef} />
+              : tab === "wiring" ? <WiringTab result={result} catalogue={catalogue} selectedRef={selectedRef} />
               : tab === "checks" ? <ChecksTab checks={result.checks} />
-              : tab === "architecture" ? <ArchitectureTab result={result} catalogue={catalogue} />
+              : tab === "architecture" ? (
+                <ArchitectureTab result={result} catalogue={catalogue} projectId={projectId}
+                  versionId={viewing?.id ?? current?.id ?? null} selectedRef={selectedRef}
+                  onSelectRef={setSelectedRef} onShowTab={setTab} />
+              )
               : <CodeTab result={result} />}
           </div>
         </section>

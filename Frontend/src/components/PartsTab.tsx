@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { exportBomCsv, saveBlob } from "../api";
 import { inr, label, specText } from "../format";
 import type { Component, GenerateResponse, SelectedPart } from "../types";
@@ -10,6 +10,7 @@ import { OffCatalogueCard, ProvenanceBadge } from "./Provenance";
 interface Props {
   result: GenerateResponse;
   catalogue: Component[];
+  selectedRef?: string | null; // a part picked in the Architecture tab: highlighted and scrolled into view
 }
 
 const MAX_SPECS = 5;
@@ -35,11 +36,16 @@ function categoryPath(c?: Component): string | null {
     .filter(Boolean).join(" › ");
 }
 
-function PartCard({ part, component, names }: { part: SelectedPart; component?: Component; names: Map<string, string> }) {
+function PartCard({ part, component, names, selected = false }: {
+  part: SelectedPart; component?: Component; names: Map<string, string>; selected?: boolean;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => { if (selected) ref.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [selected]);
   const all = component?.specs ?? {};
   const specs = KEY_SPECS.filter((k) => all[k] && all[k].value !== null).slice(0, MAX_SPECS).map((k) => [k, all[k]] as const);
   return (
-    <article className="rounded-xl border border-sand bg-surface p-4">
+    <article ref={ref} aria-current={selected || undefined}
+      className={`rounded-xl border bg-surface p-4 ${selected ? "border-copper ring-2 ring-copper" : "border-sand"}`}>
       <header className="mb-1 flex items-baseline justify-between gap-2">
         <h3 className="min-w-0 break-words font-medium">{component?.name ?? part.component_id}</h3>
         <span className="shrink-0 font-mono text-xs text-ink-muted">{part.ref}{part.quantity > 1 ? ` ×${part.quantity}` : ""}</span>
@@ -81,7 +87,7 @@ function PartCard({ part, component, names }: { part: SelectedPart; component?: 
   );
 }
 
-export default function PartsTab({ result, catalogue }: Props) {
+export default function PartsTab({ result, catalogue, selectedRef = null }: Props) {
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const byId = new Map(catalogue.map((c) => [c.id, c]));
@@ -118,7 +124,8 @@ export default function PartsTab({ result, catalogue }: Props) {
         </section>
       )}
       <div className="grid gap-3 xl:grid-cols-2">
-        {result.parts.map((p) => <PartCard key={p.ref ?? p.role} part={p} component={byId.get(p.component_id)} names={names} />)}
+        {result.parts.map((p) => <PartCard key={p.ref ?? p.role} part={p} component={byId.get(p.component_id)} names={names}
+          selected={!!selectedRef && p.ref === selectedRef} />)}
         {(result.off_catalogue ?? []).map((item) => <OffCatalogueCard key={item.ref} item={item} />)}
       </div>
       <p className="text-xs text-ink-muted">* value not yet verified against the datasheet</p>

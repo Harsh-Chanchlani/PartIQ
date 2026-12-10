@@ -1,0 +1,43 @@
+board: arduino_nano
+name: Arduino Nano
+source: Arduino Nano pinout (top view, USB connector at the top)
+verified: false
+headers:
+  - id: left
+    label: Left row
+    side: left
+    pins:
+      - D13
+      - 3V3
+      - {label: REF, pin: AREF}
+      - A0
+      - A1
+      - A2
+      - A3
+      - A4
+      - A5
+      - A6
+      - A7
+      - 5V
+      - {label: RST, pin: RST}
+      - GND
+      - VIN
+  - id: right
+    label: Right row
+    side: right
+    pins:
+      - D12
+      - D11
+      - D10
+      - D9
+      - D8
+      - D7
+      - D6
+      - D5
+      - D4
+      - D3
+      - D2
+      - {label: GND, alias_of: GND}
+      - {label: RST, alias_of: RST}
+      - {label: RX0, pin: D0}
+      - {label: TX1, pin: D1}

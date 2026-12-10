@@ -10,6 +10,7 @@ from Backend.app import catalogue
 from Backend.app.config import get_settings
 from Backend.app.project import api as project_api
 from Backend.app.uploads import api as uploads_api
+from Backend.app.uploads.registry import DatasheetRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -30,6 +31,10 @@ def mock_mode(monkeypatch, tmp_path_factory):
                  "LLM_FALLBACK_REASONING_EFFORT_STRUCTURED", "LLM_PRIMARY_BASE_URL", "LLM_PRIMARY_MODEL",
                  "LLM_PRIMARY_API_KEY"):
         monkeypatch.delenv(name, raising=False)
+    # app startup (TestClient used as a context manager) would sync the datasheet registry in a thread that outlives
+    # the test and can cache Settings built from the NEXT test's half-restored environment: run nothing in the
+    # background here (the registry tests call sync_curated directly)
+    monkeypatch.setattr(DatasheetRegistry, "sync_in_background", lambda self: None)
     monkeypatch.setattr(project_api, "_service", None)
     monkeypatch.setattr(uploads_api, "_service", None)
     get_settings.cache_clear()

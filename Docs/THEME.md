@@ -44,7 +44,7 @@ results and states (always with icon + text); brand green never means "pass". Fo
 Disabled: ink-muted on `disabled` (no opacity). `sand-soft` (#EFEAE0) was added for hover and neutral chips: on
 full `sand`, ink-muted would fall below 4.5:1.
 
-## Contrast check (`npm run contrast`, 65 pairs, 0 failing)
+## Contrast check (`npm run contrast`, 73 pairs, 0 failing)
 
 Text pairs need ≥ 4.5:1; controls and indicators ≥ 3:1 (WCAG 2.1 AA).
 
@@ -89,6 +89,10 @@ Text pairs need ≥ 4.5:1; controls and indicators ≥ 3:1 (WCAG 2.1 AA).
 | ✓ | fail (#B42318) | surface (#FFFFFF) | 6.57:1 | 4.5:1 | Form error text |
 | ✓ | unknown (#4B5563) | unknown-tint (#EEF0EF) | 6.60:1 | 4.5:1 | UNKNOWN / Not indexed / No relevant passage |
 | ✓ | proposed (#2F4F86) | proposed-tint (#E8EEF8) | 6.97:1 | 4.5:1 | AI-proposed badge, AI agent mode |
+| ✓ | unknown (#4B5563) | surface (#FFFFFF) | 7.56:1 | 4.5:1 | Architecture: UNKNOWN — missing <field> text in power cards |
+| ✓ | unknown (#4B5563) | bg (#F7F5F0) | 6.94:1 | 4.5:1 | Architecture: UNKNOWN budget text on rail cards |
+| ✓ | ink (#1F2A24) | fail-tint (#FDECEA) | 12.98:1 | 4.5:1 | Architecture: supply-into-rail-pin flag (FAIL) text |
+| ✓ | ink (#1F2A24) | unknown-tint (#EEF0EF) | 12.97:1 | 4.5:1 | Architecture: supply-into-rail-pin flag (UNKNOWN) text |
 | ✓ | sidebar-text (#E9EEE9) | ink (#1F2A24) | 12.63:1 | 4.5:1 | Firmware code (plain) |
 | ✓ | sidebar-muted (#A7B3AB) | ink (#1F2A24) | 6.84:1 | 4.5:1 | Firmware comments, punctuation |
 | ✓ | copper-400 (#D9814F) | ink (#1F2A24) | 5.09:1 | 4.5:1 | Firmware keywords |
@@ -115,3 +119,7 @@ Text pairs need ≥ 4.5:1; controls and indicators ≥ 3:1 (WCAG 2.1 AA).
 | ✓ | brand (#2F5D46) | surface (#FFFFFF) | 7.57:1 | 3:1 | Signal wires (React Flow) |
 | ✓ | ink-muted (#5B6660) | surface (#FFFFFF) | 5.98:1 | 3:1 | Ground wires (dashed), edge labels (React Flow) |
 | ✓ | warn (#8A5A00) | surface (#FFFFFF) | 5.93:1 | 3:1 | Unresolved wires (dashed, React Flow) |
+| ✓ | ink-muted (#5B6660) | sand-soft (#EFEAE0) | 4.98:1 | 3:1 | Pin map: hatching on restricted pins |
+| ✓ | copper (#B5562F) | surface (#FFFFFF) | 4.84:1 | 3:1 | Block diagram: 5 V domain border, PWM / switched-load lines |
+| ✓ | brand (#2F5D46) | surface (#FFFFFF) | 7.57:1 | 3:1 | Block diagram: 3.3 V domain border, digital / analog lines, used pins |
+| ✓ | sand-strong (#8A8274) | surface (#FFFFFF) | 3.80:1 | 3:1 | Pin map: free pin outline; unknown-voltage block border |

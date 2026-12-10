@@ -1,0 +1,44 @@
+board: nodemcu_esp8266
+name: NodeMCU ESP8266 (v1.0)
+source: NodeMCU v1.0 (ESP-12E) pinout (top view, antenna at the top, USB at the bottom)
+verified: false
+note: SD0–SD3, CMD and CLK are the flash pins; they are not in the catalogue pin list.
+headers:
+  - id: left
+    label: Left row
+    side: left
+    pins:
+      - A0
+      - {label: RSV}
+      - {label: RSV}
+      - {label: SD3, pin: SD3}
+      - {label: SD2, pin: SD2}
+      - {label: SD1, pin: SD1}
+      - {label: CMD, pin: CMD}
+      - {label: SD0, pin: SD0}
+      - {label: CLK, pin: CLK}
+      - GND
+      - 3V3
+      - EN
+      - RST
+      - {label: GND, alias_of: GND}
+      - VIN
+  - id: right
+    label: Right row
+    side: right
+    pins:
+      - D0
+      - D1
+      - D2
+      - D3
+      - D4
+      - {label: 3V3, alias_of: 3V3}
+      - {label: GND, alias_of: GND}
+      - D5
+      - D6
+      - D7
+      - D8
+      - RX
+      - TX
+      - {label: GND, alias_of: GND}
+      - {label: 3V3, alias_of: 3V3}

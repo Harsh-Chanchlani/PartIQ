@@ -1,6 +1,6 @@
 // Typed fetch helpers for the ProtoPilot API. Errors are {error_code, message}.
 import type {
-  AIHealth, AskDatasheetsResult, AskResult, BomLine, CatalogueStatus, ChatTurn, Component, ComponentSummary, Datasheet, FromChatResponse,
+  AIHealth, ArchitectureViews, AskDatasheetsResult, AskResult, BomLine, CatalogueStatus, ChatTurn, Component, ComponentSummary, Datasheet, FromChatResponse,
   GenerateResponse, MessageOut, NewPartIn, Outcome, ProjectDetail, ProjectOut, ProjectSuggestion, ProjectType,
   RegistryDatasheet, RegistryPage, Requirements, VersionOut,
 } from "./types";
@@ -102,6 +102,9 @@ export const getVersion = (id: string, versionId: string) =>
 export const restoreVersion = (id: string, versionId: string) =>
   json<VersionOut>(`/api/projects/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}/restore`,
     { method: "POST" });
+/** Architecture views of a version: block diagram, power tree, pin map (built and stored on first request). */
+export const getArchitecture = (id: string, versionId: string) =>
+  json<ArchitectureViews>(`/api/projects/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}/architecture`);
 /** Absolute URL of an artifact download (the API returns a path). */
 export const artifactUrl = (path: string) => `${API_URL}${path}`;
 

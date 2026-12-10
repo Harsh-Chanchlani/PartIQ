@@ -4,6 +4,7 @@ Artifact chain with input hashes (selective regeneration).
 Fixed chain, derived from the pipeline:
 
     requirements → design → parts → pin_map → circuit → {checks, bom, wokwi, firmware}
+    circuit + parts + checks → {block_diagram, power_tree, pin_view}   (Architecture tab views)
     explanation ← (requirements, parts, checks)
 
 Each artifact's `input_hash` = sha256 of the canonical JSON of its DIRECT inputs
@@ -28,6 +29,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from Backend.app.architecture import build_views, layout_fingerprint
 from Backend.app.catalogue import Catalogue, default_catalogue
 from Backend.app.config import get_settings
 from Backend.app.design.agent import AgentState, assemble
@@ -37,8 +39,10 @@ from Backend.app.llm import LLMClient
 from Backend.app.pipeline import PipelineError
 from Backend.app.schemas import GenerateResponse
 
-CHAIN = ("requirements", "design", "parts", "pin_map", "circuit", "checks", "bom", "wokwi", "firmware", "explanation")
+CHAIN = ("requirements", "design", "parts", "pin_map", "circuit", "checks", "bom", "wokwi", "firmware",
+         "block_diagram", "power_tree", "pin_view", "explanation")
 ELECTRICAL = ("parts", "pin_map", "circuit", "checks", "bom", "wokwi", "firmware")
+ARCHITECTURE = ("block_diagram", "power_tree", "pin_view")  # deterministic views of the circuit (no LLM)
 EXTENSIONS = {**{t: "json" for t in CHAIN}, "explanation": "md"}
 GENERATOR_VERSIONS = {t: "1" for t in CHAIN}  # bump one when its generator's output format changes
 # pipeline step name (PipelineError message prefix) → the artifact it produces
@@ -90,7 +94,13 @@ def data_fingerprint(catalogue: Catalogue) -> str:
     return digest.hexdigest()
 
 
-def artifact_contents(stored: StoredRequirements, result: GenerateResponse) -> dict[str, Any]:
+def architecture_contents(stored: StoredRequirements, result: GenerateResponse, catalogue: Catalogue) -> dict[str, Any]:
+    """The three Architecture-tab views of one pipeline result (deterministic, no LLM)."""
+    return build_views(result.parts, result.wiring, result.checks, catalogue, stored.wifi, result.off_catalogue)
+
+
+def artifact_contents(stored: StoredRequirements, result: GenerateResponse,
+                      catalogue: Catalogue | None = None) -> dict[str, Any]:
     """The content of each artifact, from one pipeline result."""
     design = result.design.model_dump(mode="json", include=DESIGN_PLAN_FIELDS) if result.design else {}
     if result.plan is not None:  # design agent: the plan and off-catalogue items belong to the design artifact
@@ -107,6 +117,7 @@ def artifact_contents(stored: StoredRequirements, result: GenerateResponse) -> d
                 "partial": result.bom_partial},
         "wokwi": {"diagram": result.wokwi_diagram, "simulation_notes": result.simulation_notes},
         "firmware": {"files": result.firmware, "note": result.firmware_note},
+        **architecture_contents(stored, result, catalogue or default_catalogue()),
         "explanation": result.explanation,
     }
 
@@ -138,8 +149,23 @@ def artifact_inputs(contents: dict[str, Any], stored: StoredRequirements, finger
         "wokwi": {"circuit": circuit, "parts": parts, "data": fingerprint},
         "firmware": {"pin_map": pin_map, "parts": parts, "template_id": design.get("template_id"),
                      "parameters": stored.parameters, "wifi": wifi, "data": fingerprint},
+        **architecture_inputs(contents, wifi, fingerprint),
         # the explainer sees only these facts (built from requirements, parts and checks)
         "explanation": {"facts": explanation_facts},
+    }
+
+
+def architecture_inputs(contents: dict[str, Any], wifi: bool, fingerprint: str) -> dict[str, dict]:
+    """Direct inputs of the three views: the circuit plus the facts each builder reads about it."""
+    parts = [{k: p.get(k) for k in ("role", "component_id", "ref", "quantity", "provenance")} for p in contents["parts"]]
+    controller = next((p["component_id"] for p in parts if p["role"] == "controller"), None)
+    circuit, checks = contents["circuit"], contents["checks"]
+    return {
+        "block_diagram": {"circuit": circuit, "parts": parts, "checks": checks, "data": fingerprint,
+                          "off_catalogue": (contents.get("design") or {}).get("off_catalogue", [])},
+        "power_tree": {"circuit": circuit, "parts": parts, "checks": checks, "data": fingerprint},
+        "pin_view": {"circuit": circuit, "parts": parts, "wifi": wifi, "data": fingerprint,
+                     "layout": layout_fingerprint(controller)},
     }
 
 
@@ -232,6 +258,6 @@ def regenerate(stored: StoredRequirements, previous: dict[str, PreviousArtifact]
     except PipelineError as exc:
         step = exc.message.split(":", 1)[0].strip()
         raise RegenerationError(STEP_ARTIFACT.get(step, "design"), exc.error_code, exc.message, exc.status_code) from exc
-    contents = artifact_contents(stored, result)
+    contents = artifact_contents(stored, result, catalogue)
     inputs = artifact_inputs(contents, stored, data_fingerprint(catalogue), captured.get("facts"))
     return Regeneration(result, walk_chain(contents, inputs, previous))

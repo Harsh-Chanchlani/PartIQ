@@ -1,0 +1,48 @@
+board: arduino_uno_r3
+name: Arduino Uno R3
+source: Arduino Uno R3 board silkscreen (top view, USB and barrel jack on the left)
+verified: false
+note: SDA/SCL next to AREF are the same signals as A4/A5 on the R3 board.
+headers:
+  - id: digital_high
+    label: Digital 8–13
+    side: top
+    pins:
+      - {label: SCL, alias_of: A5}
+      - {label: SDA, alias_of: A4}
+      - {label: AREF, pin: AREF}
+      - GND
+      - {label: "13", pin: D13}
+      - {label: "12", pin: D12}
+      - {label: "~11", pin: D11}
+      - {label: "~10", pin: D10}
+      - {label: "~9", pin: D9}
+      - {label: "8", pin: D8}
+  - id: digital_low
+    label: Digital 0–7
+    side: top
+    pins:
+      - {label: "7", pin: D7}
+      - {label: "~6", pin: D6}
+      - {label: "~5", pin: D5}
+      - {label: "4", pin: D4}
+      - {label: "~3", pin: D3}
+      - {label: "2", pin: D2}
+      - {label: "TX→1", pin: D1}
+      - {label: "RX←0", pin: D0}
+  - id: power
+    label: Power
+    side: bottom
+    pins:
+      - {label: NC}
+      - IOREF
+      - {label: RESET, pin: RESET}
+      - {label: "3.3V", pin: "+3V3"}
+      - {label: "5V", pin: "+5V"}
+      - GND
+      - {label: GND, alias_of: GND}
+      - VIN
+  - id: analog
+    label: Analog in
+    side: bottom
+    pins: [A0, A1, A2, A3, A4, A5]

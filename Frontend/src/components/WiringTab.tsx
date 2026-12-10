@@ -12,9 +12,11 @@ import { StatusBadge } from "./StatusBadge";
 interface Props {
   result: GenerateResponse;
   catalogue: Component[];
+  selectedRef?: string | null; // a part picked in the Architecture tab: its node and wires are highlighted
 }
 
 interface PartNodeData {
+  selected?: boolean;
   ref: string;
   name: string;
   pins: string[];
@@ -31,7 +33,7 @@ const UNRESOLVED = "var(--color-warn)"; // a state (could not be built from cata
 function PartNode({ data }: NodeProps<PartNodeData>) {
   const position = data.side === "right" ? Position.Right : Position.Left;
   return (
-    <div className="rounded-lg border border-sand-strong bg-surface text-xs shadow-sm" style={{ width: NODE_WIDTH }}>
+    <div className={`rounded-lg border bg-surface text-xs shadow-sm ${data.selected ? "border-copper ring-2 ring-copper" : "border-sand-strong"}`} style={{ width: NODE_WIDTH }}>
       <div className="border-b border-sand bg-bg px-2 py-1.5" style={{ height: HEADER }}>
         <div className="font-mono font-semibold">{data.ref}</div>
         <div className="truncate text-ink-muted" title={data.name}>{data.name}</div>
@@ -86,9 +88,13 @@ function layout(result: GenerateResponse, names: Map<string, string>): { nodes: 
   return { nodes, edges };
 }
 
-export default function WiringTab({ result, catalogue }: Props) {
+export default function WiringTab({ result, catalogue, selectedRef = null }: Props) {
   const names = useMemo(() => new Map(catalogue.map((c) => [c.id, c.name])), [catalogue]);
-  const { nodes, edges } = useMemo(() => layout(result, names), [result, names]);
+  const graph = useMemo(() => layout(result, names), [result, names]);
+  const nodes = useMemo(() => graph.nodes.map((n) => ({ ...n, data: { ...n.data, selected: n.id === selectedRef } })),
+    [graph.nodes, selectedRef]);
+  const edges = graph.edges;
+  const touches = (c: Connection) => !!selectedRef && (c.from_ref === selectedRef || c.to_ref === selectedRef);
   const labelled = result.wiring.some((c) => c.provenance);
   const unresolved = result.wiring.some((c) => c.unresolved);
 
@@ -123,7 +129,8 @@ export default function WiringTab({ result, catalogue }: Props) {
         </thead>
         <tbody className="font-mono text-xs">
           {result.wiring.map((c, i) => (
-            <tr key={i} className={c.unresolved ? "bg-warn-tint" : ""}>
+            <tr key={i} className={c.unresolved ? "bg-warn-tint" : touches(c) ? "bg-copper-tint" : ""}
+              aria-current={touches(c) || undefined}>
               <td className="px-3 py-1.5">{c.from_ref}.{c.from_pin}</td>
               <td className="px-3 py-1.5">{c.to_ref}.{c.to_pin}</td>
               <td className="px-3 py-1.5">
