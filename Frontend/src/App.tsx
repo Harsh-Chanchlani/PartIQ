@@ -277,7 +277,7 @@ export default function App() {
             <PanelLeft size={18} />
           </button>
           <h1 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-sidebar-text">
-            <span className="inline-block h-3 w-3 rounded-sm bg-copper-400" aria-hidden /> ProtoPilot
+            <span className="inline-block h-3 w-3 rounded-sm bg-copper-400" aria-hidden /> PART IQ
           </h1>
           <div className="flex rounded-[var(--radius-control)] border border-sidebar-muted p-0.5 text-sm" role="tablist">
             {(["describe", "inventory"] as Mode[]).map((m) => (
